@@ -1,0 +1,718 @@
+    :root {
+      --ink: #f3f7f7;
+      --muted: #c4d0d0;
+      --accent: #dce5e5;
+      --accent-contrast: #101517;
+      --field-bg: rgba(13,17,18,.78);
+      --field-border: rgba(220,229,229,.62);
+      --paper: #0b0e10;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      width: 100%;
+      height: 100%;
+      background: var(--paper);
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow: hidden;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    /* Fondo full-bleed: color + textura CSS (siempre visible) + foto opcional */
+    #backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      width: 100vw;
+      bottom: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        linear-gradient(165deg, #293034 0%, #101517 65%, #0b1012 100%);
+    }
+    /* Textura sutil tipo piedra/papel sin depender de red */
+    #backdrop::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0.16;
+      background-image:
+        radial-gradient(ellipse at 20% 30%, rgba(120,135,140,.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 70%, rgba(90,110,115,.10) 0%, transparent 45%),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 3px,
+          rgba(80,100,110,.03) 3px,
+          rgba(80,100,110,.03) 4px
+        );
+    }
+    #backdrop img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+      opacity: 1;
+      transition: none;
+    }
+    #backdrop img.is-ready { opacity: 1; }
+    #backdrop .veil {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(9,13,15,.43) 0%, rgba(9,13,15,.56) 42%, rgba(9,13,15,.88) 77%, rgb(11,14,16) 100%);
+    }
+    .scene-picker { position:fixed;top:calc(env(safe-area-inset-top, 0px) + 12px);left:50%;transform:translateX(-50%);z-index:10;display:flex;gap:6px;padding:5px;border:1px solid rgba(220,229,229,.38);border-radius:999px;background:rgba(9,13,15,.75); }
+    .scene-picker .scene-label { color:#f3f7f7;padding:8px 11px;font:600 12px Inter,system-ui,sans-serif;white-space:nowrap; }
+    body.is-in-app .scene-picker, body.is-in-app .scene-credit { display:none; }
+    /* Dentro de la app el fondo es #101517: el lienzo bajo la pantalla debe coincidir. */
+    html.is-in-app, html.is-in-app body { background: #101517; }
+    .scene-credit { position:fixed;bottom:calc(env(safe-area-inset-bottom, 0px) + 5px);right:12px;z-index:9;font:400 10px Inter,system-ui,sans-serif;color:#c4d0d0;opacity:.8; }
+    .scene-credit a { color:inherit; }
+    @media (prefers-reduced-motion: reduce) { .screen,#backdrop img { transition:none; } }
+
+    .screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      bottom: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      padding:
+        max(28px, calc(env(safe-area-inset-top, 0px) + 12px))
+        24px
+        max(28px, calc(env(safe-area-inset-bottom, 0px) + 12px))
+        24px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      /* Saliente: se desvanece primero y solo después pasa a hidden. */
+      transition: opacity .3s ease, visibility 0s linear .3s;
+    }
+    .screen.is-active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      /* Entrante: espera a que la saliente casi haya desaparecido (sin doble logo). */
+      transition: opacity .4s ease .22s, visibility 0s linear 0s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .screen, .screen.is-active, #auth .btn-primary, #auth.is-active .btn-primary { transition: none; }
+    }
+
+    /* Splash */
+    #splash {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    #splash .mark {
+      font-family: Fraunces, Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 9vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0;
+      line-height: 1.15;
+    }
+    #splash .line {
+      width: 44px;
+      height: 2px;
+      background: var(--accent);
+      margin: 16px auto 14px;
+      border-radius: 2px;
+    }
+    #splash .tag {
+      font-family: Inter, sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Auth */
+    #auth { justify-content: flex-end; }
+    #auth .brand {
+      text-align: center;
+      margin-bottom: auto;
+      padding-top: max(4vh, 8px);
+    }
+    #auth .brand h1 {
+      font-family: Fraunces, Georgia, serif;
+      font-size: clamp(2rem, 8vw, 2.5rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    #auth .brand .line {
+      width: 40px;
+      height: 2px;
+      background: var(--accent);
+      margin: 14px auto 12px;
+      border-radius: 2px;
+    }
+    #auth .brand .tag {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+.field {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 14px;
+      background: var(--field-bg);
+      border: 1px solid var(--field-border);
+      border-radius: 12px;
+      box-shadow: 0 1px 2px rgba(26,26,26,.04);
+    }
+    .field:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(47,93,80,.18);
+    }
+    .field svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      stroke: var(--muted);
+      fill: none;
+      stroke-width: 1.6;
+    }
+    .field input {
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font-size: 16px;
+      color: var(--ink);
+      padding: 12px 0;
+      font-family: Inter, sans-serif;
+    }
+    .field input::placeholder { color: #8a857c; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      font-family: Inter, sans-serif;
+      border: 0;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.9; transform: scale(0.985); }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      margin-top: 4px;
+    }
+    /* Evita el bloque gris aislado durante el fundido: el botón entra oscuro
+       (como los campos) y se ilumina cuando la pantalla ya es opaca. */
+    #auth .btn-primary {
+      background: var(--field-bg);
+      color: var(--ink);
+      transition: none;
+    }
+    #auth.is-active .btn-primary {
+      background: var(--accent);
+      color: var(--accent-contrast);
+      transition: background-color .3s ease .62s, color .3s ease .62s;
+    }
+    .btn-secondary {
+      background: rgba(13,17,18,.65);
+      color: var(--ink);
+      border: 1.5px solid var(--field-border);
+    }
+.auth-error { min-height: 1.2em; margin: 0; color: #ffb6b6; font: 500 12px Inter, sans-serif; text-align: center; }
+    .auth-error:empty { display: none; }
+    .session-actions { margin-top: auto; width: 100%; max-width: 400px; align-self: center; }
+    #home { align-items: center; text-align: center; justify-content: center; }
+    #home .mark { font: 600 clamp(2.1rem, 9vw, 2.75rem)/1.15 Fraunces, Georgia, serif; margin: 0 0 14px; }
+    #home .tag { font: 500 12px Inter, sans-serif; letter-spacing: .12em; color: var(--muted); }
+    .btn:disabled { opacity: .55; cursor: wait; }
+    /* New app shell: independent from the archived interface. */
+    #home { justify-content: flex-start; padding: max(32px, calc(env(safe-area-inset-top, 0px) + 18px)) 20px max(86px, calc(env(safe-area-inset-bottom, 0px) + 72px)); background: #101517; text-align: left; overflow: hidden; }
+    #home .app-heading { flex: none; width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 4px 2px 20px; }
+    #home .app-heading h1 { font: 600 28px/1.2 Fraunces, Georgia, serif; margin: 0; }
+    #home .app-heading span { font: 500 10px Inter, sans-serif; letter-spacing: .13em; color: var(--muted); text-transform: uppercase; }
+    #home .app-content { flex: 1; width: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; text-align: left; }
+    .app-view[hidden] { display: none !important; }
+    .app-view h2 { font: 600 29px/1.2 Fraunces, Georgia, serif; margin: 16px 0 14px; }
+    .app-view p { font: 400 14px/1.65 Inter, sans-serif; color: var(--muted); margin: 0 0 20px; }
+    .app-view .eyebrow { text-transform: uppercase; letter-spacing: .17em; font: 600 10px Inter, sans-serif; color: #b5c2c3; }
+    .app-panel { border: 1px solid rgba(220,229,229,.19); border-radius: 16px; background: #1b2427; padding: 18px; margin-bottom: 12px; }
+    .app-panel h3 { font: 600 20px Fraunces, Georgia, serif; margin: 0 0 8px; }
+    .app-panel p { margin: 0; }
+    .app-nav { position: absolute; bottom: 0; left: 0; right: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; padding: 10px 8px max(14px, calc(env(safe-area-inset-bottom, 0px) + 8px)); border-top: 1px solid rgba(220,229,229,.17); background: #101517; }
+    .app-nav button { border: 0; background: none; color: #9faeb1; padding: 7px 2px 8px; font: 500 10px Inter, sans-serif; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 49px; }
+.app-nav .nav-icon { width: 21px; height: 21px; flex: none; display: block; }
+.app-nav .nav-label { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+.app-nav button:focus-visible { outline: 2px solid #dce5e5; outline-offset: -2px; }
+    .app-nav button[aria-selected="true"] { background: #dce5e5; color: #101517; }
+    .lang-choices { display: flex; gap: 8px; margin: 12px 0 20px; }
+    .lang-choices button { flex: 1; min-height: 42px; border: 1px solid rgba(220,229,229,.3); border-radius: 10px; background: transparent; color: var(--ink); font: 600 13px Inter, sans-serif; }
+    .lang-choices button[aria-pressed="true"] { background: var(--accent); color: var(--accent-contrast); }
+    /* Explorar: portada fotográfica y cuadrícula editorial de países. */
+    #view-explore .explore-hero { position:relative; min-height:220px; border-radius:18px; overflow:hidden; margin:0 0 24px; background:#253034; isolation:isolate; }
+    #view-explore .explore-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 44%; }
+    #view-explore .explore-hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(8,12,14,.08),rgba(8,12,14,.18) 30%,rgba(8,12,14,.86)); }
+    #view-explore .hero-copy { position:absolute; z-index:1; bottom:20px; left:20px; right:20px; }
+    #view-explore .hero-copy .eyebrow { color:#e4e9e8; }
+    #view-explore .hero-copy h2 { margin:8px 0 0; font:600 clamp(27px,7vw,36px)/1.08 Fraunces,Georgia,serif; color:#fff; }
+    #view-explore .countries-heading { margin:0 0 15px; font:600 25px/1.2 Fraunces,Georgia,serif; }
+    .countries-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; padding-bottom:24px; }
+    .country-card { position:relative; border:0; border-radius:15px; padding:0; min-width:0; aspect-ratio: .81; overflow:hidden; background:#263033; text-align:left; color:#fff; cursor:pointer; isolation:isolate; }
+    .country-card img { width:100%; height:100%; display:block; object-fit:cover; transition:transform .3s ease; }
+    .country-card::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 35%,rgba(5,9,10,.8)); }
+    .country-card span { position:absolute; z-index:1; left:14px; bottom:15px; right:10px; font:600 22px/1.1 Fraunces,Georgia,serif; }
+    .country-card:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    .country-card:active img { transform:scale(1.025); }
+    #country-detail[hidden], #country-overview[hidden] { display:none!important; }
+    .country-back { border:0; background:transparent; color:var(--ink); padding:8px 0 16px; font:500 14px Inter,sans-serif; }
+    .country-detail-photo { width:100%; aspect-ratio:1.5; border-radius:16px; object-fit:cover; }
+    @media (min-width:700px) { .countries-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } #view-explore .explore-hero { min-height:270px; } }
+    /* País: portada editorial, ciudades y monumentos destacados. */
+    #country-detail .country-cover { position:relative; overflow:hidden; border-radius:18px; height:245px; background:#263033; isolation:isolate; }
+    #country-detail .country-detail-photo { width:100%; height:100%; aspect-ratio:auto; object-fit:cover; display:block; }
+    #country-detail .country-cover::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 28%,rgba(5,9,10,.83)); pointer-events:none; }
+    #country-detail .country-cover-title { position:absolute; z-index:1; bottom:19px; left:20px; right:16px; margin:0; font:600 37px/1.1 Fraunces,Georgia,serif; color:white; }
+    #country-detail .country-intro { font:400 14px/1.7 Inter,sans-serif; color:var(--muted); margin:18px 0 25px; }
+    #country-detail .city-section { margin:0 0 30px; }
+    #country-detail .city-heading { display:flex; align-items:baseline; justify-content:space-between; margin:0 0 13px; gap:10px; }
+    #country-detail .city-heading h3 { font:600 27px/1.2 Fraunces,Georgia,serif; margin:0; }
+    #country-detail .city-photo { display:block; width:100%; aspect-ratio:1.9; object-fit:cover; border-radius:15px; margin-bottom:13px; }
+    #country-detail .landmarks-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    #country-detail .landmark-card { min-width:0; }
+    #country-detail .landmark-card img { display:block; width:100%; aspect-ratio:1.12; object-fit:cover; border-radius:12px; background:#263033; }
+    #country-detail .landmark-card h4 { font:600 17px/1.28 Fraunces,Georgia,serif; margin:9px 0 0; }
+    #country-detail .country-back { cursor:pointer; }
+    /* Ciudad: galería arquitectónica independiente, con navegación de regreso. */
+    #city-detail[hidden] { display:none!important; }
+    #city-detail .city-back { border:0; background:transparent; color:var(--ink); padding:8px 0 16px; font:500 14px Inter,sans-serif; cursor:pointer; }
+    #city-detail .city-cover { position:relative; overflow:hidden; border-radius:18px; height:225px; background:#263033; isolation:isolate; }
+    #city-detail .city-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    #city-detail .city-cover::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 30%,rgba(5,9,10,.82)); pointer-events:none; }
+    #city-detail .city-cover h2 { position:absolute; z-index:1; bottom:17px; left:19px; right:16px; margin:0; color:#fff; font:600 38px/1.1 Fraunces,Georgia,serif; }
+    #city-detail .city-gallery-intro { font:400 14px/1.65 Inter,sans-serif; color:var(--muted); margin:18px 0 24px; }
+    #city-detail .city-gallery-heading { font:600 25px/1.2 Fraunces,Georgia,serif; margin:0 0 17px; }
+    #city-detail .city-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 13px; padding-bottom:30px; }
+    #city-detail .city-gallery article { min-width:0; }
+    #city-detail .city-gallery img { width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:14px; display:block; background:#263033; }
+    #city-detail .city-gallery h3 { font:600 19px/1.25 Fraunces,Georgia,serif; margin:10px 0 5px; }
+    #city-detail .city-gallery p { font:400 11px/1.4 Inter,sans-serif; color:var(--muted); margin:0; }
+    #country-detail .city-open { display:flex; justify-content:space-between; align-items:baseline; width:100%; padding:0; border:0; background:transparent; color:var(--ink); text-align:left; cursor:pointer; }
+    #country-detail .city-open span { color:var(--muted); font:500 12px Inter,sans-serif; }
+    #country-detail .city-open:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+    @media(min-width:700px) { #city-detail .city-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+    /* Ficha inmersiva: imagen primero, contenido editorial después. */
+    #monument-detail[hidden] { display:none!important; }
+    #monument-detail .monument-back { display:block; border:0; background:transparent; color:var(--ink); font:500 14px Inter,sans-serif; padding:8px 0 16px; cursor:pointer; }
+    .monument-cover { overflow:hidden; border-radius:18px; background:#1b2427; }
+    .monument-cover-photo { position:relative; height:auto; aspect-ratio:3/4; background:#263033; cursor:zoom-in; }
+    .monument-cover-photo:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+    .monument-cover-photo img { width:100%; height:100%; display:block; object-fit:cover; }
+    .monument-cover-photo .monument-zoom-indicator { position:absolute; right:14px; bottom:14px; width:36px; height:36px; display:grid; place-items:center; border-radius:50%; background:rgba(8,12,14,.7); color:white; font-size:23px; pointer-events:none; }
+    .monument-cover-info { padding:20px 18px 22px; }
+    .monument-cover-info .eyebrow { color:var(--muted); }
+    .monument-cover-info h2 { margin:8px 0 10px; font:600 35px/1.12 Fraunces,Georgia,serif; }
+    .monument-meta { color:var(--muted); font:400 12px/1.55 Inter,sans-serif; }
+    .monument-actions { display:flex; gap:9px; align-items:center; justify-content:space-between; margin:18px 0 24px; }
+    .monument-actions button { min-height:43px; border:1px solid rgba(220,229,229,.3); border-radius:12px; background:#1b2427; color:var(--ink); font:500 12px Inter,sans-serif; padding:9px 12px; cursor:pointer; }
+    .monument-actions button[aria-pressed="true"] { background:var(--accent); color:var(--accent-contrast); }
+    .monument-actions button:disabled { opacity:.55; cursor:default; }
+    .monument-actions .audio-action { flex:1; text-align:left; }
+    .monument-story h3 { font:600 26px/1.2 Fraunces,Georgia,serif; margin:0 0 12px; }
+    .monument-story p { color:var(--muted); font:400 14px/1.75 Inter,sans-serif; margin:0 0 17px; }
+    .monument-photo-notice { color:var(--muted); font:400 11px/1.5 Inter,sans-serif; margin:12px 0 0; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+      transform: translateX(-50%) translateY(140%);
+      background: #101517;
+      color: #f3f7f7;
+      border: 1px solid rgba(220,229,229,.45);
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 30;
+      /* Oculto de verdad cuando no hay mensaje: antes asomaba una cápsula vacía abajo. */
+      opacity: 0;
+      visibility: hidden;
+      transition: transform .35s ease, opacity .35s ease, visibility 0s linear .35s;
+      pointer-events: none;
+      max-width: 90vw;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; visibility: visible; transition-delay: 0s, 0s, 0s; }
+
+/* Stage 16: quiet photo identification, and a dedicated footer lane for attribution. */
+.scene-picker{top:calc(env(safe-area-inset-top,0px) + 9px);left:14px;transform:none;z-index:3;display:block;gap:0;padding:0;border:0;border-radius:0;background:none;pointer-events:none}
+.scene-picker .scene-label{display:block;padding:0;color:rgba(243,247,247,.78);font:400 10px/1.4 Inter,system-ui,sans-serif;letter-spacing:.025em;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.scene-credit{bottom:calc(env(safe-area-inset-bottom,0px) + 2px);right:12px;left:auto;z-index:9;font-size:9px;line-height:1.2;opacity:.8}
+#auth{padding-bottom:max(58px,calc(env(safe-area-inset-bottom,0px) + 43px))}
+
+/* Stage 17: image stays sharp behind the top status-bar area; avoid extra shading at the very top. */
+#backdrop .veil{background:linear-gradient(to bottom,rgba(9,13,15,.10) 0%,rgba(9,13,15,.24) 18%,rgba(9,13,15,.56) 48%,rgba(9,13,15,.88) 77%,rgb(11,14,16) 100%)}
+
+/* Stage 18: lower the photo caption below the iOS status-bar haze. */
+.scene-picker{top:calc(env(safe-area-inset-top,0px) + 34px)}
+.trip-map-actions{margin:0 0 5px}
+.trip-map-actions button{width:100%;padding:13px 16px;border:1px solid rgba(220,229,229,.45);border-radius:12px;background:var(--accent);color:var(--accent-contrast);font:600 13px Inter,sans-serif;cursor:pointer}
+#archi-map .archi-trip-number{background:transparent;border:0;box-shadow:none;color:white;font:700 11px Inter,sans-serif;padding:0;pointer-events:none}
+#archi-map .archi-trip-number:before{display:none}
+
+/* Stage 24: text-only local food in city details. */
+.city-food{margin:28px 0 34px}.city-food>h2{font:600 24px Fraunces,Georgia,serif;margin:0 0 14px}.city-food-item{padding:13px 0;border-bottom:1px solid rgba(140,155,150,.25)}.city-food-item h3{font:600 16px Inter,sans-serif;margin:0 0 5px}.city-food-item p{font:13px/1.6 Inter,sans-serif;color:var(--muted);margin:0}
+
+/* Stage 25: editorial sections, intentionally text-only. */
+.monument-editorial{padding:0 20px 34px}.monument-editorial h3{font:600 21px Fraunces,Georgia,serif;margin:24px 0 12px}.monument-editorial p{font-size:14px;line-height:1.7;margin:0}.monument-editorial ul{margin:0;padding-left:21px}.monument-editorial li{font-size:14px;line-height:1.65;margin:0 0 10px}
+
+/* Monument institutional source link */
+#monument-official-site:not([hidden]){display:inline-flex;align-items:center;gap:8px;margin:12px 0 22px;padding:12px 16px;border:1px solid currentColor;border-radius:12px;color:var(--ink);font:600 13px/1.4 Inter,sans-serif;text-decoration:none;max-width:100%;}
+#monument-official-site:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+
+/* Keep interactive swipe layers inside the content viewport. */
+#home .app-content{position:relative;overflow-x:hidden;isolation:isolate;}
+#view-explore{position:relative;min-width:0;}
+
+.monument-photo-choices:not([hidden]){display:flex;justify-content:center;gap:10px;margin:10px 0 12px;}
+.monument-photo-choice{width:38px;height:38px;border:1px solid var(--muted);border-radius:50%;background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;}
+.monument-photo-choice[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+/* City stories: editorial card, native narration, and curiosities */
+#city-detail .city-guide{margin:20px 0 10px;padding:24px 21px;border-radius:19px;background:var(--surface,#f7f5f0);color:var(--ink);border:1px solid rgba(120,130,120,.16)}
+#city-detail .city-guide-kicker{font:600 10px/1.5 Inter,sans-serif;letter-spacing:.16em;color:var(--muted);margin-bottom:10px}
+#city-detail .city-guide h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:0 0 15px}
+#city-detail .city-guide p{font:400 15px/1.8 Inter,sans-serif;margin:0 0 20px;max-width:65ch}
+#city-detail .city-guide-audio{width:100%;border:1px solid currentColor;background:transparent;color:var(--ink);border-radius:12px;padding:14px 16px;text-align:center;font:600 14px Inter,sans-serif;cursor:pointer}
+#city-detail .city-guide h3{font:600 22px/1.3 Fraunces,Georgia,serif;margin:27px 0 12px}
+#city-detail .city-guide ul{margin:0;padding-left:20px;font:400 14px/1.7 Inter,sans-serif}
+#city-detail .city-guide li+li{margin-top:9px}
+#country-detail .landmark-card:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+
+/* City guide contrast correction: light editorial surface must never inherit dark-theme pale text. */
+#city-detail .city-guide{background:#f7f5f0!important;color:#263235!important;border-color:#d9dcd6}
+#city-detail .city-guide .city-guide-kicker{color:#526569!important}
+#city-detail .city-guide h2,#city-detail .city-guide h3,#city-detail .city-guide p,#city-detail .city-guide li{color:#263235!important}
+#city-detail .city-guide-audio{background:#263235!important;color:#fff!important;border-color:#263235!important}
+#city-detail .city-guide-audio:focus-visible{outline:3px solid #8aa7a8;outline-offset:3px}
+
+/* Travel Mate: access-only Mediterranean palette; layout and transitions unchanged. */
+#auth .field { background: #fff8ef; border-color: #626c43; }
+#auth .field svg { stroke: #626c43; }
+#auth .field input { color: #543b2b; caret-color: #626c43; }
+#auth .field input::placeholder { color: #75634f; }
+#auth .field:focus-within { border-color: #626c43; box-shadow: 0 0 0 3px rgba(98,108,67,.35); }
+#auth .btn-primary { background: #fff8ef; color: #543b2b; }
+#auth.is-active .btn-primary { background: #a84e30; color: #ffffff; }
+#auth .btn-primary:focus-visible { outline: 2px solid #fff8ef; outline-offset: 3px; }
+
+/* Travel Mate welcome: scoped to country overview; no viewport or splash changes. */
+#country-overview {background:#f5ebdd;color:#543b2b;border-radius:18px;padding:0 12px 16px;}
+#country-overview .explore-hero {margin:0 -12px 12px;min-height:250px;}
+#country-overview .explore-hero::after {background:linear-gradient(180deg,rgba(45,25,12,.04),rgba(45,25,12,.12) 30%,rgba(45,25,12,.8));}
+#country-overview .hero-copy h2 {color:#fff8ef;}
+#country-overview .countries-heading,#country-overview #travel-destinations-title {color:#543b2b;font-size:21px;margin:20px 0 12px;}
+.travel-search input {width:100%;border:1px solid #c6b7a4;border-radius:22px;padding:13px 16px;background:#fff8ef;color:#543b2b;font:400 16px Inter,sans-serif;}
+.travel-shortcuts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;}
+.travel-shortcuts button {display:flex;align-items:center;gap:10px;text-align:left;min-height:70px;padding:12px;border:1px solid #e5d5c2;border-radius:14px;background:#fff8ef;color:#543b2b;font:500 14px Inter,sans-serif;box-shadow:0 3px 9px rgba(84,59,43,.07);}
+.travel-shortcuts button span {font-size:26px;color:#626c43;flex:none;}
+.travel-shortcuts button:nth-child(even) span {color:#a84e30;}
+.travel-destinations {display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:5px;}
+.travel-destinations button {position:relative;flex:0 0 43%;height:145px;overflow:hidden;border:0;border-radius:14px;background:#626c43;color:white;scroll-snap-align:start;text-align:left;}
+.travel-destinations img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.travel-destinations b {position:absolute;inset:auto 0 0;padding:22px 10px 10px;background:linear-gradient(transparent,rgba(36,24,15,.88));font:600 16px Inter,sans-serif;}
+#travel-preview {margin-top:12px;padding:14px;border-radius:14px;background:#fff8ef;color:#543b2b;}
+#travel-preview[hidden]{display:none!important;}
+#travel-preview h3 {margin:0 0 10px;font:600 20px Fraunces,serif;}
+#travel-preview button {margin:4px;padding:8px 12px;border:1px solid #626c43;border-radius:16px;background:#fff8ef;color:#543b2b;font:500 13px Inter,sans-serif;}
+#travel-preview button[aria-pressed=true]{background:#626c43;color:white;}
+
+/* Full-bleed welcome only: preserve the existing safe-area and other views. */
+html.is-in-app:has(#view-explore:not([hidden]) #country-overview:not([hidden])),
+html.is-in-app:has(#view-explore:not([hidden]) #country-overview:not([hidden])) body {background:#f5ebdd;}
+#home:has(#view-explore:not([hidden]) #country-overview:not([hidden])) {background:#f5ebdd;color:#543b2b;padding-left:0;padding-right:0;}
+#home:has(#view-explore:not([hidden]) #country-overview:not([hidden])) .app-heading {padding-left:20px;padding-right:20px;}
+#home:has(#view-explore:not([hidden]) #country-overview:not([hidden])) .app-heading span {color:#626c43;}
+#country-overview {border-radius:0;padding:0 16px 16px;}
+#view-explore #country-overview .explore-hero {margin:0 -16px 12px;border-radius:0;}
+#home:has(#view-explore:not([hidden]) #country-overview:not([hidden])) .app-nav {background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-explore:not([hidden]) #country-overview:not([hidden])) .app-nav button {color:#626c43;}
+#home:has(#view-explore:not([hidden]) #country-overview:not([hidden])) .app-nav button[aria-selected="true"] {background:#a84e30;color:#fff;}
+#country-overview .travel-search input::placeholder {color:#75634f;}
+
+/* Mediterranean destination and country cards. */
+#country-overview .travel-destinations {gap:12px;padding:2px 0 8px;}
+#country-overview .travel-destinations button {flex-basis:42%;height:184px;border-radius:16px;box-shadow:0 2px 5px rgba(84,59,43,.12);}
+#country-overview .travel-destinations b {padding:36px 12px 12px;background:linear-gradient(transparent,rgba(43,27,17,.9));font:600 20px/1.12 Fraunces,Georgia,serif;}
+#country-overview .travel-destinations small {display:block;margin-top:5px;font:400 12px/1.35 Inter,sans-serif;color:#fff8ef;}
+#country-overview .travel-destinations .travel-photo-pending {background:linear-gradient(145deg,#929b77,#4e583b);}
+#country-overview .countries-grid {gap:12px;}
+#country-overview .country-card {aspect-ratio:1.28;border-radius:16px;background:#626c43;box-shadow:0 2px 6px rgba(84,59,43,.13);}
+#country-overview .country-card::after {background:linear-gradient(180deg,transparent 20%,rgba(55,34,21,.83));}
+#country-overview .country-card span {font:600 23px/1.1 Fraunces,Georgia,serif;color:#fff8ef;left:13px;bottom:13px;}
+#country-overview .country-card:focus-visible,#country-overview .travel-destinations button:focus-visible {outline:3px solid #a84e30;outline-offset:-3px;}
+
+/* Mediterranean city and country detail: preserve navigation geometry and content. */
+#home:has(#view-explore:not([hidden]) :is(#country-detail,#city-detail):not([hidden])) {background:#f5ebdd;color:#543b2b;--paper:#f5ebdd;--ink:#543b2b;--muted:#75634f;--accent:#626c43;}
+html.is-in-app:has(#view-explore:not([hidden]) :is(#country-detail,#city-detail):not([hidden])),html.is-in-app:has(#view-explore:not([hidden]) :is(#country-detail,#city-detail):not([hidden])) body {background:#f5ebdd;}
+#home:has(#view-explore:not([hidden]) :is(#country-detail,#city-detail):not([hidden])) .app-nav {background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-explore:not([hidden]) :is(#country-detail,#city-detail):not([hidden])) .app-nav button {color:#626c43;}
+#home:has(#view-explore:not([hidden]) :is(#country-detail,#city-detail):not([hidden])) .app-nav button[aria-selected="true"] {background:#a84e30;color:white;}
+#country-detail .country-cover,#city-detail .city-cover {border-radius:16px;background:#626c43;}
+#country-detail .country-cover::after,#city-detail .city-cover::after {background:linear-gradient(180deg,transparent 25%,rgba(55,34,21,.83));}
+#city-detail .city-cover {height:260px;}
+#country-detail .country-back,#city-detail .city-back {color:#626c43;}
+#country-detail .city-open span {color:#a84e30;}
+#country-detail .landmark-card {background:#fff8ef;border-radius:14px;overflow:hidden;border:1px solid #e5d5c2;}
+#country-detail .landmark-card img {border-radius:0;}
+#country-detail .landmark-card h4 {padding:0 10px 12px;color:#543b2b;}
+#city-detail .city-guide {background:#fff8ef!important;color:#543b2b!important;border-color:#e5d5c2;padding:22px 18px;box-shadow:0 3px 12px rgba(84,59,43,.06);}
+#city-detail .city-guide-kicker {color:#626c43!important;}
+#city-detail .city-guide h2,#city-detail .city-guide h3,#city-detail .city-guide p,#city-detail .city-guide li {color:#543b2b!important;}
+#city-detail .city-guide-audio {background:#a84e30!important;color:#fff!important;border-color:#a84e30!important;}
+#city-detail .city-guide-audio:focus-visible {outline-color:#626c43;}
+#city-detail .city-food {background:#fff8ef;border:1px solid #e5d5c2;border-radius:16px;padding:20px 18px;}
+#city-detail .city-food>h2 {color:#543b2b;}
+#city-detail .city-food-item h3 {color:#626c43;}
+#city-detail .city-food-item p {color:#75634f;}
+#city-detail .city-food-item:last-child {border-bottom:0;}
+
+/* Mediterranean monument detail, scoped to the visible explore panel. */
+html.is-in-app:has(#view-explore:not([hidden]) #monument-detail:not([hidden])),html.is-in-app:has(#view-explore:not([hidden]) #monument-detail:not([hidden])) body {background:#f5ebdd;}
+#home:has(#view-explore:not([hidden]) #monument-detail:not([hidden])) {background:#f5ebdd;color:#543b2b;--paper:#f5ebdd;--ink:#543b2b;--muted:#75634f;--accent:#626c43;--accent-contrast:#fff;}
+#home:has(#view-explore:not([hidden]) #monument-detail:not([hidden])) .app-nav {background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-explore:not([hidden]) #monument-detail:not([hidden])) .app-nav button {color:#626c43;}
+#home:has(#view-explore:not([hidden]) #monument-detail:not([hidden])) .app-nav button[aria-selected="true"] {background:#a84e30;color:#fff;}
+#monument-detail .monument-back {color:#626c43;}
+#monument-detail .monument-cover {background:#fff8ef;border:1px solid #e5d5c2;border-radius:16px;}
+#monument-detail .monument-cover-photo {background:#626c43;}
+#monument-detail .monument-cover-info .eyebrow {color:#626c43;}
+#monument-detail .monument-cover-info h2 {color:#543b2b;}
+#monument-detail .monument-meta {color:#75634f;}
+#monument-detail .monument-actions {flex-wrap:wrap;}
+#monument-detail .monument-actions button {background:#fff8ef;color:#626c43;border-color:#b7bda6;flex:1;}
+#monument-detail .monument-actions .audio-action {flex:1 0 100%;text-align:center;background:#a84e30;color:#fff;border-color:#a84e30;}
+#monument-detail .monument-actions button[aria-pressed="true"] {background:#626c43;color:#fff;border-color:#626c43;}
+#monument-detail .monument-actions button:disabled {opacity:.65;}
+#monument-detail .monument-story {background:#fff8ef;border:1px solid #e5d5c2;border-radius:16px;padding:22px 18px;}
+#monument-detail .monument-story h3,#monument-detail .monument-editorial h3 {color:#543b2b;}
+#monument-detail .monument-story p {color:#543b2b;font-size:15px;line-height:1.8;margin-bottom:0;}
+#monument-detail .monument-editorial {padding:0 18px 30px;color:#543b2b;}
+#monument-detail #monument-official-site {color:#626c43;background:#fff8ef;border-color:#b7bda6;}
+#monument-detail .monument-photo-choice[aria-pressed="true"] {background:#626c43;color:#fff;border-color:#626c43;}
+
+#monument-detail .audio-progress-panel[hidden]{display:none!important;}
+#monument-detail .audio-progress-panel{flex:1 0 100%;min-width:0;padding:0 3px 8px;box-sizing:border-box;}
+#monument-detail .audio-progress-range{display:block;width:100%;height:28px;margin:0;appearance:none;-webkit-appearance:none;background:transparent;accent-color:#a84e30;cursor:pointer;}
+#monument-detail .audio-progress-range::-webkit-slider-runnable-track{height:5px;border-radius:8px;background:linear-gradient(to right,#a84e30 0%,#a84e30 var(--audio-progress,0%),#dccdb9 var(--audio-progress,0%),#dccdb9 100%);}
+#monument-detail .audio-progress-range::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:#a84e30;margin-top:-5px;border:0;}
+#monument-detail .audio-progress-range::-moz-range-track{height:5px;border-radius:8px;background:#dccdb9;}
+#monument-detail .audio-progress-range::-moz-range-progress{height:5px;background:#a84e30;}
+#monument-detail .audio-progress-range::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:#a84e30;}
+#monument-detail .audio-progress-times{display:flex;justify-content:space-between;color:#75634f;font:12px Inter,sans-serif;font-variant-numeric:tabular-nums;}
+
+/* Mediterranean Settings: scoped visual treatment, no session or language changes. */
+html.is-in-app:has(#view-settings:not([hidden])),html.is-in-app:has(#view-settings:not([hidden])) body{background:#f5ebdd;}
+#home:has(#view-settings:not([hidden])){background:#f5ebdd;color:#543b2b;--paper:#f5ebdd;--ink:#543b2b;--muted:#75634f;--accent:#626c43;--accent-contrast:#fff;}
+#home:has(#view-settings:not([hidden])) .app-nav{background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-settings:not([hidden])) .app-nav button{color:#626c43;}
+#home:has(#view-settings:not([hidden])) .app-nav button[aria-selected="true"]{background:#a84e30;color:#fff;}
+#view-settings>.eyebrow{color:#626c43;}
+#view-settings>h2{font:600 30px/1.2 Fraunces,Georgia,serif;color:#543b2b;margin:10px 0 16px;}
+#view-settings .app-panel{background:#fff8ef;border-color:#e5d5c2;box-shadow:0 2px 6px rgba(84,59,43,.06);}
+#view-settings .app-panel h3{color:#543b2b;}
+#view-settings #welcome-user{color:#75634f;font:13px/1.5 Inter,sans-serif;overflow-wrap:anywhere;}
+#view-settings .lang-choices button{background:#fff8ef;color:#626c43;border-color:#b7bda6;min-height:44px;cursor:pointer;}
+#view-settings .lang-choices button[aria-pressed="true"]{background:#626c43;color:#fff;border-color:#626c43;}
+#view-settings #logout-btn{background:#fff8ef;color:#a84e30;border:1px solid #c9a18c;min-height:44px;}
+#view-settings button:focus-visible{outline:2px solid #a84e30;outline-offset:2px;}
+
+/* Travel planner, first step: city selection. */
+#travel-preview .planner-start{display:grid;gap:12px;color:#543b2b;}
+#travel-preview .planner-start h3{font:600 23px/1.2 Fraunces,Georgia,serif;margin:0;}
+#travel-preview .planner-start p{font:13px/1.5 Inter,sans-serif;color:#75634f;margin:0;}
+#travel-preview .planner-cities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
+#travel-preview .planner-city{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:84px;padding:13px;border:1px solid #c8b79f;border-radius:12px;background:#fff8ef;color:#543b2b;text-align:left;}
+#travel-preview .planner-city strong{font:600 19px/1.2 Fraunces,Georgia,serif;}
+#travel-preview .planner-city small{font:11px/1.4 Inter,sans-serif;color:inherit;}
+#travel-preview .planner-city[aria-pressed="true"]{background:#626c43;color:#fff;border-color:#626c43;}
+#travel-preview .planner-next{width:100%;min-height:44px;background:#a84e30;color:#fff;border:0;border-radius:12px;font:600 14px Inter,sans-serif;}
+#travel-preview .planner-next:disabled{opacity:.45;cursor:default;}
+
+#travel-preview .planner-modes{display:flex;gap:8px;}
+#travel-preview .planner-modes button{flex:1;min-height:44px;border:1px solid #b7bda6;border-radius:10px;background:#fff8ef;color:#626c43;font:600 14px Inter,sans-serif;}
+#travel-preview .planner-modes button[aria-pressed="true"]{background:#626c43;color:#fff;border-color:#626c43;}
+#travel-preview .planner-country{display:grid;gap:8px;}
+#travel-preview .planner-country-toggle,#saved-trip .planner-country-toggle{width:100%;min-height:48px;padding:12px;text-align:left;background:#fff8ef;color:#543b2b;border:1px solid #c8b79f;border-radius:12px;font:600 14px/1.4 Inter,sans-serif;}
+#travel-preview .planner-country-toggle[aria-expanded="true"]{border-color:#626c43;}
+
+#travel-preview .planner-date-fields{display:grid;gap:10px;}
+#travel-preview .planner-date-fields label{display:grid;gap:6px;color:#543b2b;font:600 13px Inter,sans-serif;min-width:0;}
+#travel-preview .planner-date-fields input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;border:1px solid #c8b79f;border-radius:10px;padding:10px;background:#fff8ef;color:#543b2b;font:14px Inter,sans-serif;color-scheme:light;}
+#travel-preview .planner-months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+#travel-preview .planner-months button{min-height:44px;border:1px solid #c8b79f;border-radius:10px;background:#fff8ef;color:#543b2b;font:600 14px Inter,sans-serif;}
+#travel-preview .planner-months button[aria-pressed="true"],#travel-preview .planner-date-fields button[aria-pressed="true"]{background:#626c43;color:#fff;border-color:#626c43;}
+
+#travel-preview .planner-calendar{display:grid;gap:12px;margin-top:8px;}
+#travel-preview .planner-season-legend{display:flex;gap:8px;flex-wrap:wrap;}
+#travel-preview .planner-season-legend span{padding:5px 9px;border-radius:7px;font:600 11px Inter,sans-serif;}
+#travel-preview .planner-season-0{background:#626c43;color:white;}
+#travel-preview .planner-season-1{background:#d5ae65;color:#543b2b;}
+#travel-preview .planner-season-2{background:#a84e30;color:white;}
+#travel-preview .planner-calendar select{min-height:44px;border:1px solid #c8b79f;border-radius:10px;background:#fff8ef;color:#543b2b;padding:8px;}
+#travel-preview .planner-calendar-city{display:grid;gap:10px;padding:12px;border:1px solid #e5d5c2;border-radius:14px;background:#fff8ef;}
+#travel-preview .planner-calendar-city h4{font:600 20px Fraunces,Georgia,serif;margin:0;color:#543b2b;}
+#travel-preview .planner-calendar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;}
+#travel-preview .planner-calendar-grid button{min-height:36px;padding:4px;border:1px solid #d9cbbb;border-radius:7px;background:#eee7dc;color:#543b2b;font:12px Inter,sans-serif;}
+#travel-preview .planner-calendar-grid button[aria-pressed="true"]{outline:2px solid #626c43;outline-offset:-2px;}
+#travel-preview .planner-calendar-city dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;font:12px/1.4 Inter,sans-serif;}
+#travel-preview .planner-calendar-city dt{color:#543b2b;font-weight:600;}
+#travel-preview .planner-calendar-city dd{margin:0;color:#75634f;text-align:right;}
+
+#travel-preview .planner-cancel{min-height:44px;padding:9px 12px;border:1px solid #c9a18c;border-radius:10px;background:#fff8ef;color:#a84e30;font:600 13px Inter,sans-serif;cursor:pointer;}
+
+/* Independent travel screen inherits the established Mediterranean palette. */
+html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:not([hidden])) body{background:#f5ebdd;}
+#home:has(#view-travel:not([hidden])){background:#f5ebdd;color:#543b2b;--paper:#f5ebdd;--ink:#543b2b;--muted:#75634f;--accent:#626c43;--accent-contrast:#fff;}
+#home:has(#view-travel:not([hidden])) .app-nav{background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-travel:not([hidden])) .app-nav button{color:#626c43;}
+#home:has(#view-travel:not([hidden])) .app-nav button[aria-selected="true"]{background:#a84e30;color:#fff;}
+#view-travel #travel-preview{background:transparent;border:0;box-shadow:none;padding:0;margin:0;color:#543b2b;} #view-travel #travel-preview-title{font:600 30px/1.2 Fraunces,Georgia,serif;color:#543b2b;margin:0 0 12px;} #view-travel .food-intro{color:#75634f;font:14px/1.55 Inter,sans-serif;margin:0 0 12px;} #view-travel .food-choice{background:#fff8ef;} #view-travel #travel-preview-close.travel-back{display:block;border:0;background:transparent;color:#626c43;padding:8px 0 14px;margin:0;font:500 14px Inter,sans-serif;cursor:pointer;}
+.country-photo-credit{font-size:11px;opacity:.7;margin:6px 16px 0}
+.country-photo-credit a{color:inherit}
+#city-detail .city-cover-credit {position:absolute;z-index:1;top:8px;right:10px;max-width:70%;padding:2px 7px;border-radius:9px;background:rgba(10,12,14,.45);color:#f4efe6;font:500 10px/1.4 Inter,system-ui,sans-serif;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#city-detail .city-cover-credit[hidden] {display:none;}
+/* Home search: results right under the search box. */
+.travel-welcome.is-searching .travel-shortcuts {display:none;}
+/* History section: topics announced, not yet tappable. */
+#view-travel .travel-soon {color:#75634f;font:14px/1.55 Inter,sans-serif;margin:0 0 12px;}
+#view-travel .travel-soon-tags {list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;}
+#view-travel .travel-soon-tags li {padding:6px 12px;border-radius:999px;background:#ebe2d3;color:#6b5a48;font:500 13px Inter,sans-serif;}
+.saved-empty-action {display:block;margin:4px auto 0;}
+/* Ajustes: Créditos y licencias, Privacidad. */
+.settings-links {display:flex;flex-direction:column;gap:2px;padding:6px 18px;}
+.settings-link {display:block;width:100%;text-align:left;border:0;background:transparent;padding:12px 0;color:#543b2b;font:500 15px Inter,sans-serif;cursor:pointer;}
+.settings-link + .settings-link {border-top:1px solid #eadcc8;}
+.settings-page-back {display:block;border:0;background:transparent;color:#626c43;padding:8px 0 14px;font:500 14px Inter,sans-serif;cursor:pointer;}
+.settings-page h2 {font:600 30px/1.2 Fraunces,Georgia,serif;color:#543b2b;margin:0 0 12px;}
+.settings-page .info-intro {color:#75634f;font:14px/1.55 Inter,sans-serif;margin:0 0 14px;}
+.settings-page h4 {font:600 15px/1.35 Inter,sans-serif;color:#543b2b;margin:16px 0 6px;}
+.settings-page .info-note {color:#5f4e3e;font:14px/1.6 Inter,sans-serif;margin:6px 0;}
+.settings-page .about-text {font-size:16px;line-height:1.7;margin:0 0 14px;color:#3d3128;}
+.settings-page .info-section {background:#fffaf2;border:1px solid #eadcc8;border-radius:14px;padding:0 16px;margin:0 0 10px;}
+.settings-page .info-section summary {padding:14px 0;font:600 15px Inter,sans-serif;color:#543b2b;cursor:pointer;}
+.settings-page .info-section[open] {padding-bottom:12px;}
+.settings-page .info-list {list-style:none;padding:0;margin:0;}
+.settings-page .info-list li {font:13px/1.5 Inter,sans-serif;color:#5f4e3e;padding:3px 0;overflow-wrap:anywhere;}
+.settings-page .info-list a, .settings-page .info-note a {color:#a84e30;}
+#view-settings > [data-info-hid] {display:none !important;}
+/* Home search results */
+#country-overview.is-searching #travel-destinations-title,#country-overview.is-searching #travel-destinations,#country-overview.is-searching .countries-heading,#country-overview.is-searching .countries-grid {display:none;}
+.search-results {margin:14px 0 8px;}
+.search-group {margin:0 0 18px;}
+.search-group h3 {margin:0 0 8px;color:#543b2b;font:600 13px/1.3 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;}
+.search-result {display:flex;align-items:center;gap:12px;width:100%;margin:0 0 8px;padding:8px;border:1px solid #e2d6c6;border-radius:14px;background:#fffaf3;color:#3d2a1e;text-align:left;cursor:pointer;}
+.search-result:active {background:#f3e9dc;}
+.search-result:focus-visible,.search-more:focus-visible {outline:3px solid #a84e30;outline-offset:2px;}
+.search-thumb {flex:none;width:58px;height:58px;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,#c9bda9,#9a8b74);}
+.search-dish .search-thumb {background:linear-gradient(145deg,#d9a47f,#a84e30);}
+.search-theme .search-thumb,.search-route .search-thumb {background:linear-gradient(145deg,#929b77,#4e583b);}
+.search-thumb img {display:block;width:100%;height:100%;object-fit:cover;}
+.search-text {display:flex;flex-direction:column;gap:3px;min-width:0;}
+.search-text b {font:600 17px/1.2 Fraunces,Georgia,serif;}
+.search-text small {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#6f5c4a;font:400 13px/1.35 Inter,sans-serif;}
+.search-more {display:block;width:100%;min-height:42px;border:1px dashed #c6b7a4;border-radius:14px;background:transparent;color:#a84e30;font:600 14px Inter,sans-serif;}
+.search-empty {margin:18px 4px;color:#543b2b;font:500 16px/1.4 Inter,sans-serif;}
+.search-empty small {display:block;margin-top:6px;color:#6f5c4a;font-size:14px;}
+.food-dish.is-found {outline:3px solid #a84e30;outline-offset:3px;transition:outline-color .4s;}
+/* Itinerary: city map, days and stops (Planear mi viaje, Mi viaje) */
+.itin-map-wrap {margin:4px 0 10px;}
+.itin-map {height:230px;border-radius:14px;overflow:hidden;border:1px solid #e2d6c6;background:#efe6d8;}
+.itin-chips {display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;}
+.itin-chip {flex:none;min-height:34px;padding:0 12px;border:1px solid #c6b7a4;border-radius:17px;background:#fffaf3;color:#543b2b;font:600 13px Inter,sans-serif;}
+.itin-chip::before {content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--day,#543b2b);vertical-align:0;}
+.itin-chip[aria-pressed="true"] {background:#543b2b;border-color:#543b2b;color:#fff8ef;}
+.itin-pin span {display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:2px solid #fff;border-radius:50%;color:#fff;font:700 12px Inter,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35);}
+.itin-day {display:flex;flex-direction:column;gap:2px;margin:14px 0 6px;padding-left:10px;border-left:4px solid var(--day,#543b2b);}
+.itin-day strong {font:600 17px/1.2 Fraunces,Georgia,serif;color:#3d2a1e;}
+.itin-day small {font:400 12.5px/1.35 Inter,sans-serif;color:#6f5c4a;}
+.itin-stops {display:grid;gap:8px;}
+.itin-stop {display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;padding:8px;border:1px solid #e9dccb;border-radius:12px;background:#fffdf9;}
+.itin-stop .planner-modes {grid-column:1/-1;}
+.itin-num {display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;color:#fff;font:700 12px Inter,sans-serif;}
+.itin-thumb {width:52px;height:52px;overflow:hidden;border-radius:9px;background:linear-gradient(145deg,#c9bda9,#9a8b74);}
+.itin-thumb img {display:block;width:100%;height:100%;object-fit:cover;}
+.itin-text {display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
+.itin-text b {font:600 15px/1.25 Inter,sans-serif;color:#3d2a1e;}
+.itin-text small {font:400 12.5px/1.35 Inter,sans-serif;color:#6f5c4a;}
+.itin-open {margin-top:2px;padding:4px 0;border:0;background:none;color:#a84e30;font:600 13px Inter,sans-serif;}
+.itin-walk {display:grid;gap:6px;margin:8px 0 2px;}
+.itin-gmaps {display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;border:1px solid #626c43;border-radius:21px;color:#4e583b;font:600 14px Inter,sans-serif;text-align:center;text-decoration:none;}
+.itin-note {font:400 12.5px Inter,sans-serif;color:#6f5c4a;}
+.itin-day-label {display:block;margin-top:12px;padding-left:10px;border-left:4px solid var(--day,#543b2b);}
+#saved-trip li .planner-country-toggle {width:auto;min-height:38px;padding:6px 14px;margin:2px 0 8px 32px;}
+#saved-trip > section > .planner-country-toggle {margin:6px 0;}
+/* Planner: pick monuments as photo cards */
+#travel-preview .plan-picks {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 10px;}
+#travel-preview .plan-pick {display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:0 0 10px;overflow:hidden;border:2px solid #e2d6c6;border-radius:14px;background:#fffdf9;color:#3d2a1e;text-align:left;cursor:pointer;}
+#travel-preview .planner-start .plan-picks .plan-pick[aria-pressed="true"] {border-color:#626c43;background:#f4f1e4;color:#3d2a1e;}
+#travel-preview .plan-pick-photo {position:relative;display:block;height:104px;margin-bottom:5px;background:linear-gradient(145deg,#c9bda9,#9a8b74);}
+#travel-preview .plan-pick-photo img {display:block;width:100%;height:100%;object-fit:cover;}
+#travel-preview .plan-pick-check {position:absolute;top:7px;right:7px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid #fff;border-radius:50%;background:rgba(43,27,17,.35);color:transparent;font:700 15px Inter,sans-serif;}
+#travel-preview .plan-pick[aria-pressed="true"] .plan-pick-check {background:#626c43;color:#fff;}
+#travel-preview .plan-pick-time {position:absolute;left:7px;bottom:7px;padding:3px 8px;border-radius:11px;background:rgba(43,27,17,.72);color:#fff8ef;font:600 11.5px Inter,sans-serif;}
+#travel-preview .plan-pick b {padding:0 10px;font:600 14.5px/1.25 Inter,sans-serif;}
+#travel-preview .plan-pick small {padding:0 10px;font:400 12px/1.3 Inter,sans-serif;color:#6f5c4a;}
+#travel-preview .plan-route-add {display:block;width:100%;min-height:44px;margin:4px 0 2px;padding:8px 14px;border:1px dashed #626c43;border-radius:12px;background:transparent;color:#4e583b;font:600 14px/1.3 Inter,sans-serif;text-align:center;}
+#travel-preview .plan-route-add[aria-pressed="true"] {border-style:solid;background:#626c43;color:#fff8ef;}
+#travel-preview .plan-pick-summary {display:block;font:600 13px/1.4 Inter,sans-serif;color:#543b2b;}
+/* Planner dates: compact */
+#travel-preview .planner-no-data {font:400 13px/1.45 Inter,sans-serif;color:#75634f;margin:4px 0 0;}
+#travel-preview .planner-flights {display:flex;align-items:center;justify-content:center;min-height:44px;margin:4px 0;border:1px solid #626c43;border-radius:22px;color:#4e583b;font:600 14px Inter,sans-serif;text-decoration:none;}
+#travel-preview .planner-annual summary {cursor:pointer;font:600 15px/1.4 Inter,sans-serif;color:#543b2b;padding:4px 0;}
+#travel-preview .planner-annual[open] summary {margin-bottom:8px;}
+#travel-preview .planner-calendar > .planner-calendar-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}
+#travel-preview .planner-calendar > .planner-calendar-grid button {min-height:38px;padding:4px 0;font-size:13px;}
+#travel-search{text-overflow:ellipsis}#travel-search::placeholder{text-overflow:ellipsis}
+/* City page: dishes from the food guide, each opening it in Gastronomía. */
+#city-detail button.city-food-dish{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;width:100%;margin:0;padding:10px 0;border:0;border-bottom:1px solid rgba(140,155,150,.25);border-radius:0;background:transparent;color:#543b2b;font:inherit;text-align:start;cursor:pointer}
+#city-detail .city-food-thumb{width:60px;height:60px;border-radius:10px;overflow:hidden;background:#e3d6c3}
+#city-detail .city-food-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+#city-detail .city-food-text{display:grid;gap:2px;min-width:0}
+#city-detail .city-food-text strong{font-size:15px;color:#626c43}
+#city-detail .city-food-text span{font-size:13px;line-height:1.4;color:#75634f;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#city-detail button.city-food-more{width:100%;margin:14px 0 0;padding:12px 14px;border:1px solid #a84e30;border-radius:12px;background:#a84e30;color:#fff;font:600 14px Inter,sans-serif;text-align:center;cursor:pointer}

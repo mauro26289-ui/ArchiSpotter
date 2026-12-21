@@ -1,0 +1,51 @@
+#view-map .map-title { font:600 28px/1.2 Fraunces,Georgia,serif; margin:10px 0; text-align:left; }
+#view-map .map-note, #view-map .map-status { color:var(--muted); font:400 12px/1.55 Inter,sans-serif; text-align:left; }
+#archi-map { width:100%; height:min(62dvh,600px); min-height:340px; border-radius:16px; overflow:hidden; background:#172024; z-index:0; }
+#archi-map .leaflet-container { font-family:Inter,sans-serif; }
+#archi-map .leaflet-control-attribution { font-size:10px; }
+
+#archi-map .archi-map-popup{display:flex;flex-direction:column;gap:6px;font:13px Inter,sans-serif;color:#243033}
+#archi-map .archi-map-popup img{width:100%;height:95px;object-fit:cover;border-radius:7px}
+#archi-map .archi-map-popup strong{font-size:14px}
+#archi-map .archi-map-popup button{background:#203b35;color:#fff;border:0;border-radius:8px;padding:9px;cursor:pointer}
+
+#view-map .map-toolbar{display:flex;align-items:center;gap:10px;margin:12px 0 10px}
+#view-map .map-locate{background:#203b35;color:#fff;border:0;border-radius:10px;padding:11px 14px;font:600 13px Inter,sans-serif;cursor:pointer}
+#view-map .map-location-status{font:12px/1.4 Inter,sans-serif;color:var(--muted);flex:1}
+#archi-map .archi-map-popup .archi-directions{background:#eef1ed;color:#203b35;border:1px solid #b6c4be}
+
+/* Stage 23: compact search above the map, with touch-friendly results. */
+#view-map .map-search-wrap{position:relative;margin:14px 0 8px;z-index:500}
+#map-search{box-sizing:border-box;width:100%;padding:13px 15px;border-radius:12px;border:1px solid rgba(220,229,229,.3);background:#1b2427;color:#f1f4f2;font:14px Inter,sans-serif;outline-offset:2px}
+#map-search::placeholder{color:#aebbb9}
+#map-search-results{position:absolute;top:calc(100% + 5px);left:0;right:0;max-height:260px;overflow-y:auto;background:#1b2427;border:1px solid rgba(220,229,229,.3);border-radius:12px;box-shadow:0 12px 25px rgba(0,0,0,.35)}
+#map-search-results[hidden]{display:none}
+#map-search-results button{display:block;width:100%;padding:13px 14px;text-align:left;border:0;border-bottom:1px solid rgba(220,229,229,.12);background:transparent;color:#f1f4f2;font:13px Inter,sans-serif;cursor:pointer}
+#map-search-results button:last-child{border-bottom:0}
+#map-search-results p{padding:12px;margin:0;color:#aebbb9;font:13px Inter,sans-serif}
+
+/* Mediterranean map: visual overrides only; keep Leaflet sizing and lifecycle. */
+html.is-in-app:has(#view-map:not([hidden])),html.is-in-app:has(#view-map:not([hidden])) body{background:#f5ebdd;}
+#home:has(#view-map:not([hidden])){background:#f5ebdd;color:#543b2b;--ink:#543b2b;--muted:#75634f;--accent:#626c43;--accent-contrast:#fff;}
+#home:has(#view-map:not([hidden])) .app-nav{background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-map:not([hidden])) .app-nav button{color:#626c43;}
+#home:has(#view-map:not([hidden])) .app-nav button[aria-selected="true"]{background:#a84e30;color:#fff;}
+#view-map>.eyebrow{color:#626c43;}
+#view-map .map-title{color:#543b2b;}
+#view-map #map-search{background:#fff8ef;color:#543b2b;border-color:#c8b79f;}
+#view-map #map-search::placeholder{color:#75634f;}
+#view-map #map-search-results{background:#fff8ef;border-color:#c8b79f;box-shadow:0 8px 20px rgba(84,59,43,.18);}
+#view-map #map-search-results button{color:#543b2b;border-bottom-color:#e5d5c2;}
+#view-map #map-search-results p{color:#75634f;}
+#view-map .map-locate{background:#626c43;color:#fff;}
+#archi-map{background:#e5d5c2;box-shadow:0 2px 8px rgba(84,59,43,.12);}
+#archi-map .leaflet-marker-icon:not(.leaflet-div-icon){filter:grayscale(1) sepia(1) saturate(3) hue-rotate(325deg) brightness(.83);}
+#archi-map .leaflet-popup-content-wrapper,#archi-map .leaflet-popup-tip{background:#fff8ef;color:#543b2b;}
+#archi-map .archi-map-popup{color:#543b2b;}
+#archi-map .archi-map-popup strong{font:600 18px/1.2 Fraunces,Georgia,serif;}
+#archi-map .archi-map-popup span{color:#75634f;}
+#archi-map .archi-map-popup button{background:#a84e30;color:#fff;}
+#archi-map .archi-map-popup .archi-directions{background:#fff8ef;color:#626c43;border-color:#b7bda6;}
+#archi-map .leaflet-bar a{background:#fff8ef;color:#543b2b;border-bottom-color:#dfd0bd;}
+#archi-map .leaflet-control-attribution{background:rgba(255,248,239,.9);color:#543b2b;}
+#archi-map .leaflet-control-attribution a{color:#465331;}

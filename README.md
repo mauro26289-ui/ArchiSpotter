@@ -1,15 +1,26 @@
-# ArchiSpotter 🌿
+# Dimmi
 
-Versión web para compartir con GitHub Pages.
+Guía de viaje (PWA) de arquitectura, historia y comida. Este repositorio es el **sitio oficial**:
+GitHub Pages publica la rama `main` en https://mauro26289-ui.github.io/ArchiSpotter/
 
-## Publicación
-1. Crear un repositorio **público** en GitHub, por ejemplo `ArchiSpotter`.
-2. Subir **todos los archivos de esta carpeta a la raíz** del repositorio (`index.html`, `manifest.webmanifest` y los tres PNG).
-3. En **Settings → Pages**, seleccionar **Deploy from a branch**, rama **main**, carpeta **/(root)** y guardar.
-4. Abrir `https://TU-USUARIO.github.io/ArchiSpotter/` una vez publicado.
+## Cómo se actualiza
+La app se desarrolla en el repositorio **ArchiSpotter-Test** (versión DEV en `/preview/` y beta para
+testers en `/beta/`). Cuando una versión está lista para todos, se copia acá con:
 
-## Instalar en celular
+    scripts/sync-production.sh <checkout de este repositorio>     (se corre desde ArchiSpotter-Test)
+
+Ese script reemplaza los archivos de la app y deja intacto lo que vive solo acá: las audioguías
+(`audio/`), sus guiones (`narrations/`), el generador (`scripts/generate_audio.py`) y los workflows.
+Después se prueban y se sube con un pull request.
+
+## Audioguías (ElevenLabs)
+- `narrations/*.json`: guiones revisados en es / en / it.
+- Workflow **Generate ArchiSpotter audioguides** (manual, con `dry_run` por defecto): genera los MP3 con la
+  clave `ELEVENLABS_API_KEY` guardada en los secretos del repositorio.
+- La app reproduce los MP3 de `audio/` (`<monumento>-<idioma>.mp3`).
+
+## Instalar en el celular
 - iPhone: abrir con Safari → Compartir → Añadir a pantalla de inicio.
-- Android: abrir con Chrome → menú → Añadir a pantalla de inicio o Instalar aplicación (según navegador).
+- Android: abrir con Chrome → menú → Instalar aplicación.
 
-**Notas:** el mapa, fotos y recursos externos necesitan conexión; GPS y voz dependen de permisos y compatibilidad del navegador. El usuario `user` y la contraseña `user123` son credenciales de demostración implementadas en el cliente, **no protegen datos privados**. Evitar publicar información personal en el repositorio.
+Contacto: contact.dimmi.dev@gmail.com

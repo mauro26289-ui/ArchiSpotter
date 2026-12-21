@@ -1,0 +1,66 @@
+/* "Esplendor": reconstruction screen (compare slider and 3D model) and its entry button. */
+.monument-splendor { display:flex; align-items:center; gap:14px; width:100%; margin:0 0 16px; padding:14px 16px;
+  border:0; border-radius:18px; background:linear-gradient(135deg,#543b2b,#a84e30); color:#fff8ef; text-align:left; font:inherit; cursor:pointer;
+  box-shadow:0 8px 22px rgba(84,59,43,.25); }
+.monument-splendor[hidden] { display:none; }
+.monument-splendor-icon { font-size:26px; line-height:1; }
+.monument-splendor-text { display:flex; flex-direction:column; gap:2px; flex:1; min-width:0; }
+.monument-splendor-title { font-family:Fraunces, Georgia, serif; font-size:18px; font-weight:600; }
+.monument-splendor-year { font-size:13px; opacity:.85; }
+.monument-splendor-badge { align-self:flex-start; font-size:10px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; padding:5px 8px;
+  border-radius:999px; background:rgba(255,248,239,.18); }
+
+.splendor-view { position:fixed; inset:0; z-index:90; overflow-y:auto; overscroll-behavior:contain; background:#fff8ef; color:#543b2b;
+  padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 28px); }
+.splendor-view[hidden] { display:none; }
+body.splendor-open { overflow:hidden; }
+.splendor-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:4px 16px 8px; }
+.splendor-back { border:0; background:none; color:#626c43; font:inherit; font-size:16px; padding:8px 0; cursor:pointer; }
+.splendor-badge { font-size:11px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:#a84e30; border:1px solid #d9c8b2;
+  border-radius:999px; padding:5px 9px; white-space:nowrap; }
+.splendor-title { display:flex; flex-direction:column; margin:4px 16px 12px; font-family:Fraunces, Georgia, serif; font-size:30px; line-height:1.1; }
+.splendor-kicker { font-family:Inter, system-ui, sans-serif; font-size:12px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:#75634f; margin-bottom:4px; }
+.splendor-tabs { display:flex; gap:8px; margin:0 16px 10px; }
+.splendor-tabs button { flex:1; border:1px solid #d9c8b2; background:#fff; color:#543b2b; border-radius:999px; padding:9px 10px; font:inherit; font-size:14px; cursor:pointer; }
+.splendor-tabs button[aria-pressed="true"] { background:#543b2b; border-color:#543b2b; color:#fff8ef; }
+.splendor-compare { --split:50%; position:relative; margin:0 16px; aspect-ratio:3/2; border-radius:18px; overflow:hidden; background:#e3d6c3;
+  touch-action:pan-y; user-select:none; -webkit-user-select:none; cursor:ew-resize; }
+.splendor-compare img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; -webkit-user-drag:none; }
+.splendor-today { position:absolute; inset:0; clip-path:inset(0 calc(100% - var(--split)) 0 0); }
+.splendor-handle { position:absolute; top:0; bottom:0; left:var(--split); width:3px; margin-left:-1.5px; background:#fff8ef; box-shadow:0 0 8px rgba(0,0,0,.35); pointer-events:none; }
+.splendor-handle::after { content:'‹ ›'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:38px; height:38px; border-radius:50%;
+  background:#fff8ef; color:#543b2b; font-weight:700; font-size:15px; display:flex; align-items:center; justify-content:center; box-shadow:0 2px 10px rgba(0,0,0,.3); }
+.splendor-tag { position:absolute; top:10px; padding:4px 9px; border-radius:999px; background:rgba(28,20,14,.62); color:#fff8ef; font-size:12px; font-weight:600; pointer-events:none; }
+.splendor-tag-today { left:10px; }
+.splendor-tag-then { right:10px; }
+.splendor-compare input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; pointer-events:none; }
+.splendor-compare:focus-within { outline:3px solid #a84e30; outline-offset:2px; }
+/* Full screen comparison: the same 3:2 picture as large as the screen allows, on a dark backdrop. */
+.splendor-full-open { position:absolute; right:10px; bottom:10px; width:40px; height:40px; border:0; border-radius:50%; background:rgba(28,20,14,.62);
+  color:#fff8ef; font-size:20px; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.splendor-full-close, .splendor-rotate { display:none; }
+.splendor-view.is-full { overflow:hidden; background:#120d09; }
+.splendor-view.is-full > :not(.splendor-compare):not(.splendor-full-close):not(.splendor-rotate) { visibility:hidden; }
+.splendor-view.is-full .splendor-compare { position:fixed; z-index:2; top:50%; left:50%; margin:0; border-radius:0; transform:translate(-50%,-50%);
+  width:min(100vw, 150vh); width:min(100vw, 150dvh); aspect-ratio:3/2; }
+.splendor-view.is-full .splendor-full-open { display:none; }
+.splendor-view.is-full .splendor-full-close { display:flex; align-items:center; justify-content:center; position:fixed; z-index:3;
+  top:calc(env(safe-area-inset-top) + 12px); right:calc(env(safe-area-inset-right) + 12px); width:44px; height:44px; border:0; border-radius:50%;
+  background:rgba(255,248,239,.16); color:#fff8ef; font-size:20px; cursor:pointer; }
+.splendor-view.is-full .splendor-rotate { display:block; position:fixed; z-index:3; left:0; right:0; bottom:calc(env(safe-area-inset-bottom) + 28px);
+  margin:0; padding:0 24px; text-align:center; color:#d9c8b2; font-size:14px; }
+@media (orientation: landscape) { .splendor-view.is-full .splendor-rotate { display:none; } }
+.splendor-hint { margin:8px 16px 0; font-size:12px; color:#75634f; text-align:center; }
+.splendor-text { margin:14px 16px 0; font-size:16px; line-height:1.55; }
+.splendor-model { margin:22px 16px 0; padding-top:16px; border-top:1px solid #d9c8b2; }
+.splendor-model h3 { margin:0 0 4px; font-family:Fraunces, Georgia, serif; font-size:22px; }
+.splendor-scale { margin:0 0 10px; font-size:13px; color:#75634f; }
+.splendor-stage { position:relative; height:340px; border-radius:18px; overflow:hidden; background:radial-gradient(circle at 50% 40%,#fffdf8,#e8dcc8); }
+.splendor-stage model-viewer { width:100%; height:100%; --poster-color:transparent; }
+.splendor-status { position:absolute; inset:0; margin:0; display:flex; align-items:center; justify-content:center; padding:20px; text-align:center; color:#75634f; font-size:14px; }
+.splendor-ar { position:absolute; left:50%; bottom:14px; transform:translateX(-50%); border:0; border-radius:999px; padding:12px 18px;
+  background:#a84e30; color:#fff8ef; font:inherit; font-weight:600; font-size:15px; box-shadow:0 6px 16px rgba(84,59,43,.3); cursor:pointer; white-space:nowrap; }
+.splendor-ar-note { margin:8px 0 0; font-size:13px; color:#75634f; }
+.splendor-ar-note[hidden] { display:none; }
+.splendor-note { margin:18px 16px 0; font-size:12px; line-height:1.45; color:#a08a74; }
+.monument-splendor-go { flex:none; font-size:28px; line-height:1; opacity:.8; }
