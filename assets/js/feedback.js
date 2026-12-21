@@ -3,10 +3,10 @@
    the tester sees the email in their own mail app, can delete those lines, and decides whether to send it. */
 window.ArchiSpotterFeedback = (function () {
   var T = {
-    es: {button: 'Enviar comentarios', subject: 'Comentarios sobre Dimmi', write: 'Escribí acá tu comentario:',
-      data: '— Datos para entender el problema (podés borrarlos) —', version: 'Versión', screen: 'Pantalla', device: 'Dispositivo',
+    es: {button: 'Enviar comentarios', subject: 'Comentarios sobre Dimmi', write: 'Escribe aquí tu comentario:',
+      data: '— Datos para entender el problema (puedes borrarlos) —', version: 'Versión', screen: 'Pantalla', device: 'Dispositivo',
       language: 'Idioma', installed: 'Instalada', yes: 'sí', no: 'no', home: 'Inicio', monument: 'Monumento', city: 'Ciudad',
-      country: 'País', splendor: 'Esplendor', map: 'Mapa', trip: 'Viaje', saved: 'Favoritos', settings: 'Ajustes', hint: '¿Algo no anda o se te ocurre una mejora? Contanos.'},
+      country: 'País', splendor: 'Esplendor', map: 'Mapa', trip: 'Viaje', saved: 'Favoritos', settings: 'Ajustes', hint: '¿Algo no funciona o se te ocurre una mejora? Cuéntanos.'},
     en: {button: 'Send feedback', subject: 'Feedback on Dimmi', write: 'Write your comment here:',
       data: '— Details that help us understand the problem (you can delete them) —', version: 'Version', screen: 'Screen', device: 'Device',
       language: 'Language', installed: 'Installed', yes: 'yes', no: 'no', home: 'Home', monument: 'Monument', city: 'City',

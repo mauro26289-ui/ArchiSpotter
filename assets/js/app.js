@@ -46,6 +46,8 @@
       };
       var renderMonument = monumentModule.renderMonument;
       var exploreModule = window.ArchiSpotterExplore.init(currentLang,strings,openMonument);
+      window.ArchiSpotterExplore.currentCity=exploreModule.currentCity;
+      window.ArchiSpotterMonuments.current=monumentModule.current;
       var renderCountryCities = exploreModule.renderCountryCities;
       var updateCountryNames = exploreModule.updateCountryNames;
       var showTab = window.ArchiSpotterNavigation.showTab;

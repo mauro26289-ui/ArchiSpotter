@@ -10,11 +10,11 @@
   
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=archispotter-new-1" />
   <link rel="icon" type="image/svg+xml" href="./archispotter-icon.svg?v=archispotter-new-1" />
-  <link rel="manifest" href="./manifest.webmanifest?v=dev-1" />
+  <link rel="manifest" href="./manifest.webmanifest?v=dev-2" />
   
   <meta name="apple-mobile-web-app-title" content="Dimmi" /><title>Dimmi</title>
   <link rel="stylesheet" href="./assets/vendor/fonts/fonts.css?v=1" />
-  <link rel="stylesheet" href="./assets/css/app.css?v=food-link-1" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=practical-1" />
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=1.9.4" />
   <link rel="stylesheet" href="./assets/css/map.css?v=travel-mate-map-1" />
   <link rel="stylesheet" href="./assets/css/gallery.css?v=mod3" />
@@ -168,7 +168,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
         </div>
         <div id="city-detail" hidden>
           <button type="button" class="city-back" id="city-back" data-i18n="backCountry">← Volver al país</button>
-          <div class="city-cover"><img id="city-detail-photo" alt="" /><h2 id="city-detail-name"></h2><a class="city-cover-credit" id="city-detail-credit" target="_blank" rel="noopener" hidden></a></div>
+          <div class="city-cover"><img id="city-detail-photo" alt="" /><h2 id="city-detail-name"></h2><a class="city-cover-credit" id="city-detail-credit" target="_blank" rel="noopener" hidden></a><button type="button" id="city-share" class="city-share" aria-label="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></button></div>
           <section class="city-guide"><div class="city-guide-kicker">DIMMI · CITY STORIES</div><h2 id="city-guide-heading"></h2><p id="city-guide-description"></p><button id="city-guide-audio" type="button" class="city-guide-audio"></button><h3 id="city-curiosities-heading"></h3><ul id="city-curiosities"></ul></section><section id="city-food" class="city-food" hidden><h2 id="city-food-title"></h2><div id="city-food-list"></div></section>
         </div>
         <div id="monument-detail" hidden>
@@ -188,9 +188,11 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
             <button type="button" class="audio-action" disabled data-i18n="audioPending">Audioguía · próximamente</button>
             <button type="button" id="monument-favorite" aria-pressed="false" data-i18n="favoriteAction">♡ Favorito</button>
             <button type="button" id="monument-trip" aria-pressed="false" data-i18n="tripAction">＋ Mi viaje</button>
+            <button type="button" id="monument-share" class="share-action" aria-label="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></button>
           </div>
           <button type="button" id="monument-splendor" class="monument-splendor" hidden><span class="monument-splendor-icon" aria-hidden="true">✦</span><span class="monument-splendor-text"><span class="monument-splendor-badge">Premium · vista previa</span><span class="monument-splendor-title">Verlo en su esplendor</span><span class="monument-splendor-year"></span></span><span class="monument-splendor-go" aria-hidden="true">›</span></button>
           <a id="monument-official-site" class="monument-official-link" href="#" hidden>↗ <span id="monument-official-label">Sitio oficial / información institucional</span></a>
+          <section id="monument-practical" class="monument-practical" hidden></section>
           <div class="monument-story">
             <h3 id="monument-story-heading" data-i18n="monumentStoryTitle">Una historia por descubrir</h3>
             <p id="monument-story-text"></p>
@@ -240,7 +242,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
 
   <script src="./assets/vendor/leaflet/leaflet.js?v=1.9.4" defer></script>
   <script src="./assets/data/translations.js?v=mod2" defer></script>
-  <script src="./assets/data/countries.js?v=switzerland-1" defer></script>
+  <script src="./assets/data/countries.js?v=intros-1" defer></script>
   <script src="./assets/data/cities.js?v=three-monuments-1" defer></script>
   <script src="./assets/data/photo-pairs.js?v=pexels-gallery-27-20261123" defer></script>
   <script src="./assets/js/photos.js?v=gallery-variable-count-20261123" defer></script>
@@ -248,9 +250,11 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/js/storage.js?v=stage5-shared-storage-1" defer></script>
   <script src="./assets/js/navigation.js?v=splendor-2" defer></script>
   <script src="./assets/data/editorial.js?v=stage35-audited32-33" defer></script>
-  <script src="./assets/js/monuments.js?v=splendor-1" defer></script>
+  <script src="./assets/data/practical.js?v=1" defer></script>
+  <script src="./assets/js/practical.js?v=1" defer></script>
+  <script src="./assets/js/monuments.js?v=practical-1" defer></script>
   <script src="./assets/data/restored-monuments.js?v=restored-3-1" defer></script>
-  <script src="./assets/data/city-guides.js?v=histories-16" defer></script>
+  <script src="./assets/data/city-guides.js?v=histories-17" defer></script>
   <script src="./assets/data/veytaux-guide.js?v=veytaux-city-food-1" defer></script>
   <script src="./assets/data/monument-catalog.js?v=12" defer></script>
   <script src="./assets/data/manual-monuments.js?v=22" defer></script>
@@ -259,13 +263,13 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/js/own-photos.js?v=2" defer></script>
   <script src="./assets/data/city-covers.js?v=2" defer></script>
   <script src="./assets/js/city-covers.js?v=2" defer></script>
-  <script src="./assets/js/explore.js?v=food-link-1" defer></script>
+  <script src="./assets/js/explore.js?v=intros-1" defer></script>
   <script src="./assets/js/auth.js?v=no-logout-1" defer></script>
   <script src="./assets/js/map.js?v=dimmi-1" defer></script>
-  <script src="./assets/js/app.js?v=splash-2500" defer></script>
+  <script src="./assets/js/app.js?v=share-1" defer></script>
   <script src="./assets/js/gallery.js?v=mod3" defer></script>
   <script src="./assets/js/itinerary-view.js?v=2" defer></script>
-  <script src="./assets/js/saved.js?v=itin-2" defer></script>
+  <script src="./assets/js/saved.js?v=fav-start-1" defer></script>
   <script src="./assets/data/travel-climate.js?v=3"></script>
 <script src="./assets/data/food-catalog.js?v=31" defer></script>
 <script src="./assets/data/food-places.js?v=944d2261" defer></script>
@@ -279,7 +283,8 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
 <script src="./assets/data/splendor.js?v=7" defer></script>
 <script src="./assets/js/splendor.js?v=3" defer></script>
 <script src="./assets/js/info-pages.js?v=5" defer></script>
-<script src="./assets/js/feedback.js?v=2" defer></script>
+<script src="./assets/js/feedback.js?v=3" defer></script>
+<script src="./assets/js/share.js?v=1" defer></script>
 <script src="./assets/js/sw-register.js?v=1" defer></script>
 </body>
 </html>
