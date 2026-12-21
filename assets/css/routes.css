@@ -1,42 +1,42 @@
 /* Historia y patrimonio: route list and route page (assets/js/routes.js). */
-.routes-guide{display:grid;gap:14px;color:#543b2b;font-family:Inter,sans-serif}
-.routes-guide .routes-intro,.routes-guide .route-intro,.routes-guide .route-tip{margin:0;font-size:15px;line-height:1.6;color:#5f4e3e}
+.routes-guide{display:grid;gap:14px;color:var(--fg-543b2b);font-family:Inter,sans-serif}
+.routes-guide .routes-intro,.routes-guide .route-intro,.routes-guide .route-tip{margin:0;font-size:15px;line-height:1.6;color:var(--fg-5f4e3e)}
 .routes-guide .routes-themes{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none}
 .routes-guide .routes-themes::-webkit-scrollbar{display:none}
-#travel-preview .routes-guide button.routes-theme{flex:0 0 auto;margin:0;padding:8px 14px;border:1px solid #b7bda6;border-radius:999px;background:#fff8ef;color:#626c43;font:600 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
-#travel-preview .routes-guide button.routes-theme[aria-pressed=true]{background:#626c43;border-color:#626c43;color:#fff}
-#travel-preview .routes-guide button.routes-theme.is-soon{border-style:dashed;color:#9a8a76}
-#travel-preview .routes-guide button.routes-theme.is-soon[aria-pressed=true]{background:#ebe2d3;color:#6b5a48;border-color:#c8b79f}
-.routes-guide .routes-theme small{font-size:10px;font-weight:500;opacity:.85}
-.routes-guide .routes-none{margin:0;padding:18px;border:1px dashed #c8b79f;border-radius:14px;text-align:center;color:#75634f;font-size:14px}
+#travel-preview .routes-guide button.routes-theme{flex:0 0 auto;margin:0;padding:8px 14px;border:1px solid var(--ln-b7bda6);border-radius:999px;background:var(--bg-fff8ef);color:var(--fg-626c43);font:600 13px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+#travel-preview .routes-guide button.routes-theme[aria-pressed=true]{background:#626c43;border-color:var(--ln-626c43);color:#fff}
+#travel-preview .routes-guide button.routes-theme.is-soon{border-style:dashed;color:var(--fg-75634f)}
+#travel-preview .routes-guide button.routes-theme.is-soon[aria-pressed=true]{background:var(--bg-ebe2d3);color:var(--fg-6b5a48);border-color:var(--ln-c8b79f)}
+.routes-guide .routes-theme small{font-size:10px;font-weight:500}
+.routes-guide .routes-none{margin:0;padding:18px;border:1px dashed var(--ln-c8b79f);border-radius:14px;text-align:center;color:var(--fg-75634f);font-size:14px}
 .routes-guide .routes-list{display:grid;gap:14px}
-#travel-preview .routes-guide button.route-card{display:block;width:100%;margin:0;padding:0;border:1px solid #e0d2bf;border-radius:16px;overflow:hidden;background:#fff8ef;text-align:left;color:#543b2b;box-shadow:0 6px 18px rgba(84,59,43,.08)}
+#travel-preview .routes-guide button.route-card{display:block;width:100%;margin:0;padding:0;border:1px solid var(--ln-e0d2bf);border-radius:16px;overflow:hidden;background:var(--bg-fff8ef);text-align:left;color:var(--fg-543b2b);box-shadow:0 6px 18px rgba(var(--shadow-rgb),.08)}
 .routes-guide .route-card img{display:block;width:100%;height:170px;object-fit:cover}
 .routes-guide .route-card-text{display:grid;gap:4px;padding:14px 16px 16px}
-.routes-guide .route-card-text small{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#a84e30}
+.routes-guide .route-card-text small{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-a84e30)}
 .routes-guide .route-card-text b{font:600 22px/1.2 Fraunces,Georgia,serif}
-.routes-guide .route-card-summary{font-size:14px;line-height:1.45;color:#5f4e3e}
-.routes-guide .route-card-meta{font-size:13px;color:#75634f}
+.routes-guide .route-card-summary{font-size:14px;line-height:1.45;color:var(--fg-5f4e3e)}
+.routes-guide .route-card-meta{font-size:13px;color:var(--fg-75634f)}
 .routes-guide .route-hero{position:relative;border-radius:18px;overflow:hidden;min-height:150px;background:#3d3128}
 .routes-guide .route-hero img{display:block;width:100%;height:220px;object-fit:cover}
 .routes-guide .route-hero-text{position:absolute;inset:auto 0 0 0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(20,14,10,.78));color:#fff}
 .routes-guide .route-hero-text small{font:600 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
 .routes-guide .route-hero-text h4{margin:4px 0 0;font:600 30px/1.1 Fraunces,Georgia,serif;color:#fff}
-.routes-guide .route-meta{margin:0;font:600 14px Inter,sans-serif;color:#626c43}
+.routes-guide .route-meta{margin:0;font:600 14px Inter,sans-serif;color:var(--fg-626c43)}
 .routes-guide .route-actions{display:grid;gap:8px}
 #travel-preview .routes-guide button.route-trip{margin:0;width:100%;min-height:46px;border-radius:12px;font:600 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;text-align:center}
-.routes-guide .route-gmaps{display:flex;align-items:center;justify-content:center;min-height:46px;box-sizing:border-box;text-align:center;padding:12px;border-radius:12px;border:1px solid #c8b79f;color:#543b2b;font:600 14px Inter,sans-serif;text-decoration:none;background:#fff8ef}
-.routes-guide .route-map{height:300px;width:100%;border-radius:14px;overflow:hidden;isolation:isolate;background:#ebe2d3;display:grid;place-items:center;color:#75634f;font-size:14px}
-.routes-guide .route-map-note{margin:-6px 0 0;font-size:12px;color:#8a7965}
-.routes-guide .route-pin span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a84e30;color:#fff;font:700 13px Inter,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
-.routes-guide .route-section-title{margin:8px 0 0;font:600 20px Fraunces,Georgia,serif;color:#543b2b}
+.routes-guide .route-gmaps{display:flex;align-items:center;justify-content:center;min-height:46px;box-sizing:border-box;text-align:center;padding:12px;border-radius:12px;border:1px solid var(--ln-c8b79f);color:var(--fg-543b2b);font:600 14px Inter,sans-serif;text-decoration:none;background:var(--bg-fff8ef)}
+.routes-guide .route-map{height:300px;width:100%;border-radius:14px;overflow:hidden;isolation:isolate;background:var(--bg-ebe2d3);display:grid;place-items:center;color:var(--fg-75634f);font-size:14px}
+.routes-guide .route-map-note{margin:-6px 0 0;font-size:12px;color:var(--fg-75634f)}
+.routes-guide .route-pin span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a84e30;color:#fff;font:700 13px Inter,sans-serif;border:2px solid var(--ln-fff);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.routes-guide .route-section-title{margin:8px 0 0;font:600 20px Fraunces,Georgia,serif;color:var(--fg-543b2b)}
 .routes-guide .route-stops{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.routes-guide .route-stop{display:grid;gap:8px;padding-left:14px;border-left:2px dashed #d3b9a0;margin-left:14px}
-.routes-guide .route-walk{margin:6px 0 0;font-size:13px;line-height:1.5;color:#75634f}
-#travel-preview .routes-guide button.route-stop-card{position:relative;display:flex;gap:12px;align-items:center;width:100%;margin:0 0 8px -30px;width:calc(100% + 30px);padding:8px 12px 8px 8px;border:1px solid #e0d2bf;border-radius:14px;background:#fff8ef;text-align:left;color:#543b2b}
+.routes-guide .route-stop{display:grid;gap:8px;padding-left:14px;border-left:2px dashed var(--ln-d3b9a0);margin-left:14px}
+.routes-guide .route-walk{margin:6px 0 0;font-size:13px;line-height:1.5;color:var(--fg-75634f)}
+#travel-preview .routes-guide button.route-stop-card{position:relative;display:flex;gap:12px;align-items:center;width:100%;margin:0 0 8px -30px;width:calc(100% + 30px);padding:8px 12px 8px 8px;border:1px solid var(--ln-e0d2bf);border-radius:14px;background:var(--bg-fff8ef);text-align:left;color:var(--fg-543b2b)}
 .routes-guide .route-stop-number{flex:0 0 28px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#a84e30;color:#fff;font:700 13px Inter,sans-serif}
 .routes-guide .route-stop-card img{flex:0 0 64px;width:64px;height:64px;border-radius:10px;object-fit:cover}
 .routes-guide .route-stop-text{display:grid;gap:2px;min-width:0}
 .routes-guide .route-stop-text b{font:600 17px/1.25 Fraunces,Georgia,serif}
-.routes-guide .route-stop-text small{font-size:12px;color:#75634f}
-.routes-guide .route-stop-open{font-size:12px;font-weight:600;color:#a84e30}
+.routes-guide .route-stop-text small{font-size:12px;color:var(--fg-75634f)}
+.routes-guide .route-stop-open{font-size:12px;font-weight:600;color:var(--fg-a84e30)}
