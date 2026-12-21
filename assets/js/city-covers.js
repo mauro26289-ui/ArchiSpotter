@@ -1,5 +1,5 @@
-/* Cover photo of a city: the photo saved in the app (assets/data/city-covers.js, with its credit),
-   else the Unsplash photo listed in cities.js, else the first photo of one of its monuments. */
+/* Cover photo of a city: the photo saved in the app (its "cover" in content/, with its credit),
+   else its Unsplash list photo, else the first photo of one of its monuments. */
 window.ArchiSpotterCityCover = function (city, width) {
   var saved = (window.ArchiSpotterCityCovers || {})[city[0]];
   if (saved) return { url: saved.url, artist: saved.artist, license: saved.license, source: saved.source };
@@ -9,7 +9,7 @@ window.ArchiSpotterCityCover = function (city, width) {
   return { url: first || '' };
 };
 
-/* Country card photos saved in the app (assets/data/city-covers.js): they replace the photo written in
+/* Country card photos saved in the app ("cover" of the country in content/countries.json): they replace the photo written in
    index.html, on the card and on the country page that copies it. */
 (function () {
   var covers = window.ArchiSpotterCountryCovers || {};

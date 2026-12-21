@@ -1,5 +1,5 @@
 /* Antes de ir: a card on the monument page with how long a visit takes, what kind of entry it has, how to get
-   there and a tip, from assets/data/practical.js. Opening hours and prices are left to the official site. */
+   there and a tip, from the monument's "practical" in content/. Opening hours and prices are left to the official site. */
 window.ArchiSpotterPracticalView = (function () {
   var T = {
     es: {title: 'Antes de ir', visit: 'Visita', entry: 'Entrada', go: 'Cómo llegar', h: 'h', min: 'min',

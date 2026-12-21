@@ -86,9 +86,9 @@ window.ArchiSpotterInfo = (function () {
     var ci = section(host, t.cities, coverNames.length), ciList = el('ul', '', 'info-list', ci);
     coverNames.forEach(function (c) { line(ciList, c, covers[c], t); });
     el('p', t.unsplash, 'info-note', ci);
-    var catalog = window.ArchiSpotterMonumentCatalog || {};
-    var countryPhotos = Object.keys(catalog).map(function (k) { return catalog[k]; }).filter(function (e) { return e.countryPhoto; });
+    var cards = window.ArchiSpotterCountryCardPhotos || {};
     var countryCovers = window.ArchiSpotterCountryCovers || {}, countryNames = (window.ArchiSpotterData || {}).countryNames || {};
+    var countryPhotos = Object.keys(cards).map(function (code) { return {country: code, countryNames: countryNames[code], countryPhoto: cards[code]}; });
     var co = section(host, t.countries, countryPhotos.length + Object.keys(countryCovers).length), coList = el('ul', '', 'info-list', co);
     Object.keys(countryCovers).forEach(function (code) { line(coList, (countryNames[code] || [])[idx] || code, countryCovers[code], t); });
     countryPhotos.forEach(function (e) { line(coList, (e.countryNames || [])[idx] || e.country, e.countryPhoto, t); });
