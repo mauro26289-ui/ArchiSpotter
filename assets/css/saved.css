@@ -1,0 +1,56 @@
+#view-trip .saved-list,#view-favorites .saved-list{display:grid;gap:12px;margin-top:16px}
+.saved-empty,.saved-count{font:13px/1.6 Inter,sans-serif;color:var(--muted);margin:4px 0 8px}
+.saved-card{display:flex;gap:12px;padding:10px;background:#1b2427;border:1px solid rgba(220,229,229,.16);border-radius:14px;min-width:0}
+.saved-card>img{width:104px;height:112px;object-fit:cover;border-radius:9px;flex-shrink:0}
+.saved-card-body{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.saved-card-body strong{font:600 16px/1.25 Fraunces,Georgia,serif;color:var(--ink)}
+.saved-card-body>span{font:12px Inter,sans-serif;color:var(--muted)}
+.saved-card-actions{display:flex;gap:7px;margin-top:auto;flex-wrap:wrap}
+.saved-card-actions button{border:0;border-radius:8px;padding:8px 10px;background:var(--accent);color:var(--accent-contrast);font:600 11px Inter,sans-serif;cursor:pointer}
+.saved-card-actions .saved-remove{background:transparent;color:var(--ink);border:1px solid rgba(220,229,229,.35)}
+
+/* Stage 19: accessible reorder buttons, not drag-only controls. */
+.trip-order{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0}
+.trip-order-number{width:27px;height:27px;display:grid;place-items:center;background:#226e61;color:white;border-radius:50%;font:700 12px Inter,sans-serif}
+.trip-order button{width:28px;height:28px;padding:0;border-radius:8px;border:1px solid rgba(220,229,229,.4);background:transparent;color:var(--ink);font-size:17px;cursor:pointer}
+.trip-order button:disabled{opacity:.25;cursor:default}
+#view-trip .saved-card>img{width:82px}
+@media(max-width:370px){#view-trip .saved-card>img{width:65px}}
+
+/* Mediterranean My Trip: preserve saved data, route actions and ordering. */
+html.is-in-app:has(#view-trip:not([hidden])),html.is-in-app:has(#view-trip:not([hidden])) body{background:#f5ebdd;}
+#home:has(#view-trip:not([hidden])){background:#f5ebdd;color:#543b2b;--paper:#f5ebdd;--ink:#543b2b;--muted:#75634f;--accent:#626c43;--accent-contrast:#fff;}
+#home:has(#view-trip:not([hidden])) .app-nav{background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-trip:not([hidden])) .app-nav button{color:#626c43;}
+#home:has(#view-trip:not([hidden])) .app-nav button[aria-selected="true"]{background:#a84e30;color:#fff;}
+#view-trip>.eyebrow{color:#626c43;}
+#view-trip>h2{font:600 30px/1.2 Fraunces,Georgia,serif;color:#543b2b;margin:10px 0 16px;}
+#view-trip .saved-empty{background:#fff8ef;border:1px solid #e5d5c2;border-radius:16px;padding:24px 18px;text-align:center;}
+#view-trip .saved-count{color:#75634f;}
+#view-trip .trip-map-actions button{background:#a84e30;color:#fff;border-color:#a84e30;min-height:44px;}
+#view-trip .saved-card{background:#fff8ef;border-color:#e5d5c2;border-radius:16px;box-shadow:0 2px 6px rgba(84,59,43,.06);gap:9px;}
+#view-trip .saved-card-body strong{color:#543b2b;}
+#view-trip .saved-card-body>span{color:#75634f;}
+#view-trip .saved-card-actions button{background:#626c43;color:#fff;min-height:36px;}
+#view-trip .saved-card-actions .saved-remove{background:transparent;color:#a84e30;border-color:#c9a18c;}
+#view-trip .trip-order-number{background:#a84e30;color:#fff;}
+#view-trip .trip-order button{color:#626c43;border-color:#b7bda6;}
+#view-trip .trip-order button:disabled{opacity:.35;}
+#view-trip button:focus-visible{outline:2px solid #a84e30;outline-offset:2px;}
+
+/* Mediterranean Favorites: preserve saved data and actions. */
+html.is-in-app:has(#view-favorites:not([hidden])),html.is-in-app:has(#view-favorites:not([hidden])) body{background:#f5ebdd;}
+#home:has(#view-favorites:not([hidden])){background:#f5ebdd;color:#543b2b;--paper:#f5ebdd;--ink:#543b2b;--muted:#75634f;--accent:#626c43;--accent-contrast:#fff;}
+#home:has(#view-favorites:not([hidden])) .app-nav{background:#fff8ef;border-top-color:#dfd0bd;}
+#home:has(#view-favorites:not([hidden])) .app-nav button{color:#626c43;}
+#home:has(#view-favorites:not([hidden])) .app-nav button[aria-selected="true"]{background:#a84e30;color:#fff;}
+#view-favorites>.eyebrow{color:#626c43;}
+#view-favorites>h2{font:600 30px/1.2 Fraunces,Georgia,serif;color:#543b2b;margin:10px 0 16px;}
+#view-favorites .saved-empty{background:#fff8ef;border:1px solid #e5d5c2;border-radius:16px;padding:24px 18px;text-align:center;}
+#view-favorites .saved-count{color:#75634f;}
+#view-favorites .saved-card{background:#fff8ef;border-color:#e5d5c2;border-radius:16px;box-shadow:0 2px 6px rgba(84,59,43,.06);gap:9px;}
+#view-favorites .saved-card-body strong{color:#543b2b;}
+#view-favorites .saved-card-body>span{color:#75634f;}
+#view-favorites .saved-card-actions button{background:#626c43;color:#fff;min-height:36px;}
+#view-favorites .saved-card-actions .saved-remove{background:transparent;color:#a84e30;border-color:#c9a18c;}
+#view-favorites button:focus-visible{outline:2px solid #a84e30;outline-offset:2px;}

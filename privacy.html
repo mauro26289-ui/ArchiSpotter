@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dimmi · Privacidad</title>
+  <link rel="icon" href="./archispotter-icon.svg" />
+  <link rel="stylesheet" href="./assets/vendor/fonts/fonts.css?v=1" />
+  <style>
+    body{margin:0;background:#f4ebdf;color:#543b2b;font:15px/1.6 Inter,system-ui,sans-serif;}
+    main{max-width:680px;margin:0 auto;padding:32px 20px 48px;}
+    .brand{font:600 26px Fraunces,Georgia,serif;margin:0 0 24px;}
+    h1{font:600 32px/1.2 Fraunces,Georgia,serif;margin:0 0 6px;}
+    h4{font:600 16px Inter,sans-serif;margin:22px 0 4px;}
+    .info-intro{color:#75634f;font-size:14px;margin:0 0 8px;}
+    .info-note{margin:4px 0;color:#5f4e3e;}
+    a{color:#a84e30;}
+    nav{display:flex;gap:8px;margin:0 0 20px;}
+    nav a{padding:4px 12px;border:1px solid #d9c8b2;border-radius:999px;text-decoration:none;color:#543b2b;font-size:13px;}
+    nav a[aria-current="true"]{background:#626c43;border-color:#626c43;color:#fff;}
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">Dimmi</p>
+    <nav aria-label="Idioma"><a href="?lang=es">ES</a><a href="?lang=en">EN</a><a href="?lang=it">IT</a></nav>
+    <h1 id="title"></h1>
+    <div id="policy"></div>
+  </main>
+  <script src="./assets/data/privacy.js?v=4"></script>
+  <script src="./assets/js/info-pages.js?v=5"></script>
+  <script>
+    /* The same text as Ajustes > Privacidad (assets/data/privacy.js): this page is the address given to the app stores. */
+    (function () {
+      var asked = new URLSearchParams(location.search).get('lang');
+      var browser = (navigator.language || 'es').slice(0, 2);
+      var lang = ['es', 'en', 'it'].indexOf(asked) >= 0 ? asked : ['es', 'en', 'it'].indexOf(browser) >= 0 ? browser : 'es';
+      document.documentElement.lang = lang;
+      document.title = 'Dimmi · ' + window.ArchiSpotterPrivacy[lang].title;
+      document.getElementById('title').textContent = window.ArchiSpotterPrivacy[lang].title;
+      window.ArchiSpotterInfo.privacy(document.getElementById('policy'), lang);
+      document.querySelectorAll('nav a').forEach(function (a) { a.setAttribute('aria-current', String(a.getAttribute('href') === '?lang=' + lang)); });
+    })();
+  </script>
+</body>
+</html>

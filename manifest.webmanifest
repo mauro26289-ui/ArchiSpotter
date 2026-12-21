@@ -1,12 +1,11 @@
 {
-  "name": "ArchiSpotter - Guía Arquitectónica",
-  "short_name": "ArchiSpotter",
-  "description": "Explorá arquitectura y monumentos históricos",
-  "start_url": "./",
+  "name": "Dimmi",
+  "short_name": "Dimmi",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6eedc",
-  "theme_color": "#536036",
+  "background_color": "#041b34",
+  "theme_color": "#041b34",
   "icons": [
     {
       "src": "icon-192.png",
