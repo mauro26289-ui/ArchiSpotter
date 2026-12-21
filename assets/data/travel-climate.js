@@ -831,6 +831,52 @@ window.ArchiSpotterClimate = {
       75.0
     ]
   },
+  "ch|Montreux": {
+    "source": "https://worldweather.wmo.int/en/city.html?cityId=193",
+    "label": "OMM / WMO · Geneve-Cointrin (≈ 75 km) · 1961–1990",
+    "min": [
+      -1.9,
+      -0.9,
+      0.8,
+      4.1,
+      8.0,
+      11.3,
+      13.3,
+      13.0,
+      10.3,
+      6.6,
+      2.1,
+      -0.5
+    ],
+    "max": [
+      3.7,
+      5.9,
+      9.8,
+      13.9,
+      18.4,
+      22.2,
+      25.3,
+      24.4,
+      20.8,
+      14.9,
+      8.4,
+      4.5
+    ],
+    "rain": [
+      69.0,
+      70.0,
+      68.0,
+      56.0,
+      66.0,
+      77.0,
+      58.0,
+      68.0,
+      70.0,
+      66.0,
+      79.0,
+      75.0
+    ]
+  },
   "cz|Praga": {
     "source": "https://worldweather.wmo.int/en/city.html?cityId=197",
     "label": "OMM / WMO · Praha / Ruzyne · 1981–2010",

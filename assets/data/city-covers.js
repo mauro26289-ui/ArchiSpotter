@@ -36,6 +36,13 @@ window.ArchiSpotterCityCovers={
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
  },
+ "Montreux": {
+  "url": "./assets/images/cities/montreux.webp",
+  "source": "https://commons.wikimedia.org/wiki/File:March%C3%A9_couvert_de_Montreux_depuis_le_L%C3%A9man.jpg",
+  "artist": "Christian David",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+ },
  "Praga": {
   "url": "./assets/images/cities/praga.webp",
   "source": "https://commons.wikimedia.org/wiki/File:Prague_Castle_from_Alsovo_nabrezi.jpg",

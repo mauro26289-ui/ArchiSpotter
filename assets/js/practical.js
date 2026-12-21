@@ -14,6 +14,7 @@ window.ArchiSpotterPracticalView = (function () {
   };
   // The few Spanish words in the "go" lines (the rest are names of stops and lines).
   var WORDS = [
+    ['+ 25 min a pie o trencito', '+ 25 min on foot or little train', '+ 25 min a piedi o trenino'],
     ['(20 min a pie, en subida)', '(20 min on foot, uphill)', '(20 min a piedi, in salita)'],
     ['desde Atenas (unas 3 h)', 'from Athens (about 3 h)', 'da Atene (circa 3 h)'],
     ['(al lado de la estación)', '(next to the station)', '(accanto alla stazione)'],

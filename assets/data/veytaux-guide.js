@@ -10,3 +10,4 @@ window.ArchiSpotterCityFood.Veytaux=[
 ["Papet vaudois","Traditional Vaud dish of leeks, potatoes and cabbage sausage","Plato tradicional de Vaud con puerros, papas y salchicha de col","Piatto tradizionale vodese con porri, patate e salsiccia al cavolo"],
 ["Malakoff","Crisp fried cheese speciality traditionally associated with the Vaud region","Especialidad de queso frito y crujiente típica del cantón de Vaud","Specialità vodese di formaggio fritto, croccante all'esterno"]
 ];
+window.ArchiSpotterCityFood.Montreux=window.ArchiSpotterCityFood.Veytaux;
