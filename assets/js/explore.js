@@ -39,7 +39,9 @@ window.ArchiSpotterExplore = (function () {
           section.appendChild(row); root.appendChild(section);
         });
       }
+      var currentCity=null;
       function openCity(city) {
+        currentCity=city;
         var idx={es:0,en:1,it:2}[currentLang()]||0;
         var photo=document.getElementById('city-detail-photo');
         var cover=window.ArchiSpotterCityCover(city,1100);
@@ -117,6 +119,8 @@ window.ArchiSpotterExplore = (function () {
         });
         var selected = document.getElementById('country-detail').getAttribute('data-selected');
         if (selected && countryNames[selected]) document.getElementById('country-detail-name').textContent = countryNames[selected][idx];
+        var intros = window.ArchiSpotterData.countryIntros || {}, intro = document.querySelector('#country-detail .country-intro');
+        if (intro) intro.textContent = selected && intros[selected] ? intros[selected][idx] : (window.ArchiSpotterData.strings[currentLang()] || {}).countryIntro || '';
       }
       document.querySelectorAll('[data-country]').forEach(function (button) {
         button.addEventListener('click', function () {
@@ -135,7 +139,7 @@ window.ArchiSpotterExplore = (function () {
         document.getElementById('country-overview').hidden = false;
         document.querySelector('.app-content').scrollTop = 0;
       });
-    return { renderCountryCities:renderCountryCities, updateCountryNames:updateCountryNames, openCity:openCity };
+    return { renderCountryCities:renderCountryCities, updateCountryNames:updateCountryNames, openCity:openCity, currentCity:function(){return currentCity;} };
   }
   return {init:init};
 })();

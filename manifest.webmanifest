@@ -1,6 +1,14 @@
 {
+  "id": "./index.html",
   "name": "Dimmi",
   "short_name": "Dimmi",
+  "description": "Guía de viaje de arquitectura, historia y comida: monumentos, ciudades, audioguías y rutas.",
+  "lang": "es",
+  "dir": "ltr",
+  "categories": [
+    "travel",
+    "education"
+  ],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
