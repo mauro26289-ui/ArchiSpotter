@@ -3,80 +3,14 @@ window.ArchiSpotterMonuments = (function () {
   function init(currentLang, strings) {
       var selectedMonument=null, selectedMonumentCity=null;
       var photoSwipeTimer=null;
-      var metas={
-          'Coliseo':[['Anfiteatro romano · siglo I','Roman amphitheatre · 1st century','Anfiteatro romano · I secolo']],
-          'Panteón de Agripa':[['Templo romano · siglo II','Roman temple · 2nd century','Tempio romano · II secolo']],
-          'Foro Romano':[['Centro cívico romano','Roman civic centre','Centro civico romano']],
-          'Fontana di Trevi':[['Fuente barroca · 1732–1762','Baroque fountain · 1732–1762','Fontana barocca · 1732–1762']],
-          "Castillo de Sant'Angelo":[['Mausoleo romano · siglo II','Roman mausoleum · 2nd century','Mausoleo romano · II secolo']],
-          'Catedral de Florencia':[['Catedral · 1296–1436','Cathedral · 1296–1436','Cattedrale · 1296–1436']],
-          'Ponte Vecchio':[['Puente medieval · siglo XIV','Medieval bridge · 14th century','Ponte medievale · XIV secolo']],
-          'Palazzo Vecchio':[['Palacio cívico · siglo XIV','Civic palace · 14th century','Palazzo civico · XIV secolo']],
-          'Catedral de Milán':[['Catedral gótica · desde 1386','Gothic cathedral · from 1386','Cattedrale gotica · dal 1386']],
-          'Alhambra':[['Palacios nazaríes · siglos XIII–XV','Nasrid palaces · 13th–15th centuries','Palazzi nasridi · XIII–XV secolo']],
-          'Castillo de Chillon':[['Castillo medieval · lago Lemán','Medieval castle · Lake Geneva','Castello medievale · lago Lemano']],
-          "Sagrada Familia":[["Basílica modernista · desde 1882", "Modernista basilica · since 1882", "Basilica modernista · dal 1882"]],
-          "Casa Batlló":[["Casa modernista · 1904–1906", "Modernista house · 1904–1906", "Casa modernista · 1904–1906"]],
-          "Parque Güell":[["Parque modernista · 1900–1914", "Modernista park · 1900–1914", "Parco modernista · 1900–1914"]],
-          "Casa Milà":[["Edificio modernista · 1906–1912", "Modernista building · 1906–1912", "Edificio modernista · 1906–1912"]],
-          "Palacio Real":[["Palacio real · 1738–1755", "Royal palace · 1738–1755", "Palazzo reale · 1738–1755"]],
-          "Puerta de Alcalá":[["Puerta neoclásica · 1778", "Neoclassical gate · 1778", "Porta neoclassica · 1778"]],
-          "Palacio de Cristal":[["Pabellón de hierro y vidrio · 1887", "Iron and glass pavilion · 1887", "Padiglione in ferro e vetro · 1887"]],
-          "Templo de Debod":[["Templo egipcio · siglo II a. C.", "Egyptian temple · 2nd century BC", "Tempio egizio · II secolo a.C."]],
-          "Torre Eiffel":[["Torre de hierro · 1887–1889", "Iron tower · 1887–1889", "Torre in ferro · 1887–1889"]],
-          "Arco del Triunfo":[["Arco triunfal · 1806–1836", "Triumphal arch · 1806–1836", "Arco trionfale · 1806–1836"]],
-          "Catedral de Notre-Dame":[["Catedral gótica · 1163–1345", "Gothic cathedral · 1163–1345", "Cattedrale gotica · 1163–1345"]],
-          "Basílica del Sacré-Cœur":[["Basílica · 1875–1914", "Basilica · 1875–1914", "Basilica · 1875–1914"]],
-          "Museo del Louvre":[["Palacio y museo · museo desde 1793", "Palace and museum · museum since 1793", "Palazzo e museo · museo dal 1793"]],
-          "Palacio de Versalles":[["Palacio barroco · siglo XVII", "Baroque palace · 17th century", "Reggia barocca · XVII secolo"]],
-          "Partenón":[["Templo dórico · 447–432 a. C.", "Doric temple · 447–432 BC", "Tempio dorico · 447–432 a.C."]],
-          "Erecteión":[["Templo jónico · 421–406 a. C.", "Ionic temple · 421–406 BC", "Tempio ionico · 421–406 a.C."]],
-          "Templo de Zeus Olímpico":[["Templo corintio · terminado en 131 d. C.", "Corinthian temple · completed AD 131", "Tempio corinzio · completato nel 131 d.C."]],
-          "Odeón de Herodes Ático":[["Teatro romano · 161 d. C.", "Roman theatre · AD 161", "Teatro romano · 161 d.C."]],
-          "Templo de Apolo":[["Templo dórico · siglo IV a. C.", "Doric temple · 4th century BC", "Tempio dorico · IV secolo a.C."]],
-          "Palacio de Westminster":[["Parlamento neogótico · 1840–1870", "Gothic Revival parliament · 1840–1870", "Parlamento neogotico · 1840–1870"]],
-          "Tower Bridge":[["Puente basculante · 1886–1894", "Bascule bridge · 1886–1894", "Ponte basculante · 1886–1894"]],
-          "Abadía de Westminster":[["Iglesia gótica · desde 1245", "Gothic church · from 1245", "Chiesa gotica · dal 1245"]],
-          "Catedral de San Pablo":[["Catedral barroca · 1675–1710", "Baroque cathedral · 1675–1710", "Cattedrale barocca · 1675–1710"]],
-          "Termas romanas":[["Baños romanos · siglo I", "Roman baths · 1st century", "Terme romane · I secolo"]],
-          "Puerta de Brandeburgo":[["Puerta neoclásica · 1788–1791", "Neoclassical gate · 1788–1791", "Porta neoclassica · 1788–1791"]],
-          "Catedral de Berlín":[["Catedral protestante · 1894–1905", "Protestant cathedral · 1894–1905", "Cattedrale protestante · 1894–1905"]],
-          "Edificio del Reichstag":[["Parlamento · 1884–1894, cúpula de 1999", "Parliament · 1884–1894, dome 1999", "Parlamento · 1884–1894, cupola del 1999"]],
-          "Memorial del Holocausto":[["Memorial · 2005", "Memorial · 2005", "Memoriale · 2005"]],
-          "Catedral de Colonia":[["Catedral gótica · 1248–1880", "Gothic cathedral · 1248–1880", "Cattedrale gotica · 1248–1880"]],
-          "Torre de Belém":[["Torre manuelina · 1514–1519", "Manueline tower · 1514–1519", "Torre manuelina · 1514–1519"]],
-          "Monasterio de los Jerónimos":[["Monasterio manuelino · siglo XVI", "Manueline monastery · 16th century", "Monastero manuelino · XVI secolo"]],
-          "Castillo de San Jorge":[["Castillo medieval · siglo XI", "Medieval castle · 11th century", "Castello medievale · XI secolo"]],
-          "Elevador de Santa Justa":[["Ascensor de hierro · 1902", "Iron lift · 1902", "Ascensore in ferro · 1902"]],
-          "Puente Don Luis I":[["Puente de hierro · 1881–1886", "Iron bridge · 1881–1886", "Ponte in ferro · 1881–1886"]],
-          "Obelisco":[["Monumento · 1936", "Monument · 1936", "Monumento · 1936"]],
-          "Teatro Colón":[["Teatro de ópera · 1908", "Opera house · 1908", "Teatro d'opera · 1908"]],
-          "Casa Rosada":[["Sede de gobierno · 1898", "Seat of government · 1898", "Sede del governo · 1898"]],
-          "Palacio Barolo":[["Edificio de oficinas · 1923", "Office building · 1923", "Palazzo per uffici · 1923"]],
-          "Congreso de la Nación Argentina":[["Palacio legislativo · 1906", "Legislative palace · 1906", "Palazzo legislativo · 1906"]],
-          "Puente de la Mujer":[["Puente giratorio · 2001", "Swing bridge · 2001", "Ponte girevole · 2001"]]
-      };
+      var metas=(window.ArchiSpotterContentTables||{}).meta||{};
       // Shared with other screens (the routes show each stop's short description).
       window.ArchiSpotterMonumentMeta=window.ArchiSpotterMonumentMeta||{};Object.keys(metas).forEach(function(k){if(!window.ArchiSpotterMonumentMeta[k])window.ArchiSpotterMonumentMeta[k]=metas[k];});
       // Existing ElevenLabs recordings from the original ArchiSpotter repository.
       // Do not synthesize or charge credits for these previously generated MP3s.
-      var existingAudioIds={
-        'Coliseo':'colosseum',
-        'Panteón de Agripa':'pantheon',
-        'Foro Romano':'forum',
-        'Catedral de Florencia':'florence-duomo',
-        'Sagrada Familia':'sagrada-familia',
-        'Fontana di Trevi':'trevi-fountain',
-        "Castillo de Sant'Angelo":'castel-sant-angelo',
-        'Ponte Vecchio':'ponte-vecchio',
-        'Palazzo Vecchio':'palazzo-vecchio',
-        'Casa Batlló':'casa-batllo',
-        'Catedral de Milán':'milan-cathedral',
-        'Alhambra':'alhambra',
-        'Castillo de Chillon':'chillon-castle'
-      };
+      var existingAudioIds=(window.ArchiSpotterContentTables||{}).audioIds||{};
       var audioBase='./audio/';
-      var newAudioIds={'trevi-fountain':true,'castel-sant-angelo':true,'ponte-vecchio':true,'palazzo-vecchio':true,'casa-batllo':true};
+      var newAudioIds=(window.ArchiSpotterContentTables||{}).newAudioIds||{};
       var audioAvailability={};
       var narrationAudio=new Audio();
       narrationAudio.preload='none';
@@ -162,7 +96,7 @@ window.ArchiSpotterMonuments = (function () {
         };
       }
 
-      var officialSites={"Catedral de Siracusa":"https://arcidiocesi.siracusa.it/chiesa-cattedrale/","Castillo Maniace":"https://www.italia.it/it/sicilia/siracusa/castello-maniace-siracusa-ortigia","Palacio Bellomo":"https://cultura.gov.it/luogo/galleria-regionale-di-palazzo-bellomo","Castillo de Praga":"https://www.hrad.cz/en","Catedral de San Vito":"https://www.katedralasvatehovita.cz/en","Puente de Carlos":"https://prague.eu/en/objevujte/charles-bridge-karluv-most/","Reloj Astronómico de Praga":"https://prague.eu/en/objevujte/old-town-hall-with-astronomical-clock-staromestska-radnice-s-orlojem/","Parlamento de Budapest":"https://www.parlament.hu/web/visitors","Castillo de Buda":"https://www.btm.hu/en","Bastión de los Pescadores":"https://www.fishermansbastion.com/","Iglesia de Matías":"https://matyas-templom.hu/en/","Coliseo":"https://colosseo.it/en/","Panteón de Agripa":"https://direzionemuseiroma.cultura.gov.it/en/pantheon/","Fontana di Trevi":"https://www.turismoroma.it/en/places/trevi-fountain","Foro Romano":"https://colosseo.it/en/","Castillo de Sant'Angelo":"https://direzionemuseiroma.cultura.gov.it/en/","Catedral de Florencia":"https://duomo.firenze.it/en/home","Ponte Vecchio":"https://www.feelflorence.it/en","Palazzo Vecchio":"https://musefirenze.it/en/musei/museo-di-palazzo-vecchio/","Sagrada Familia":"https://sagradafamilia.org/","Casa Batlló":"https://www.casabatllo.es/en/","Parque Güell":"https://parkguell.barcelona/en","Casa Milà":"https://www.lapedrera.com/en","Palacio Real":"https://www.patrimonionacional.es/en","Puerta de Alcalá":"https://www.esmadrid.com/en","Palacio de Cristal":"https://www.museoreinasofia.es/en","Templo de Debod":"https://www.esmadrid.com/en","Torre Eiffel":"https://www.toureiffel.paris/en","Arco del Triunfo":"https://www.paris-arc-de-triomphe.fr/en","Catedral de Notre-Dame":"https://www.notredamedeparis.fr/en/","Basílica del Sacré-Cœur":"https://www.sacre-coeur-montmartre.com/english/","Museo del Louvre":"https://www.louvre.fr/en","Palacio de Versalles":"https://en.chateauversailles.fr/","Partenón":"https://www.theacropolismuseum.gr/en","Erecteión":"https://www.theacropolismuseum.gr/en","Templo de Zeus Olímpico":"https://odysseus.culture.gr/","Odeón de Herodes Ático":"https://odysseus.culture.gr/","Templo de Apolo":"https://delphi.culture.gr/","Palacio de Westminster":"https://www.parliament.uk/visiting/","Tower Bridge":"https://www.towerbridge.org.uk/","Abadía de Westminster":"https://www.westminster-abbey.org/","Catedral de San Pablo":"https://www.stpauls.co.uk/","Termas romanas":"https://www.romanbaths.co.uk/","Puerta de Brandeburgo":"https://www.visitberlin.de/en/brandenburg-gate","Catedral de Berlín":"https://www.berlinerdom.de/en/","Edificio del Reichstag":"https://www.bundestag.de/en/visittheBundestag","Memorial del Holocausto":"https://www.stiftung-denkmal.de/en/","Catedral de Colonia":"https://www.koelner-dom.de/en/","Catedral de Milán":"https://www.duomomilano.it/en/","Alhambra":"https://www.alhambra-patronato.es/","Castillo de Chillon":"https://www.chillon.ch/en/","Torre de Belém":"https://www.museusemonumentos.pt/en","Monasterio de los Jerónimos":"https://www.museusemonumentos.pt/en","Castillo de San Jorge":"https://castelodesaojorge.pt/en/","Elevador de Santa Justa":"https://www.visitlisboa.com/en","Puente Don Luis I":"https://visitporto.travel/en-GB","Obelisco":"https://turismo.buenosaires.gob.ar/en","Teatro Colón":"https://teatrocolon.org.ar/en","Casa Rosada":"https://www.casarosada.gob.ar/","Palacio Barolo":"https://palaciobarolo.com.ar/","Congreso de la Nación Argentina":"https://www.congreso.gob.ar/","Puente de la Mujer":"https://turismo.buenosaires.gob.ar/en"};
+      var officialSites=(window.ArchiSpotterContentTables||{}).official||{};
       function monumentKey(place,city) { return city[0]+'|'+place[0]; }
       function storedMonumentSet(key) {return window.ArchiSpotterStorage.read(key);}
       function updateMonumentActions() {

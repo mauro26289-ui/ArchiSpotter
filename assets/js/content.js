@@ -1,0 +1,139 @@
+/* The app's travel content comes from one file per city (content/<country>/<city>.json in the repository),
+   bundled into assets/data/content.js as window.DimmiContent by scripts/content/build.mjs. This adapter turns
+   it into the structures the screens read (keyed by the Spanish name of the city or monument, or by
+   "country|City"), so the screens did not have to change. The same code runs in Node for the checks
+   (scripts/content/legacy.mjs). */
+(function (root) {
+  'use strict';
+  var LANGS = ['es', 'en', 'it'];
+  function three(o) { return LANGS.map(function (l) { return o[l]; }); }
+
+  /* countries: {countries:[{code, names, intro, cover, cardPhoto, cities:[ids]}], listOrder:[codes]};
+     cities: every city file (any order); routes: the routes list. A city no country lists (Vienna, food guide
+     only) still gives its city data. */
+  function toLegacy(countries, cities, routes) {
+    var s = {countryNames: {}, countryIntros: {}, countryCovers: {}, countryCitySamples: {}, editorial: {}, practical: {},
+      photoPairs: {}, ownPhotos: {}, meta: {}, coordinates: {}, official: {}, cityGuides: {}, cityFood: {}, cityCovers: {},
+      climate: {}, foodCatalog: {}, foodPlaces: {}, splendor: {}, audioIds: {}, newAudioIds: {}, photoTitles: {},
+      captions: {}, hotelPrices: {}, provisionalSeason: {}, measuredSeason: {}, visitMinutes: {}, cardPhotos: {}};
+    function put(target, k, v) { if (v !== undefined) s[target][k] = v; }
+    var byId = {}, countryOf = {};
+    cities.forEach(function (c) {
+      if (byId[c.id]) throw new Error('two content files for ' + c.id);
+      byId[c.id] = c;
+    });
+    countries.countries.forEach(function (country) { countryOf[country.code] = country; });
+    // cities in the order the app lists them (countries, then their cities), then the others: lists built
+    // from these structures (food guide, credits) follow that order
+    var ordered = [], placed = {};
+    countries.listOrder.forEach(function (cc) {
+      countryOf[cc].cities.forEach(function (id) { if (byId[id] && !placed[id]) { placed[id] = true; ordered.push(byId[id]); } });
+    });
+    cities.forEach(function (c) { if (!placed[c.id]) ordered.push(c); });
+    ordered.forEach(function (c) {
+      var name = c.names.es, key = c.country + '|' + name;
+      put('cityCovers', name, c.cover); put('cityGuides', name, c.guide); put('cityFood', name, c.food);
+      put('captions', name, c.caption && three(c.caption));
+      put('climate', key, c.climate); put('foodCatalog', key, c.foodCatalog); put('foodPlaces', key, c.foodPlaces);
+      put('hotelPrices', key, c.hotelPrices); put('provisionalSeason', key, c.provisionalSeason); put('measuredSeason', key, c.measuredSeason);
+      (c.monuments || []).forEach(function (m) {
+        var n = m.names.es;
+        put('editorial', n, m.editorial); put('practical', n, m.practical); put('photoPairs', n, m.photos);
+        put('ownPhotos', n, m.ownPhotos); put('meta', n, m.meta && [three(m.meta)]); put('coordinates', n, m.coordinates);
+        put('official', n, m.official); put('splendor', n, m.splendor); put('photoTitles', n, m.photoTitle);
+        put('visitMinutes', key + '|' + n, m.visitMinutes);
+        if (m.audio) { s.audioIds[n] = m.audio.id; if (m.audio.recent) s.newAudioIds[m.audio.id] = true; }
+      });
+    });
+    countries.countries.forEach(function (country) {
+      var cc = country.code;
+      put('countryNames', cc, country.names && three(country.names));
+      put('countryIntros', cc, country.intro && three(country.intro));
+      put('countryCovers', cc, country.cover);
+      put('cardPhotos', cc, country.cardPhoto);
+    });
+    countries.listOrder.forEach(function (cc) {
+      s.countryCitySamples[cc] = countryOf[cc].cities.map(function (id) {
+        var c = byId[id];
+        if (!c) throw new Error('countries.json lists ' + id + ', which has no content file');
+        return three(c.names).concat([c.listPhoto == null ? '' : c.listPhoto, (c.monuments || []).map(function (m) {
+          return three(m.names).concat([m.listPhoto == null ? '' : m.listPhoto]);
+        })]);
+      });
+    });
+    s.routes = routes;   // routes go across cities; their stops name monuments in Spanish
+    return s;
+  }
+
+  root.DimmiContentAdapter = {LANGS: LANGS, toLegacy: toLegacy};
+  var content = root.DimmiContent;
+  if (!content) return;
+
+  var s = toLegacy(content.countries, content.cities, content.routes);
+  var data = root.ArchiSpotterData = root.ArchiSpotterData || {};
+  data.countryNames = s.countryNames;
+  data.countryIntros = s.countryIntros;
+  data.countryCitySamples = s.countryCitySamples;
+  root.ArchiSpotterCountryCovers = s.countryCovers;
+  root.ArchiSpotterCountryCardPhotos = s.cardPhotos;   // photos of the cards added below (credits page)
+  root.ArchiSpotterCityCovers = s.cityCovers;
+  root.ArchiSpotterEditorial = s.editorial;
+  root.ArchiSpotterPractical = s.practical;
+  root.ArchiSpotterPhotoPairs = s.photoPairs;      // own photos are added by own-photos.js
+  root.ArchiSpotterOwnPhotos = s.ownPhotos;
+  root.ArchiSpotterMonumentMeta = s.meta;
+  root.ArchiSpotterMonumentCoordinates = s.coordinates;
+  root.ArchiSpotterOfficialSites = s.official;
+  root.ArchiSpotterCityGuides = s.cityGuides;
+  root.ArchiSpotterCityFood = s.cityFood;
+  root.ArchiSpotterClimate = s.climate;
+  root.ArchiSpotterFoodCatalog = s.foodCatalog;
+  root.ArchiSpotterFoodPlaces = s.foodPlaces;
+  root.ArchiSpotterSplendorData = s.splendor;
+  root.ArchiSpotterRouteData = s.routes;
+  // tables the modules read when they start (subtitles, audio, photo titles, tourism figures)
+  root.ArchiSpotterContentTables = {meta: s.meta, official: s.official, audioIds: s.audioIds, newAudioIds: s.newAudioIds,
+    photoTitles: s.photoTitles, captions: s.captions, hotelPrices: s.hotelPrices, provisionalSeason: s.provisionalSeason,
+    measuredSeason: s.measuredSeason, visitMinutes: s.visitMinutes};
+
+  /* Countries the home page does not list in its HTML get a card: its own photo (with the credit shown on the
+     country page) or else the first photo of one of its monuments. */
+  if (typeof document === 'undefined') return;   // Node (the city bot reads the structures above)
+  var credits = {};
+  var grid = document.querySelector('.countries-grid');
+  if (!grid) return;
+  content.countries.listOrder.forEach(function (code) {
+    if (grid.querySelector('[data-country="' + code + '"]')) return;
+    var names = s.countryNames[code], cover = s.cardPhotos[code], photo = '';
+    if (cover && cover.url) { photo = cover.url; credits[code] = cover; }
+    else {
+      var first = [].concat.apply([], s.countryCitySamples[code].map(function (c) { return c[4]; }))
+        .map(function (p) { return s.photoPairs[p[0]]; }).filter(function (p) { return p && p.length; })[0];
+      photo = first ? first[0].url : '';
+    }
+    var button = document.createElement('button'); button.className = 'country-card'; button.type = 'button';
+    button.setAttribute('data-country', code); button.setAttribute('aria-label', names[0]);
+    var img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    var label = document.createElement('span'); label.setAttribute('data-country-label', code); label.textContent = names[0];
+    button.appendChild(img); button.appendChild(label); grid.appendChild(button);
+  });
+  function showCountryCredit(code) {
+    var coverEl = document.querySelector('#country-detail .country-cover');
+    if (!coverEl) return;
+    var line = document.getElementById('country-photo-credit');
+    if (!line) {
+      line = document.createElement('p'); line.id = 'country-photo-credit'; line.className = 'country-photo-credit';
+      coverEl.insertAdjacentElement('afterend', line);
+    }
+    var photo = credits[code] || (root.ArchiSpotterCountryCovers || {})[code];
+    line.replaceChildren(); line.hidden = !photo;
+    if (!photo) return;
+    line.appendChild(document.createTextNode('Foto: ' + String(photo.artist || '').replace(/\s+/g, ' ').trim() + ' · '));
+    var link = document.createElement('a'); link.href = photo.source; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.textContent = 'Wikimedia Commons · ' + photo.license; line.appendChild(link);
+  }
+  grid.addEventListener('click', function (e) {
+    var card = e.target.closest && e.target.closest('[data-country]');
+    if (card) showCountryCredit(card.getAttribute('data-country'));
+  });
+})(typeof window !== 'undefined' ? window : globalThis);
