@@ -6,7 +6,7 @@
   var W = {
     es: {places: 'Países y ciudades', monuments: 'Monumentos', dishes: 'Platos', history: 'Rutas y civilizaciones',
       country: 'País', city: 'Ciudad', dish: 'Plato típico', route: 'Ruta', stops: 'paradas', theme: 'Ver las rutas',
-      more: 'Ver más', none: 'No encontramos nada con “{q}”.', hint: 'Probá con una ciudad, un monumento, un plato o una civilización (romanos, griegos…).'},
+      more: 'Ver más', none: 'No encontramos nada con “{q}”.', hint: 'Prueba con una ciudad, un monumento, un plato o una civilización (romanos, griegos…).'},
     en: {places: 'Countries and cities', monuments: 'Monuments', dishes: 'Dishes', history: 'Routes and civilizations',
       country: 'Country', city: 'City', dish: 'Traditional dish', route: 'Route', stops: 'stops', theme: 'See the routes',
       more: 'Show more', none: 'Nothing found for “{q}”.', hint: 'Try a city, a monument, a dish or a civilization (Romans, Greeks…).'},
