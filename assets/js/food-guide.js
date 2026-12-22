@@ -38,7 +38,7 @@ function render(host,lang,reveal){
    var ht=add('span','',hero,'food-today-text');add('span',['Plato del día','Dish of the day','Piatto del giorno'][i],ht,'food-today-kicker');add('span',today.name,ht,'food-today-name');add('span',today.text,ht,'food-today-desc');add('span',['Pruébalo en ','Try it in ','Assaggialo a '][i]+cityLabel(tcode,tcity)+' ›',ht,'food-today-go');
    hero.onclick=function(){openCity(tcode,tcity,today.name);};
   }
-  var plan=null;try{plan=JSON.parse(localStorage.getItem('archispotter_preview_itinerary')||'null');}catch(e){}
+  var plan=null;try{plan=JSON.parse(window.ArchiSpotterStorage.planText()||'null');}catch(e){}
   var tripCities=(plan&&Array.isArray(plan.cities)?plan.cities:[]).filter(function(c){return c&&foodCatalog[c.country+'|'+c.city];});
   if(tripCities.length){
    var trip=add('section','',root,'food-trip');add('h5',['Para tu viaje','For your trip','Per il tuo viaggio'][i],trip);

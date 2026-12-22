@@ -108,7 +108,7 @@ window.ArchiSpotterMap = (function () {
     show();if(!map)return;
     if(tripLayer)map.removeLayer(tripLayer);
     tripLayer=L.layerGroup().addTo(map);
-    var ids=[];try{ids=JSON.parse(localStorage.getItem('archispotter_preview_trip')||'[]');if(!Array.isArray(ids))ids=[];}catch(_){ids=[];}
+    var ids=window.ArchiSpotterStorage.read(window.ArchiSpotterStorage.keys.trip);
     var found=[],catalog=window.ArchiSpotterData.countryCitySamples;
     Object.keys(catalog).forEach(function(country){catalog[country].forEach(function(city){
       city[4].forEach(function(place){var id=city[0]+'|'+place[0],pos=monumentCoordinates[place[0]];

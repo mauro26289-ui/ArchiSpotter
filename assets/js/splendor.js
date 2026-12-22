@@ -5,12 +5,12 @@ window.ArchiSpotterSplendor = (function () {
   var data = window.ArchiSpotterSplendorData || {};
   var WORDS = {
     es: {open: 'Verlo en su esplendor', badge: 'Premium · vista previa', back: '← Volver al monumento', today: 'Hoy',
-      compare: 'Deslizá para comparar', model: 'Maqueta 3D', hint: 'Girala con el dedo y acercala con dos dedos.',
-      ar: 'Ver en tu espacio', noAr: 'Este dispositivo no abre la realidad aumentada desde la app; igual podés girar la maqueta.',
-      loading: 'Cargando maqueta…', failed: 'No se pudo cargar la maqueta. Probá de nuevo con conexión.',
+      compare: 'Desliza para comparar', model: 'Maqueta 3D', hint: 'Girala con el dedo y acercala con dos dedos.',
+      ar: 'Ver en tu espacio', noAr: 'Este dispositivo no abre la realidad aumentada desde la app; igual puedes girar la maqueta.',
+      loading: 'Cargando maqueta…', failed: 'No se pudo cargar la maqueta. Prueba de nuevo con conexión.',
       note: 'Recreación aproximada hecha por Dimmi con las medidas del edificio. Colores, estatuas y público son ilustrativos.',
       slider: 'Comparar hoy con ', full: 'Ver en pantalla completa', exitFull: 'Salir de pantalla completa',
-      rotate: 'Girá el teléfono para verla más grande'},
+      rotate: 'Gira el teléfono para verla más grande'},
     en: {open: 'See it in its glory', badge: 'Premium · preview', back: '← Back to the monument', today: 'Today',
       compare: 'Slide to compare', model: '3D model', hint: 'Turn it with your finger, zoom with two fingers.',
       ar: 'View in your space', noAr: 'This device cannot open augmented reality from the app; you can still turn the model.',
