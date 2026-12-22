@@ -40,21 +40,16 @@ window.ArchiSpotterExplore = (function () {
         });
       }
       var currentCity=null;
-      function openCity(city) {
-        currentCity=city;
-        var idx={es:0,en:1,it:2}[currentLang()]||0;
-        var photo=document.getElementById('city-detail-photo');
-        var cover=window.ArchiSpotterCityCover(city,1100);
-        photo.src=cover.url;
-        var credit=document.getElementById('city-detail-credit');
-        credit.hidden=!cover.artist;credit.textContent=cover.artist?'Foto: '+cover.artist+' · '+cover.license:'';
-        if(cover.source)credit.href=cover.source;else credit.removeAttribute('href');
-        document.getElementById('city-detail-name').textContent=city[idx];
+      /* The city guide comes with the city's details file (DimmiContentAdapter.load): shown as soon as it is there. */
+      var guideFailed={};
+      function renderGuide(city,idx){
+        var A=window.DimmiContentAdapter,ready=!A||!A.load||A.isLoaded(city[0]);
         var guide=window.ArchiSpotterCityGuides&&window.ArchiSpotterCityGuides[city[0]];
         var lang=currentLang();
         var labels={es:['Una ciudad para descubrir','Escuchar audioguía','Detener audio','Curiosidades'],en:['A city to discover','Listen to audio guide','Stop audio','Did you know?'],it:['Una città da scoprire','Ascolta audioguida','Ferma audio','Curiosità']}[lang];
         document.getElementById('city-guide-heading').textContent=labels[0];
-        document.getElementById('city-guide-description').textContent=guide?guide[lang][0]:'';
+        document.getElementById('city-guide-description').textContent=guide?guide[lang][0]:ready?'':(guideFailed[city[0]]?{es:'Sin conexión: esta ciudad todavía no está guardada en el teléfono. Ábrela con internet o descárgala para usarla sin conexión.',en:'Offline: this city is not saved on your phone yet. Open it with internet, or download it to use it offline.',it:'Sei offline: questa città non è ancora salvata sul telefono. Aprila con internet o scaricala per usarla offline.'}:{es:'Cargando…',en:'Loading…',it:'Caricamento…'})[lang];
+        document.getElementById('city-curiosities-heading').hidden=!guide;
         document.getElementById('city-curiosities-heading').textContent=labels[3];
         var facts=document.getElementById('city-curiosities');facts.replaceChildren();
         if(guide)guide[lang][1].forEach(function(f){var li=document.createElement('li');li.textContent=f;facts.appendChild(li);});
@@ -67,6 +62,23 @@ window.ArchiSpotterExplore = (function () {
           utterance.onend=function(){audio.textContent=labels[1];};
           speechSynthesis.speak(utterance);audio.textContent=labels[2];
         };
+        if(!ready&&!guideFailed[city[0]])A.load(city[0]).then(function(ok){
+          if(!ok)guideFailed[city[0]]=true;
+          if(currentCity===city&&!document.getElementById('city-detail').hidden)renderGuide(city,{es:0,en:1,it:2}[currentLang()]||0);
+        });
+      }
+      function openCity(city) {
+        currentCity=city;guideFailed={};
+        var idx={es:0,en:1,it:2}[currentLang()]||0;
+        var photo=document.getElementById('city-detail-photo');
+        var cover=window.ArchiSpotterCityCover(city,1100);
+        photo.src=cover.url;
+        var credit=document.getElementById('city-detail-credit');
+        credit.hidden=!cover.artist;credit.textContent=cover.artist?'Foto: '+cover.artist+' · '+cover.license:'';
+        if(cover.source)credit.href=cover.source;else credit.removeAttribute('href');
+        document.getElementById('city-detail-name').textContent=city[idx];
+        renderGuide(city,idx);
+        if(window.ArchiSpotterOffline)window.ArchiSpotterOffline.showCity(city[0]);
         /* Local flavours: the food guide's dishes (with photos) when the city has a guide, each opening
            that dish in Gastronomía; otherwise the short list of the city guide. */
         var countryCode=document.getElementById('country-detail').getAttribute('data-selected')||'';

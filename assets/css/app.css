@@ -738,3 +738,13 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 .country-photo-credit a,#monument-photo-credit a{color:inherit}
 #view-settings .eyebrow{color:var(--fg-75634f)}
 
+
+/* "Usar sin conexión" on the city page (offline.js): the same card as "Sabores locales". */
+#city-detail .city-offline{margin:0 0 28px;padding:20px 18px;border-radius:16px;background:var(--bg-fff8ef);border:1px solid var(--ln-e5d5c2)}
+#city-detail .city-offline h2{font:600 22px/1.3 Fraunces,Georgia,serif;margin:0 0 8px}
+#city-detail .city-offline-text{font:400 14px/1.65 Inter,sans-serif;margin:0 0 14px}
+#city-detail .city-offline-button{width:100%;padding:12px 14px;border:1px solid var(--ln-a84e30);border-radius:12px;background:#a84e30;color:#fff;font:600 14px Inter,sans-serif;text-align:center;cursor:pointer}
+#city-detail .city-offline.is-saved .city-offline-button{background:transparent;color:inherit}
+#city-detail .city-offline-button:disabled{cursor:progress}
+#city-detail .city-offline-note{font:400 13px/1.6 Inter,sans-serif;margin:10px 0 0;opacity:.85}
+#city-detail .city-offline-note:empty{display:none}

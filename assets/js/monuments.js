@@ -116,8 +116,9 @@ window.ArchiSpotterMonuments = (function () {
       }
       document.getElementById('monument-favorite').addEventListener('click',function(){toggleMonument('archispotter_preview_favorites');});
       document.getElementById('monument-trip').addEventListener('click',function(){toggleMonument('archispotter_preview_trip');});
+      var detailsFailed=false;
       function openMonument(place,city) {
-        selectedMonument=place; selectedMonumentCity=city;
+        selectedMonument=place; selectedMonumentCity=city; detailsFailed=false;
         document.getElementById('monument-back').setAttribute('data-direct-country',String(document.getElementById('city-detail').hidden));
         renderMonument();
         document.getElementById('city-detail').hidden=true;
@@ -274,9 +275,11 @@ window.ArchiSpotterMonuments = (function () {
         document.getElementById('monument-photo-trigger').setAttribute('aria-label',strings[currentLang()].zoomPhoto+' '+place[idx]);
         document.getElementById('monument-location').textContent=city[idx]+' · '+document.getElementById('country-detail-name').textContent;
         var entry=window.ArchiSpotterEditorial&&window.ArchiSpotterEditorial[place[0]];
+        // the texts come with the city's details file: "Loading…" until it is there, a note when offline
+        var A=window.DimmiContentAdapter,ready=!A||!A.load||A.isLoaded(city[0]);
         var language=currentLang();
         document.getElementById('monument-meta').textContent=(metas[place[0]]||(window.ArchiSpotterMonumentMeta||{})[place[0]])?(metas[place[0]]||window.ArchiSpotterMonumentMeta[place[0]])[0][idx]:strings[language].metaPending;
-        document.getElementById('monument-story-text').textContent=entry?entry.history[language]:strings[language].storyPending;
+        document.getElementById('monument-story-text').textContent=entry?entry.history[language]:ready?strings[language].storyPending:(detailsFailed?{es:'Sin conexión: esta ciudad todavía no está guardada en el teléfono. Ábrela con internet o descárgala desde su página para usarla sin conexión.',en:'Offline: this city is not saved on your phone yet. Open it with internet, or download it from its page to use it offline.',it:'Sei offline: questa città non è ancora salvata sul telefono. Aprila con internet o scaricala dalla sua pagina per usarla offline.'}:{es:'Cargando la historia…',en:'Loading the story…',it:'Caricamento della storia…'})[language];
         renderNarrationControl(place,language);
         document.getElementById('monument-story-heading').textContent=entry?({es:'Historia',en:'History',it:'Storia'})[language]:strings[language].monumentStoryTitle;
         var extra=document.getElementById('monument-editorial');extra.hidden=!entry;
@@ -293,6 +296,10 @@ window.ArchiSpotterMonuments = (function () {
         if(window.ArchiSpotterSplendor)window.ArchiSpotterSplendor.update(place[0]);
         if(window.ArchiSpotterPracticalView)window.ArchiSpotterPracticalView.update(place[0]);
         updateMonumentActions();
+        if(!ready&&!detailsFailed)A.load(city[0]).then(function(ok){
+          if(!ok)detailsFailed=true;
+          if(selectedMonument===place&&selectedMonumentCity===city)renderMonument();
+        });
       }
       document.getElementById('monument-back').addEventListener('click',function(){
         stopNarration();
