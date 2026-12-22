@@ -746,5 +746,8 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 #city-detail .city-offline-button{width:100%;padding:12px 14px;border:1px solid var(--ln-a84e30);border-radius:12px;background:#a84e30;color:#fff;font:600 14px Inter,sans-serif;text-align:center;cursor:pointer}
 #city-detail .city-offline.is-saved .city-offline-button{background:transparent;color:inherit}
 #city-detail .city-offline-button:disabled{cursor:progress}
+#city-detail .city-offline-audio{display:flex;gap:10px;align-items:flex-start;font:400 14px/1.5 Inter,sans-serif;margin:0 0 14px;cursor:pointer}
+#city-detail .city-offline-audio input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--fg-a84e30)}
+#city-detail .city-offline.is-saved .city-offline-add{background:#a84e30;color:#fff;margin:0 0 10px}
 #city-detail .city-offline-note{font:400 13px/1.6 Inter,sans-serif;margin:10px 0 0;opacity:.85}
 #city-detail .city-offline-note:empty{display:none}

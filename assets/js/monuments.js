@@ -11,6 +11,8 @@ window.ArchiSpotterMonuments = (function () {
       var existingAudioIds=(window.ArchiSpotterContentTables||{}).audioIds||{};
       var audioBase='./audio/';
       var newAudioIds=(window.ArchiSpotterContentTables||{}).newAudioIds||{};
+      // One address per audio guide, shared with "Usar sin conexión" (offline.js), which can download them.
+      window.ArchiSpotterAudioUrl=function(id,language){return (newAudioIds[id]?'./audio/':audioBase)+id+'-'+language+'.mp3';};
       var audioAvailability={};
       var narrationAudio=new Audio();
       narrationAudio.preload='none';
@@ -86,8 +88,17 @@ window.ArchiSpotterMonuments = (function () {
         if(activeAudioKey!==key){
           stopNarration();
           activeAudioKey=key;
-          narrationAudio.src=(newAudioIds[id]?'./audio/':audioBase)+key+'.mp3';
+          var url=window.ArchiSpotterAudioUrl(id,language);
+          narrationAudio.src=url;
           narrationAudio.playbackRate=1.15;
+          audioButton.dataset.source='network';
+          // a city downloaded with its audio guides plays them from the phone, also without internet
+          var offline=window.ArchiSpotterOffline;
+          if(offline&&offline.audioSource)offline.audioSource(url).then(function(local){
+            if(!local||activeAudioKey!==key||!narrationAudio.paused||narrationAudio.currentTime>0)return;
+            narrationAudio.src=local;narrationAudio.playbackRate=1.15;
+            if(audioButton)audioButton.dataset.source='offline';
+          });
         }
         updateAudioButton();
         audioButton.onclick=function(){
