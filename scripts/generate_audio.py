@@ -41,9 +41,9 @@ def remaining_characters():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default=str(ROOT / "narrations" / "scripts.json"))
+    ap.add_argument("--input", default=str(ROOT / "narrations"), help="A narration file or a folder of them (default: all)")
     ap.add_argument("--output", default=str(ROOT / "audio"))
-    ap.add_argument("--only", default="", help="Optional monument id")
+    ap.add_argument("--only", default="", help="Optional monument ids, comma separated; id:lang for one language")
     ap.add_argument("--language", choices=("all", "en", "es", "it"), default="all", help="Only generate one language, or all")
     ap.add_argument("--force", action="store_true", help="Regenerate existing files (costs credits)")
     ap.add_argument("--dry-run", action="store_true")
@@ -56,6 +56,17 @@ def main():
     data = []
     for f in check_narrations.files([args.input]):
         data += json.loads(f.read_text(encoding="utf-8"))
+    only = {}
+    for item in filter(None, (x.strip() for x in args.only.split(","))):
+        slug, _, lang = item.partition(":")
+        only.setdefault(slug, set())
+        if lang:
+            only[slug].add(lang)
+        elif slug in only:
+            only[slug] = set()
+    unknown = set(only) - {m.get("id") for m in data}
+    if unknown:
+        raise ValueError(f"Not in the narration files: {', '.join(sorted(unknown))}")
     out = pathlib.Path(args.output)
     tasks = []
     seen = set()
@@ -63,10 +74,12 @@ def main():
         slug = monument.get("id", "")
         if not re.fullmatch(r"[a-z0-9][a-z0-9_-]*", slug):
             raise ValueError(f"Invalid monument id: {slug!r}")
-        if args.only and slug != args.only:
+        if only and slug not in only:
             continue
         for lang, voice in VOICES.items():
             if args.language != "all" and lang != args.language:
+                continue
+            if only and only[slug] and lang not in only[slug]:
                 continue
             narrative = monument.get("narrations", {}).get(lang, "").strip()
             if not narrative:

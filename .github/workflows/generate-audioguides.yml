@@ -1,30 +1,36 @@
-name: Generate ArchiSpotter audioguides
+name: Generate audioguides
 
+# Turns the narration texts (narrations/) into MP3s with ElevenLabs and, when it is not a dry run, pushes the new
+# files to a branch audio/<run number> for a pull request into main. The texts are checked first and read as they
+# should be said (scripts/check_narrations.py, scripts/spoken.py); the run stops before spending anything if a text
+# fails or if the plan does not have the characters the batch needs.
 on:
   workflow_dispatch:
     inputs:
-      script_batch:
-        description: 'Choose existing scripts or the five new monument guides'
+      scripts:
+        description: 'Narration file or folder: all, cities, a city (it-roma), scripts or batch-02-five-monuments'
         required: true
-        type: choice
-        default: existing
-        options:
-          - existing
-          - batch-02-five-monuments
-      monument_id:
-        description: 'Monument ID (e.g. pantheon); leave blank for all scripts'
+        default: all
+        type: string
+      only:
+        description: 'Monument ids, comma separated (id:es for one language); blank for every missing file'
         required: false
         type: string
       language:
         description: 'Language to generate'
         required: true
         type: choice
-        default: it
+        default: all
         options:
-          - it
+          - all
           - es
           - en
-          - all
+          - it
+      force:
+        description: 'Regenerate files that already exist (for corrected texts)'
+        required: true
+        default: false
+        type: boolean
       dry_run:
         description: 'Preview without spending ElevenLabs credits'
         required: true
@@ -32,12 +38,12 @@ on:
         type: boolean
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   generate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -46,25 +52,34 @@ jobs:
       - name: Generate audio
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-          SCRIPT_BATCH: ${{ inputs.script_batch }}
-          MONUMENT_ID: ${{ inputs.monument_id }}
+          SCRIPTS: ${{ inputs.scripts }}
+          ONLY: ${{ inputs.only }}
           LANGUAGE: ${{ inputs.language }}
+          FORCE: ${{ inputs.force }}
           DRY_RUN: ${{ inputs.dry_run }}
         shell: bash
         run: |
-          args=(--language "$LANGUAGE")
-          if [ "$SCRIPT_BATCH" = "batch-02-five-monuments" ]; then
-            args+=(--input narrations/batch-02-five-monuments.json)
-          fi
-          if [ -n "$MONUMENT_ID" ]; then args+=(--only "$MONUMENT_ID"); fi
+          case "$SCRIPTS" in
+            all) input=narrations ;;
+            cities) input=narrations/cities ;;
+            *) [[ "$SCRIPTS" =~ ^[a-z0-9-]+$ ]] || { echo "Unknown scripts: $SCRIPTS"; exit 1; }
+               input=narrations/cities/$SCRIPTS.json; [ -f "$input" ] || input=narrations/$SCRIPTS.json ;;
+          esac
+          [ -e "$input" ] || { echo "Not found: $SCRIPTS"; exit 1; }
+          args=(--input "$input" --language "$LANGUAGE")
+          if [ -n "$ONLY" ]; then args+=(--only "$ONLY"); fi
+          if [ "$FORCE" = "true" ]; then args+=(--force); fi
           if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
           python scripts/generate_audio.py "${args[@]}"
-      - name: Upload generated MP3s
+      - name: Push the new MP3s to a branch
         if: ${{ always() && !inputs.dry_run }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: archispotter-audioguides-${{ inputs.language }}
-          path: audio/*.mp3
-          if-no-files-found: warn
-          retention-days: 30
-
+        shell: bash
+        run: |
+          git add audio/*.mp3
+          if git diff --cached --quiet; then echo "No new audio."; exit 0; fi
+          branch="audio/run-${{ github.run_number }}"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Audioguides from run ${{ github.run_number }}"
+          git push -q origin "HEAD:refs/heads/$branch"
+          git show --stat --format= HEAD | tail -n 1
+          echo "Pushed $branch: open a pull request into main."
