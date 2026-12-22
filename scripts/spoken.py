@@ -40,6 +40,12 @@ def lone_i(m, text):
     return m.group("r") == "I" and re.search(r"(?:^|[.!?:;]\s+)$", text[:m.start("n")]) is not None
 
 
+def era(text, pattern, words):
+    """An era abbreviation in words; when its full stop also ended the sentence, the sentence still ends."""
+    text = re.sub(r"\b" + pattern + r"(?=\s+[A-ZÀ-Ý¿¡])", words + ".", text)
+    return re.sub(r"\b" + pattern + r"(?![\w])", words, text)
+
+
 def es_number(n):
     return ES_ORD[n] if n <= 10 else ES_CARD[n]
 
@@ -59,21 +65,21 @@ def spoken(text, lang):
                       lambda m: f"{m.group(1)} del {es_number(num(m))}" if m.group('r') else m.group(0), text)
         text = re.sub(rf"(?<=\b)(?P<n>{WORD})\s+(?P<r>{ROMAN})(?![\w'’])",
                       lambda m: f"{m.group('n')} {es_number(num(m))}" if m.group('r') else m.group(0), text)
-        text = re.sub(r"\ba\.\s?C\.", "antes de Cristo", text)
-        text = re.sub(r"\bd\.\s?C\.", "después de Cristo", text)
+        text = era(text, r"a\.\s?C\.", "antes de Cristo")
+        text = era(text, r"d\.\s?C\.", "después de Cristo")
         text = re.sub(r"\b(\d{3,4})\s*[-–]\s*(\d{2,4})\b", r"\1 a \2", text)
     elif lang == "it":
         text = re.sub(rf"\b(?P<r>{ROMAN})\s+(?=secol[oi]\b)", lambda m: IT_ORD[num(m)] + " " if m.group('r') else m.group(0), text)
         text = re.sub(rf"(?P<n>{WORD})\s+(?P<r>{ROMAN})(?![\w'’])",
                       lambda m: f"{m.group('n')} {IT_ORD[num(m)]}" if m.group('r') and not lone_i(m, text) else m.group(0), text)
-        text = re.sub(r"\ba\.\s?C\.", "avanti Cristo", text)
-        text = re.sub(r"\bd\.\s?C\.", "dopo Cristo", text)
+        text = era(text, r"a\.\s?C\.", "avanti Cristo")
+        text = era(text, r"d\.\s?C\.", "dopo Cristo")
         text = re.sub(r"\b(\d{3,4})\s*[-–]\s*(\d{2,4})\b", r"\1 al \2", text)
     elif lang == "en":
         text = re.sub(rf"\b(?P<r>{ROMAN})\s+(?=centur(?:y|ies)\b)", lambda m: EN_ORD[num(m)] + " " if m.group('r') else m.group(0), text)
         text = re.sub(rf"(?P<n>{WORD})\s+(?P<r>{ROMAN})(?![\w'’])",
                       lambda m: f"{m.group('n')} the {EN_ORD[num(m)].capitalize()}" if m.group('r') and not lone_i(m, text) else m.group(0), text)
-        text = re.sub(r"\bB\.?C\.?E?\b", "before Christ", text)
+        text = era(text, r"B\.?C\.?E?\.?", "before Christ")
         text = re.sub(r"\bA\.?D\.?\s+(\d+)", r"\1 after Christ", text)
         text = re.sub(r"\b(\d+(?:st|nd|rd|th)? centur(?:y|ies))\s+A\.?D\.?(?![\w])", r"\1 after Christ", text)
         text = re.sub(r"(?<![\w.])A\.?D\.?(?![\w])", "after Christ", text)
