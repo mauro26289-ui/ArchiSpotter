@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Generate ArchiSpotter narration MP3s with ElevenLabs. Stdlib only."""
+"""Generate ArchiSpotter narration MP3s with ElevenLabs. Stdlib only.
+--input takes a file or a folder of narration files (narrations/cities/ has one per city). Before spending
+anything, every text is checked (check_narrations.py) and the voice gets it as it should be said (spoken.py:
+"Cosimo I" is read Cosimo primero, "siglo V" siglo quinto). With the key, it also shows the characters the batch
+needs and those left in the ElevenLabs plan, and stops when they are not enough."""
 import argparse
 import json
 import os
@@ -11,11 +15,29 @@ import urllib.error
 import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from spoken import spoken  # noqa: E402
+import check_narrations  # noqa: E402
 VOICES = {
     "en": "zzAIcrq5pp7webLI6ptl",  # Maya
     "it": "nH7uLS5UdEnvKEOAXtlQ",  # Vittorio
     "es": "7nCYbNPCi8RLAKVnYEoO",  # Luisa
 }
+
+def remaining_characters():
+    """Characters left this month, or None without a key or permission to read the subscription."""
+    key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    if not key:
+        return None
+    req = urllib.request.Request("https://api.elevenlabs.io/v1/user/subscription", headers={"xi-api-key": key})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as response:
+            sub = json.load(response)
+        return int(sub["character_limit"]) - int(sub["character_count"])
+    except Exception as exc:  # a key limited to text to speech cannot read it: go on without the figure
+        print(f"(Could not read the ElevenLabs plan: {exc})")
+        return None
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -26,9 +48,14 @@ def main():
     ap.add_argument("--force", action="store_true", help="Regenerate existing files (costs credits)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
-    data = json.loads(pathlib.Path(args.input).read_text(encoding="utf-8"))
-    if not isinstance(data, list):
-        raise ValueError("scripts.json must be an array")
+    found, _ = check_narrations.check([args.input])
+    if found:
+        for p in found:
+            print("NARRATION:", p)
+        raise ValueError(f"{len(found)} problems in the narration texts: nothing generated")
+    data = []
+    for f in check_narrations.files([args.input]):
+        data += json.loads(f.read_text(encoding="utf-8"))
     out = pathlib.Path(args.output)
     tasks = []
     seen = set()
@@ -49,12 +76,18 @@ def main():
                 raise ValueError(f"Duplicate audio: {slug}/{lang}")
             seen.add(key)
             path = out / f"{slug}-{lang}.mp3"
-            tasks.append((slug, lang, voice, narrative, path))
+            tasks.append((slug, lang, voice, spoken(narrative, lang), path))
     if args.only and not tasks:
         raise ValueError(f"No narration found for {args.only!r}")
     print(f"Prepared {len(tasks)} narration(s).")
     missing = [(s, l, v, t, p) for s, l, v, t, p in tasks if args.force or not p.is_file() or p.stat().st_size == 0]
-    print(f"To generate: {len(missing)}; already present: {len(tasks)-len(missing)}")
+    needed = sum(len(t) for _, _, _, t, _ in missing)
+    print(f"To generate: {len(missing)}; already present: {len(tasks)-len(missing)}; characters needed: {needed}")
+    left = remaining_characters()
+    if left is not None:
+        print(f"Characters left in the ElevenLabs plan: {left}")
+        if not args.dry_run and needed > left:
+            raise RuntimeError(f"The batch needs {needed} characters and the plan has {left} left: nothing generated")
     if args.dry_run:
         for _, _, _, _, p in missing:
             print(f"DRY RUN: {p.name}")
