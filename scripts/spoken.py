@@ -37,7 +37,7 @@ def value(roman):
 
 def lone_i(m, text):
     """A lone "I" after the first word of a sentence is the English pronoun or the Italian article."""
-    return m.group("r") == "I" and re.search(r"(?:^|[.!?:;]\s+)$", text[:m.start("n")]) is not None
+    return m.group("r") == "I" and re.search(r"(?:^|[.!?]\s+)$", text[:m.start("n")]) is not None
 
 
 def era(text, pattern, words):
