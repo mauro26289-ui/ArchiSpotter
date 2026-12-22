@@ -7,7 +7,8 @@
    - Remote photos, fonts and map tiles (CARTO): saved the first time they are seen, up to a
      limit per kind.
    - Cities downloaded to use offline (assets/js/offline.js) are in their own cache, read first and never
-     trimmed. The details of a city (assets/data/cities/) are kept once the city is opened.
+     trimmed. Their audio guides are played by the page straight from that cache (blob addresses), so the MP3
+     requests that reach this worker still go to the network. The details of a city (assets/data/cities/) are kept once the city is opened.
    On install it saves index.html and every local file it links, plus the splash photos. */
 var VERSION = 'v1';
 var SHELL = 'dimmi-shell-' + VERSION;
