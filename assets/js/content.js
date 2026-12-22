@@ -1,8 +1,10 @@
 /* The app's travel content comes from one file per city (content/<country>/<city>.json in the repository),
    bundled into assets/data/content.js as window.DimmiContent by scripts/content/build.mjs. This adapter turns
    it into the structures the screens read (keyed by the Spanish name of the city or monument, or by
-   "country|City"), so the screens did not have to change. The same code runs in Node for the checks
-   (scripts/content/legacy.mjs). */
+   "country|City"), so the screens did not have to change. The same code runs in Node for the checks.
+   The long texts of each city (guide, history and practical information of its monuments) come in their own
+   file, assets/data/cities/<cc>-<city>.js, which load(city) asks for when the city or a monument is opened;
+   until then those structures have no entry for it. */
 (function (root) {
   'use strict';
   var LANGS = ['es', 'en', 'it'];
@@ -65,9 +67,60 @@
     return s;
   }
 
-  root.DimmiContentAdapter = {LANGS: LANGS, toLegacy: toLegacy};
   var content = root.DimmiContent;
+  var adapter = root.DimmiContentAdapter = {LANGS: LANGS, toLegacy: toLegacy};
   if (!content) return;
+  var cityById = {}, cityIdByName = {}, cityIdByMonument = {};
+  content.cities.forEach(function (c) {
+    cityById[c.id] = c; cityIdByName[c.names.es] = c.id;
+    (c.monuments || []).forEach(function (m) { cityIdByMonument[m.names.es] = c.id; });
+  });
+  /* A details file arrived: its texts join the city (and, once the screens' structures exist, those too). */
+  var loaded = {};
+  function addDetails(d) {
+    var c = d && cityById[d.id];
+    if (!c) return;
+    if (d.guide !== undefined) { c.guide = d.guide; if (root.ArchiSpotterCityGuides) root.ArchiSpotterCityGuides[c.names.es] = d.guide; }
+    (c.monuments || []).forEach(function (m) {
+      var x = d.monuments && d.monuments[m.id];
+      if (!x) return;
+      if (x.editorial !== undefined) { m.editorial = x.editorial; if (root.ArchiSpotterEditorial) root.ArchiSpotterEditorial[m.names.es] = x.editorial; }
+      if (x.practical !== undefined) { m.practical = x.practical; if (root.ArchiSpotterPractical) root.ArchiSpotterPractical[m.names.es] = x.practical; }
+    });
+    loaded[c.id] = c.details;
+  }
+  var queue = root.DimmiDetails = root.DimmiDetails || [];
+  queue.forEach(addDetails);
+  queue.push = function (d) { addDetails(d); return Array.prototype.push.call(queue, d); };
+  /* id of a city from its id, its Spanish name or the Spanish name of one of its monuments */
+  function cityId(ref) { return cityById[ref] ? ref : cityIdByName[ref] || cityIdByMonument[ref] || null; }
+  function detailsUrl(id) {
+    var c = cityById[id];
+    return c ? './assets/data/cities/' + id.replace('/', '-') + '.js?v=' + c.details : null;
+  }
+  var pending = {};
+  /* Promise of the details of a city (true when they are there; false when they could not be loaded, as
+     offline before the city was ever opened or downloaded). */
+  function load(ref) {
+    var id = cityId(ref);
+    if (!id) return Promise.resolve(false);
+    if (loaded[id]) return Promise.resolve(true);
+    if (pending[id]) return pending[id];
+    if (typeof document === 'undefined') return Promise.resolve(false);
+    pending[id] = new Promise(function (resolve) {
+      var script = document.createElement('script');
+      script.src = detailsUrl(id); script.async = true;
+      script.onload = function () { delete pending[id]; script.remove(); resolve(!!loaded[id]); };
+      script.onerror = function () { delete pending[id]; script.remove(); resolve(false); };
+      document.head.appendChild(script);
+    });
+    return pending[id];
+  }
+  adapter.cityId = cityId;
+  adapter.city = function (id) { return cityById[id] || null; };
+  adapter.detailsUrl = detailsUrl;
+  adapter.isLoaded = function (ref) { var id = cityId(ref); return !!(id && loaded[id]); };
+  adapter.load = load;
 
   var s = toLegacy(content.countries, content.cities, content.routes);
   var data = root.ArchiSpotterData = root.ArchiSpotterData || {};

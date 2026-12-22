@@ -6,11 +6,14 @@
      background, so the next opening has the new one.
    - Remote photos, fonts and map tiles (CARTO): saved the first time they are seen, up to a
      limit per kind.
+   - Cities downloaded to use offline (assets/js/offline.js) are in their own cache, read first and never
+     trimmed. The details of a city (assets/data/cities/) are kept once the city is opened.
    On install it saves index.html and every local file it links, plus the splash photos. */
 var VERSION = 'v1';
 var SHELL = 'dimmi-shell-' + VERSION;
 var REMOTE = 'dimmi-remote-' + VERSION;
 var TILES = 'dimmi-tiles-' + VERSION;
+var OFFLINE = 'dimmi-offline';   // written by the page (offline.js); no version: survives updates
 var LIMITS = {}; LIMITS[REMOTE] = 400; LIMITS[TILES] = 600;
 var NETWORK_WAIT = 4000;
 var REMOTE_HOSTS = /(^|\.)(unsplash\.com|wikimedia\.org|pexels\.com|googleapis\.com|gstatic\.com)$/;
@@ -44,7 +47,7 @@ self.addEventListener('install', function (event) {
 });
 
 self.addEventListener('activate', function (event) {
-  var keep = [SHELL, REMOTE, TILES];
+  var keep = [SHELL, REMOTE, TILES, OFFLINE];
   event.waitUntil(caches.keys().then(function (names) {
     return Promise.all(names.filter(function (n) { return n.indexOf('dimmi-') === 0 && keep.indexOf(n) < 0; })
       .map(function (n) { return caches.delete(n); }));
@@ -109,6 +112,11 @@ function savedOrNetwork(event, name) {
   });
 }
 
+function downloaded(request, otherwise) {
+  return caches.match(request.url, {cacheName: OFFLINE}).then(function (copy) { return copy || otherwise(); },
+    function () { return otherwise(); });
+}
+
 self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET' || request.headers.has('range')) return;  // audio streams go straight to the network
@@ -117,10 +125,10 @@ self.addEventListener('fetch', function (event) {
   if (url.origin === self.location.origin) {
     if (url.pathname.endsWith('/sw.js')) return;
     if (/\.mp3$/.test(url.pathname)) return;  // audio guides: large, played as streams
-    event.respondWith(savedThenRefresh(event, SHELL));
+    event.respondWith(downloaded(request, function () { return savedThenRefresh(event, SHELL); }));
     return;
   }
   if (TILE_HOSTS.test(url.hostname)) { event.respondWith(savedOrNetwork(event, TILES)); return; }
-  if (REMOTE_HOSTS.test(url.hostname)) { event.respondWith(savedOrNetwork(event, REMOTE)); return; }
+  if (REMOTE_HOSTS.test(url.hostname)) { event.respondWith(downloaded(request, function () { return savedOrNetwork(event, REMOTE); })); return; }
   // Anything else (GitHub for the developer mode, place searches) is never saved.
 });
