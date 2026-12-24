@@ -49,3 +49,10 @@ html.is-in-app:has(#view-map:not([hidden])),html.is-in-app:has(#view-map:not([hi
 #archi-map .leaflet-bar a{background:var(--bg-fff8ef);color:var(--fg-543b2b);border-bottom-color:var(--ln-dfd0bd);}
 #archi-map .leaflet-control-attribution{background:rgba(var(--cream-rgb),.9);color:var(--fg-543b2b);}
 #archi-map .leaflet-control-attribution a{color:var(--fg-465331);}
+
+/* Themes (UNESCO, Romanos…): a scrolling row of chips; one of them leaves only its monuments on the map. */
+#view-map .map-themes{display:flex;gap:8px;overflow-x:auto;margin:0 -2px 10px;padding:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#view-map .map-themes::-webkit-scrollbar{display:none}
+#view-map .map-theme{flex:0 0 auto;padding:8px 13px;border:1px solid var(--ln-b7bda6);border-radius:999px;background:var(--bg-fff8ef);color:var(--fg-626c43);font:600 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+#view-map .map-theme[aria-pressed=true]{background:#626c43;border-color:var(--ln-626c43);color:#fff}
+#map-search-results button.map-search-theme{font-weight:600}

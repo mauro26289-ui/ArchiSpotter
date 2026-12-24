@@ -1,28 +1,26 @@
 /* Home search: one index over countries, cities, monuments, dishes, routes and civilizations.
    Results are grouped by kind; each row opens its own page (city, monument page, the dish in its
-   food guide, a route, or the routes of a theme). The index is built on the first search. */
+   food guide, a route, or the map showing the monuments of a theme). The index is built on the first search. */
 (function () {
   'use strict';
   var W = {
-    es: {places: 'Países y ciudades', monuments: 'Monumentos', dishes: 'Platos', history: 'Rutas y civilizaciones',
-      country: 'País', city: 'Ciudad', dish: 'Plato típico', route: 'Ruta', stops: 'paradas', theme: 'Ver las rutas',
-      more: 'Ver más', none: 'No encontramos nada con “{q}”.', hint: 'Prueba con una ciudad, un monumento, un plato o una civilización (romanos, griegos…).'},
-    en: {places: 'Countries and cities', monuments: 'Monuments', dishes: 'Dishes', history: 'Routes and civilizations',
-      country: 'Country', city: 'City', dish: 'Traditional dish', route: 'Route', stops: 'stops', theme: 'See the routes',
-      more: 'Show more', none: 'Nothing found for “{q}”.', hint: 'Try a city, a monument, a dish or a civilization (Romans, Greeks…).'},
-    it: {places: 'Paesi e città', monuments: 'Monumenti', dishes: 'Piatti', history: 'Itinerari e civiltà',
-      country: 'Paese', city: 'Città', dish: 'Piatto tipico', route: 'Itinerario', stops: 'tappe', theme: 'Vedi gli itinerari',
-      more: 'Mostra altri', none: 'Nessun risultato per “{q}”.', hint: 'Prova con una città, un monumento, un piatto o una civiltà (romani, greci…).'}
+    es: {places: 'Países y ciudades', monuments: 'Monumentos', dishes: 'Platos', history: 'Rutas y temas',
+      country: 'País', city: 'Ciudad', dish: 'Plato típico', route: 'Ruta', stops: 'paradas', theme: 'Tema · {n} lugares en el mapa',
+      more: 'Ver más', none: 'No encontramos nada con “{q}”.', hint: 'Prueba con una ciudad, un monumento, un plato o un tema (romanos, UNESCO, castillos…).'},
+    en: {places: 'Countries and cities', monuments: 'Monuments', dishes: 'Dishes', history: 'Routes and themes',
+      country: 'Country', city: 'City', dish: 'Traditional dish', route: 'Route', stops: 'stops', theme: 'Theme · {n} places on the map',
+      more: 'Show more', none: 'Nothing found for “{q}”.', hint: 'Try a city, a monument, a dish or a theme (Romans, UNESCO, castles…).'},
+    it: {places: 'Paesi e città', monuments: 'Monumenti', dishes: 'Piatti', history: 'Itinerari e temi',
+      country: 'Paese', city: 'Città', dish: 'Piatto tipico', route: 'Itinerario', stops: 'tappe', theme: 'Tema · {n} luoghi sulla mappa',
+      more: 'Mostra altri', none: 'Nessun risultato per “{q}”.', hint: 'Prova con una città, un monumento, un piatto o un tema (romani, UNESCO, castelli…).'}
   };
-  /* Words that lead to a routes theme, in the three languages (accents removed). */
-  var THEMES = {
-    romans: {names: ['Romanos', 'Romans', 'Romani'], words: ['romano', 'romana', 'romanos', 'romanas', 'roman', 'romans', 'romani', 'imperio romano', 'roman empire', 'impero romano', 'antigua roma', 'ancient rome', 'roma antica']},
-    greeks: {names: ['Griegos', 'Greeks', 'Greci'], words: ['griego', 'griega', 'griegos', 'griegas', 'grecia antigua', 'greek', 'greeks', 'greco', 'greci', 'antica grecia', 'ancient greece', 'helenistico', 'hellenistic', 'ellenistico', 'clasica', 'classical']},
-    celts: {names: ['Celtas', 'Celts', 'Celti'], words: ['celta', 'celtas', 'celt', 'celts', 'celtic', 'celti', 'celtico']},
-    vikings: {names: ['Vikingos', 'Vikings', 'Vichinghi'], words: ['vikingo', 'vikingos', 'viking', 'vikings', 'vichingo', 'vichinghi', 'nordico', 'norse']},
-    medieval: {names: ['Edad Media', 'Middle Ages', 'Medioevo'], words: ['edad media', 'medieval', 'medievales', 'middle ages', 'medioevo', 'medievale', 'gotico', 'gothic', 'romanico', 'romanesque', 'castillo', 'castle', 'castello']},
-    unesco: {names: ['UNESCO', 'UNESCO', 'UNESCO'], words: ['unesco', 'patrimonio mundial', 'patrimonio de la humanidad', 'world heritage', 'patrimonio mondiale', 'patrimonio dell umanita']}
-  };
+  /* Themes (UNESCO, Romanos…) and the words that lead to them, in the three languages: content/themes.json. */
+  var THEMES = {};
+  ((window.DimmiThemes && window.DimmiThemes.list) || []).forEach(function (t) {
+    THEMES[t.id] = {names: [t.names.es, t.names.en, t.names.it], words: t.words};
+  });
+  function themeWords(ids) { return (ids || []).reduce(function (a, t) { return a.concat(THEMES[t] ? THEMES[t].words.concat(THEMES[t].names) : []); }, []); }
+  function themeCount(id) { return window.DimmiThemes ? window.DimmiThemes.count(id) : 0; }
   var LIMIT = 6, index = null, expanded = {};
 
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
@@ -58,7 +56,7 @@
     (window.ArchiSpotterRouteData || []).forEach(function (r) {
       r.stops.forEach(function (st) {
         var k = r.country + '|' + r.city + '|' + norm(st.monument);
-        stopThemes[k] = (stopThemes[k] || []).concat(r.themes.reduce(function (a, t) { return a.concat(THEMES[t] ? THEMES[t].words : []); }, []));
+        stopThemes[k] = (stopThemes[k] || []).concat(themeWords(r.themes));
       });
     });
     Object.keys(countries).forEach(function (code) {
@@ -75,7 +73,8 @@
           meta = meta && (Array.isArray(meta[0]) ? meta[0] : meta);
           list.push({kind: 'monuments', type: 'monument', country: code, city: city, place: place, label: place.slice(0, 3),
             meta: Array.isArray(meta) ? meta : null, names: place.slice(0, 3).map(norm),
-            text: [].concat(Array.isArray(meta) ? meta : [], city.slice(0, 3), stopThemes[code + '|' + city[0] + '|' + norm(place[0])] || []).map(norm).join(' ')});
+            text: [].concat(Array.isArray(meta) ? meta : [], city.slice(0, 3), stopThemes[code + '|' + city[0] + '|' + norm(place[0])] || [],
+              themeWords(window.DimmiThemes ? window.DimmiThemes.of(place[0]) : [])).map(norm).join(' ')});
         });
       });
     });
@@ -99,9 +98,10 @@
       var city = (samples[r.country] || []).find(function (c) { return c[0] === r.city; });
       list.push({kind: 'history', type: 'route', route: r, label: r.title, names: r.title.map(norm),
         text: [].concat(r.summary, city ? city.slice(0, 3) : [r.city], r.stops.map(function (s) { return s.monument; }),
-          r.themes.reduce(function (a, t) { return a.concat(THEMES[t] ? THEMES[t].words : []); }, [])).map(norm).join(' ')});
+          themeWords(r.themes)).map(norm).join(' ')});
     });
     Object.keys(THEMES).forEach(function (key) {
+      if (!themeCount(key)) return;
       list.push({kind: 'history', type: 'theme', theme: key, label: THEMES[key].names,
         names: THEMES[key].names.map(norm), words: THEMES[key].words.map(norm)});
     });
@@ -134,8 +134,10 @@
     if (item.type === 'monument') { var list = window.ArchiSpotterPhotos && window.ArchiSpotterPhotos.getImages(item.place); return list && list.length ? list[0] : ''; }
     if (item.type === 'dish') return item.photo || '';
     if (item.type === 'theme') {
-      var first = (window.ArchiSpotterRouteData || []).find(function (r) { return r.themes.indexOf(item.theme) >= 0; });
-      return first ? photoOf({type: 'route', route: first}) : '';
+      var samples0 = window.ArchiSpotterData.countryCitySamples || {}, hit = null;
+      Object.keys(samples0).some(function (cc) { return samples0[cc].some(function (c) { return (c[4] || []).some(function (p) { if (window.DimmiThemes.of(p[0]).indexOf(item.theme) >= 0) { hit = p; return true; } return false; }); }); });
+      var imgs = hit && window.ArchiSpotterPhotos && window.ArchiSpotterPhotos.getImages(hit);
+      return imgs && imgs.length ? imgs[0] : '';
     }
     if (item.type === 'route') {
       var samples = window.ArchiSpotterData.countryCitySamples || {}, c = (samples[item.route.country] || []).find(function (x) { return x[0] === item.route.city; });
@@ -152,10 +154,7 @@
     if (item.type === 'monument') return item.city[i] + (item.meta && item.meta[i] ? ' · ' + item.meta[i] : '');
     if (item.type === 'dish') return w.dish + ' · ' + item.sub[i] + (item.desc && item.desc[i] ? ' — ' + item.desc[i] : '');
     if (item.type === 'route') return w.route + ' · ' + item.route.stops.length + ' ' + w.stops + ' · ' + item.route.summary[i];
-    if (item.type === 'theme') {
-      var n = (window.ArchiSpotterRouteData || []).filter(function (r) { return r.themes.indexOf(item.theme) >= 0; }).length;
-      return w.theme + (n ? ' (' + n + ')' : '');
-    }
+    if (item.type === 'theme') return w.theme.replace('{n}', themeCount(item.theme));
     return '';
   }
 
@@ -173,6 +172,11 @@
       return;
     }
     if (item.type === 'monument') { if (window.ArchiSpotterMap && window.ArchiSpotterMap.openMonument) window.ArchiSpotterMap.openMonument(item.place, item.city, item.country); return; }
+    if (item.type === 'theme') {
+      if (window.ArchiSpotterNavigation) window.ArchiSpotterNavigation.showTab('map');
+      if (window.ArchiSpotterMap && window.ArchiSpotterMap.showTheme) window.ArchiSpotterMap.showTheme(item.theme);
+      return;
+    }
     var travel = window.ArchiSpotterTravel;
     if (!travel || !travel.open) return;
     if (item.type === 'dish' && window.ArchiSpotterFood && window.ArchiSpotterFood.select) {
@@ -182,8 +186,7 @@
       return;
     }
     if (window.ArchiSpotterRoutes && window.ArchiSpotterRoutes.select) {
-      if (item.type === 'route') window.ArchiSpotterRoutes.select(null, item.route.id);
-      else window.ArchiSpotterRoutes.select(item.theme, null);
+      window.ArchiSpotterRoutes.select(null, item.route.id);
       travel.open('history');
     }
   }

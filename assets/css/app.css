@@ -751,3 +751,8 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 #city-detail .city-offline.is-saved .city-offline-add{background:#a84e30;color:#fff;margin:0 0 10px}
 #city-detail .city-offline-note{font:400 13px/1.6 Inter,sans-serif;margin:10px 0 0;opacity:.85}
 #city-detail .city-offline-note:empty{display:none}
+
+/* Themes of a monument (UNESCO, Romanos…): each chip opens the map with all the monuments of that theme. */
+#monument-detail .monument-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#monument-detail .monument-tags[hidden]{display:none}
+#monument-detail .monument-tag{padding:5px 11px;border:1px solid var(--ln-b7bda6);border-radius:999px;background:var(--bg-fff8ef);color:var(--fg-626c43);font:600 11.5px Inter,sans-serif;cursor:pointer}

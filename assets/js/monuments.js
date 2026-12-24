@@ -292,6 +292,14 @@ window.ArchiSpotterMonuments = (function () {
         document.getElementById('monument-meta').textContent=(metas[place[0]]||(window.ArchiSpotterMonumentMeta||{})[place[0]])?(metas[place[0]]||window.ArchiSpotterMonumentMeta[place[0]])[0][idx]:strings[language].metaPending;
         document.getElementById('monument-story-text').textContent=entry?entry.history[language]:ready?strings[language].storyPending:(detailsFailed?{es:'Sin conexión: esta ciudad todavía no está guardada en el teléfono. Ábrela con internet o descárgala desde su página para usarla sin conexión.',en:'Offline: this city is not saved on your phone yet. Open it with internet, or download it from its page to use it offline.',it:'Sei offline: questa città non è ancora salvata sul telefono. Aprila con internet o scaricala dalla sua pagina per usarla offline.'}:{es:'Cargando la historia…',en:'Loading the story…',it:'Caricamento della storia…'})[language];
         renderNarrationControl(place,language);
+        // themes of the monument (UNESCO, Romanos…): each chip shows all the monuments of that theme on the map
+        var tagBox=document.getElementById('monument-tags');
+        if(tagBox){tagBox.replaceChildren();var tags=window.DimmiThemes?window.DimmiThemes.of(place[0]):[];tagBox.hidden=!tags.length;
+          tags.forEach(function(t){var chip=document.createElement('button');chip.type='button';chip.className='monument-tag';chip.setAttribute('data-theme',t);
+            chip.textContent=window.DimmiThemes.name(t,idx);
+            chip.setAttribute('aria-label',window.DimmiThemes.name(t,idx)+' · '+({es:'ver en el mapa',en:'see on the map',it:'vedi sulla mappa'})[language]);
+            chip.addEventListener('click',function(){if(window.ArchiSpotterNavigation)window.ArchiSpotterNavigation.showTab('map');if(window.ArchiSpotterMap&&window.ArchiSpotterMap.showTheme)window.ArchiSpotterMap.showTheme(t);});
+            tagBox.appendChild(chip);});}
         document.getElementById('monument-story-heading').textContent=entry?({es:'Historia',en:'History',it:'Storia'})[language]:strings[language].monumentStoryTitle;
         var extra=document.getElementById('monument-editorial');extra.hidden=!entry;
         if(entry){

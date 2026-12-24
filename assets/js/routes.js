@@ -2,20 +2,22 @@
    Opening a stop shows the full monument page; going back from it returns here (see returnToRoute). */
 (function () {
   'use strict';
-  var THEMES = ['unesco', 'romans', 'greeks', 'celts', 'vikings', 'medieval'];
+  /* Themes with at least one route, in the order of content/themes.json (their names come from there too). */
+  function themeList() {
+    return ((window.DimmiThemes && window.DimmiThemes.list) || []).map(function (t) { return t.id; })
+      .filter(function (id) { return routes().some(function (r) { return r.themes.indexOf(id) >= 0; }); });
+  }
+  function themeName(id) { return window.DimmiThemes ? window.DimmiThemes.name(id, idx()) : id; }
   var W = {
     es: {intro: 'Recorridos a pie por época y cultura. Cada parada abre la ficha completa del lugar.', all: 'Todas',
-      themes: ['UNESCO', 'Romanos', 'Griegos', 'Celtas', 'Vikingos', 'Edad Media'], soon: 'Próximamente',
       stops: 'paradas', none: 'Estamos preparando rutas de este tema.', stopsTitle: 'Las paradas', tipTitle: 'Antes de salir',
       trip: '＋ Agregar a Mi viaje', inTrip: '✓ En Mi viaje', maps: 'Abrir el recorrido en Google Maps',
       mapNote: 'Línea recta entre paradas: sigue el camino que indica cada parada.', open: 'Ver ficha ›', km: 'km a pie', mapOff: 'Mapa no disponible'},
     en: {intro: 'Walking routes by era and culture. Each stop opens the place’s full page.', all: 'All',
-      themes: ['UNESCO', 'Romans', 'Greeks', 'Celts', 'Vikings', 'Middle Ages'], soon: 'Coming soon',
       stops: 'stops', none: 'Routes on this theme are on their way.', stopsTitle: 'The stops', tipTitle: 'Before you go',
       trip: '＋ Add to My trip', inTrip: '✓ In My trip', maps: 'Open the route in Google Maps',
       mapNote: 'Straight lines between stops: follow the directions given at each stop.', open: 'View page ›', km: 'km on foot', mapOff: 'Map unavailable'},
     it: {intro: 'Itinerari a piedi per epoca e cultura. Ogni tappa apre la scheda completa del luogo.', all: 'Tutti',
-      themes: ['UNESCO', 'Romani', 'Greci', 'Celti', 'Vichinghi', 'Medioevo'], soon: 'Prossimamente',
       stops: 'tappe', none: 'Stiamo preparando itinerari su questo tema.', stopsTitle: 'Le tappe', tipTitle: 'Prima di partire',
       trip: '＋ Aggiungi al mio viaggio', inTrip: '✓ Nel mio viaggio', maps: 'Apri il percorso in Google Maps',
       mapNote: 'Linee rette tra le tappe: segui le indicazioni di ogni tappa.', open: 'Vedi scheda ›', km: 'km a piedi', mapOff: 'Mappa non disponibile'}
@@ -52,12 +54,10 @@
   function list(root, w, i) {
     add('p', w.intro, root, 'routes-intro');
     var chips = add('div', '', root, 'routes-themes');
-    ['all'].concat(THEMES).forEach(function (key) {
-      var count = key === 'all' ? routes().length : routes().filter(function (r) { return r.themes.indexOf(key) >= 0; }).length;
-      var b = add('button', key === 'all' ? w.all : w.themes[THEMES.indexOf(key)], chips, 'routes-theme');
+    ['all'].concat(themeList()).forEach(function (key) {
+      var b = add('button', key === 'all' ? w.all : themeName(key), chips, 'routes-theme');
       b.type = 'button';
       b.setAttribute('aria-pressed', String(theme === key));
-      if (!count) { b.classList.add('is-soon'); b.title = w.soon; add('small', w.soon, b); }
       b.onclick = function () { theme = key; draw(); };
     });
     var shown = routes().filter(function (r) { return theme === 'all' || r.themes.indexOf(theme) >= 0; });
@@ -69,7 +69,7 @@
       var src = photo(place(r, r.stops[0]));
       if (src) { var img = add('img', '', card); img.src = src; img.alt = ''; img.loading = 'lazy'; img.onerror = function () { img.remove(); }; }
       var text = add('span', '', card, 'route-card-text');
-      add('small', r.themes.map(function (t) { return w.themes[THEMES.indexOf(t)]; }).join(' · ') + ' · ' + city(r)[i], text);
+      add('small', r.themes.map(themeName).join(' · ') + ' · ' + city(r)[i], text);
       add('b', r.title[i], text);
       add('span', r.summary[i], text, 'route-card-summary');
       add('span', r.stops.length + ' ' + w.stops + ' · ' + km(r).toLocaleString(['es', 'en', 'it'][i]) + ' ' + w.km, text, 'route-card-meta');
@@ -84,7 +84,7 @@
     var src = photo(place(r, r.stops[0]));
     if (src) { var img = add('img', '', hero); img.src = src; img.alt = ''; img.onerror = function () { img.remove(); }; }
     var heroText = add('div', '', hero, 'route-hero-text');
-    add('small', c[i] + ' · ' + r.themes.map(function (t) { return w.themes[THEMES.indexOf(t)]; }).join(' · '), heroText);
+    add('small', c[i] + ' · ' + r.themes.map(themeName).join(' · '), heroText);
     add('h4', r.title[i], heroText);
     add('p', r.stops.length + ' ' + w.stops + ' · ' + km(r).toLocaleString(['es', 'en', 'it'][i]) + ' ' + w.km + ' · ' + r.time[i], root, 'route-meta');
     add('p', r.intro[i], root, 'route-intro');
@@ -182,7 +182,7 @@
     back: function () { if (!current) return; current = null; draw(); if (reveal) reveal(document.getElementById('travel-preview')); },
     reset: function () { current = null; theme = 'all'; returning = null; closeMap(); },
     /* Search opens a route (id) or the list of one theme. */
-    select: function (themeKey, id) { theme = themeKey && THEMES.indexOf(themeKey) >= 0 ? themeKey : 'all'; current = id || null; },
+    select: function (themeKey, id) { theme = themeKey && themeList().indexOf(themeKey) >= 0 ? themeKey : 'all'; current = id || null; },
     returning: function () { return !!returning; },
     km: km
   };
