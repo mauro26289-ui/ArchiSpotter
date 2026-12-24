@@ -22,7 +22,9 @@ window.ArchiSpotterNavigation = (function () {
   function resetPreview(g){
     if(!g)return;
     if(g.preview){
-      g.preview.hidden=true;
+      // If the screen changed meanwhile (the browser's own back, as Safari's edge swipe does), the revealed
+      // screen is now the real one: keep it shown.
+      g.preview.hidden=!(g.panel&&g.panel.hidden);
       g.preview.removeAttribute('style');
       g.preview.removeAttribute('aria-hidden');
     }
@@ -152,6 +154,12 @@ window.ArchiSpotterNavigation = (function () {
     if(!button)return false;
     document.getElementById(button).click();return true;
   }
+  /* Safety net: Explorar always shows one of its screens. */
+  function repair(){
+    if(currentTab!=='explore')return;
+    if(['country-overview','country-detail','city-detail','monument-detail'].some(shown))return;
+    document.getElementById('country-overview').hidden=false;
+  }
   var historyDepth=0,ignoredPops=0,goPending=null,lastKey='home',lastDepth=0,scrollBefore=0,scrolls={},syncTimer=null;
   function scroller(){return document.querySelector('.app-content');}
   function travelBackLabel(){
@@ -166,6 +174,7 @@ window.ArchiSpotterNavigation = (function () {
   function sync(){
     syncTimer=null;
     if(!document.body.classList.contains('is-in-app'))return;
+    repair();
     /* history.go() is asynchronous: until its popstate arrives no other entry is added or removed, or quick
        taps could send the browser back past the first screen (out of the app). */
     if(goPending)return;
@@ -191,6 +200,10 @@ window.ArchiSpotterNavigation = (function () {
   function later(){if(syncTimer===null)syncTimer=setTimeout(sync,0);}
   function remember(){var sc=scroller();if(sc&&syncTimer===null)scrollBefore=sc.scrollTop;}
   function onPop(e){
+    /* Safari's edge swipe goes back on its own while the page follows the same touches: the browser's
+       back wins and the page's gesture is dropped, so the two never go back twice or hide every screen. */
+    var g=gesture||settlingGesture;
+    if(g){gesture=null;settlingGesture=null;if(settleTimer!==null){clearTimeout(settleTimer);settleTimer=null;}resetPreview(g);}
     if(ignoredPops){ignoredPops--;if(!ignoredPops&&goPending){clearTimeout(goPending);goPending=null;later();}return;}
     var depth=(e.state&&e.state.archispotter)||0;
     if(depth>historyDepth){go(historyDepth-depth);return;}  // browser forward: stay
