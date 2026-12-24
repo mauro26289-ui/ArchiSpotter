@@ -74,7 +74,7 @@ window.ArchiSpotterExplore = (function () {
         var cover=window.ArchiSpotterCityCover(city,1100);
         photo.src=cover.url;
         var credit=document.getElementById('city-detail-credit');
-        credit.hidden=!cover.artist;credit.textContent=cover.artist?'Foto: '+cover.artist+' · '+cover.license:'';
+        credit.hidden=!cover.artist;credit.textContent=cover.artist?({en:'Photo'}[document.documentElement.lang]||'Foto')+': '+cover.artist+' · '+cover.license:'';
         if(cover.source)credit.href=cover.source;else credit.removeAttribute('href');
         document.getElementById('city-detail-name').textContent=city[idx];
         renderGuide(city,idx);

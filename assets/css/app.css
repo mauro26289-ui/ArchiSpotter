@@ -414,7 +414,7 @@
 
 /* City stories: editorial card, native narration, and curiosities */
 #city-detail .city-guide{margin:20px 0 10px;padding:24px 21px;border-radius:19px;background:var(--surface,var(--bg-f7f5f0));color:var(--ink);border:1px solid rgba(120,130,120,.16)}
-#city-detail .city-guide-kicker{font:600 10px/1.5 Inter,sans-serif;letter-spacing:.16em;color:var(--muted);margin-bottom:10px}
+#city-detail .city-guide-kicker{font:600 10px/1.5 Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 #city-detail .city-guide h2{font:600 27px/1.2 Fraunces,Georgia,serif;margin:0 0 15px}
 #city-detail .city-guide p{font:400 15px/1.8 Inter,sans-serif;margin:0 0 20px;max-width:65ch}
 #city-detail .city-guide-audio{width:100%;border:1px solid currentColor;background:transparent;color:var(--ink);border-radius:12px;padding:14px 16px;text-align:center;font:600 14px Inter,sans-serif;cursor:pointer}
@@ -579,6 +579,8 @@ html.is-in-app:has(#view-settings:not([hidden])),html.is-in-app:has(#view-settin
 #travel-preview .planner-country{display:grid;gap:8px;}
 #travel-preview .planner-country-toggle,#saved-trip .planner-country-toggle{width:100%;min-height:48px;padding:12px;text-align:left;background:var(--bg-fff8ef);color:var(--fg-543b2b);border:1px solid var(--ln-c8b79f);border-radius:12px;font:600 14px/1.4 Inter,sans-serif;}
 #travel-preview .planner-country-toggle[aria-expanded="true"]{border-color:var(--ln-626c43);}
+#travel-preview .planner-country-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;box-sizing:border-box;margin-left:0;margin-right:0}
+#travel-preview .planner-country-toggle .planner-sign{font-size:20px;line-height:1;flex:none}
 
 #travel-preview .planner-date-fields{display:grid;gap:10px;}
 #travel-preview .planner-date-fields label{display:grid;gap:6px;color:var(--fg-543b2b);font:600 13px Inter,sans-serif;min-width:0;}
