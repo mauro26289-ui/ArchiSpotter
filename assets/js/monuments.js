@@ -19,9 +19,9 @@ window.ArchiSpotterMonuments = (function () {
       var activeAudioKey='';
       var audioButton=null;
       var audioLabels={
-        es:{play:'Escuchar audioguía · ElevenLabs',pause:'Pausar audioguía',resume:'Continuar audioguía',error:'No se pudo cargar el audio. Comprueba tu conexión.'},
-        en:{play:'Play audio guide · ElevenLabs',pause:'Pause audio guide',resume:'Resume audio guide',error:'Could not load the audio. Check your connection.'},
-        it:{play:'Ascolta audioguida · ElevenLabs',pause:'Pausa audioguida',resume:'Riprendi audioguida',error:'Impossibile caricare l’audio. Controlla la connessione.'}
+        es:{play:'Escuchar audioguía',pause:'Pausar audioguía',resume:'Continuar audioguía',error:'No se pudo cargar el audio. Comprueba tu conexión.'},
+        en:{play:'Play audio guide',pause:'Pause audio guide',resume:'Resume audio guide',error:'Could not load the audio. Check your connection.'},
+        it:{play:'Ascolta audioguida',pause:'Pausa audioguida',resume:'Riprendi audioguida',error:'Impossibile caricare l’audio. Controlla la connessione.'}
       };
 
       var progressPanel=null, progressRange=null, progressTime=null, progressDuration=null, progressStarted=false;
@@ -155,18 +155,20 @@ window.ArchiSpotterMonuments = (function () {
           if(!photo){credit.hidden=true;return;}
           credit.hidden=false;
           var artist=(photo.artist||'Wikimedia Commons').replace(/\s+/g,' ').trim();
-          if(!photo.source){credit.appendChild(document.createTextNode('Foto: '+artist));return;}  // our own photo
-          credit.appendChild(document.createTextNode('Foto: '+artist+' · '));
+          var PW={es:['Foto','Licencia'],en:['Photo','License'],it:['Foto','Licenza']}[document.documentElement.lang]||['Foto','Licencia'];
+          if(!photo.source){credit.appendChild(document.createTextNode(PW[0]+': '+artist));return;}  // our own photo
+          credit.appendChild(document.createTextNode(PW[0]+': '+artist+' · '));
           var link=document.createElement('a');
           link.href=photo.source;
-          link.textContent=(photo.pexelsId?'Pexels · ':photo.unsplashId?'Unsplash · ':'Wikimedia Commons · ')+photo.license;
+          var site=photo.pexelsId?'Pexels':photo.unsplashId?'Unsplash':'Wikimedia Commons';
+          link.textContent=photo.license&&photo.license.indexOf(site)===0?photo.license:site+(photo.license?' · '+photo.license:'');
           link.target='_blank';link.rel='noopener noreferrer';
           credit.appendChild(link);
           if(photo.licenseUrl){
             var license=document.createElement('a');
             license.href=photo.licenseUrl;
             license.target='_blank';license.rel='noopener noreferrer';
-            license.textContent=' · Licencia';
+            license.textContent=' · '+PW[1];
             credit.appendChild(license);
           }
         }

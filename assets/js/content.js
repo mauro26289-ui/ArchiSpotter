@@ -193,7 +193,7 @@
     var photo = credits[code] || (root.ArchiSpotterCountryCovers || {})[code];
     line.replaceChildren(); line.hidden = !photo;
     if (!photo) return;
-    line.appendChild(document.createTextNode('Foto: ' + String(photo.artist || '').replace(/\s+/g, ' ').trim() + ' · '));
+    line.appendChild(document.createTextNode(({en:'Photo'}[document.documentElement.lang]||'Foto') + ': ' + String(photo.artist || '').replace(/\s+/g, ' ').trim() + ' · '));
     var link = document.createElement('a'); link.href = photo.source; link.target = '_blank'; link.rel = 'noopener noreferrer';
     link.textContent = 'Wikimedia Commons · ' + photo.license; line.appendChild(link);
   }
