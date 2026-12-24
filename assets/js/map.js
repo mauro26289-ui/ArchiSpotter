@@ -2,7 +2,7 @@
    served from assets/vendor/leaflet so the map works offline with the areas already seen. */
 window.ArchiSpotterMap = (function () {
   var map, tiles, markers, tripLayer, locationMarker, locationCircle, failures = 0;
-  var monumentCoordinates = {};
+  var monumentCoordinates = {}, allMarkers = [], theme = null;
   (function(extra){Object.keys(extra||{}).forEach(function(k){if(!monumentCoordinates[k])monumentCoordinates[k]=extra[k];});})(window.ArchiSpotterMonumentCoordinates);
   var attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
   function addTiles() {
@@ -35,7 +35,7 @@ window.ArchiSpotterMap = (function () {
       city[4].forEach(function(place){
         var pos=monumentCoordinates[place[0]];if(!pos)return;
         count++;
-        var marker=L.marker(pos).addTo(markers);
+        var marker=L.marker(pos).addTo(markers);marker.dimmiPlace=place[0];allMarkers.push(marker);
         marker.on('click',function(){
           var lang=document.documentElement.lang,idx={es:0,en:1,it:2}[lang]||0;
           var popup=document.createElement('div');popup.className='archi-map-popup';
@@ -55,7 +55,41 @@ window.ArchiSpotterMap = (function () {
         });
       });
     });});
+    drawThemes();
     var status=document.getElementById('map-status');if(status){var total=Object.keys(catalog).reduce(function(sum,key){return sum+catalog[key].reduce(function(n,city){return n+city[4].length;},0);},0);status.textContent=({es:count+' de '+total+' monumentos ubicados',en:count+' of '+total+' monuments mapped',it:count+' di '+total+' monumenti sulla mappa'})[document.documentElement.lang];}
+  }
+  /* Themes (UNESCO, Romanos…): a row of chips over the map; one of them leaves only its monuments on the map. */
+  function li(){return {es:0,en:1,it:2}[document.documentElement.lang]||0;}
+  function themesOf(name){return window.DimmiThemes?window.DimmiThemes.of(name):[];}
+  function drawThemes(){
+    var row=document.getElementById('map-themes');if(!row||!window.DimmiThemes)return;
+    var i=li();row.replaceChildren();
+    [{id:null}].concat(window.DimmiThemes.list.filter(function(t){return window.DimmiThemes.count(t.id);})).forEach(function(t){
+      var b=document.createElement('button');b.type='button';b.className='map-theme';
+      b.textContent=t.id?window.DimmiThemes.name(t.id,i):['Todos','All','Tutti'][i];
+      if(t.id)b.setAttribute('data-theme',t.id);
+      b.setAttribute('aria-pressed',String(theme===t.id));
+      b.addEventListener('click',function(){showTheme(t.id);});
+      row.appendChild(b);
+    });
+  }
+  function themeStatus(){
+    var status=document.getElementById('map-status');if(!status||!theme)return;
+    var n=markers.getLayers().length,name=window.DimmiThemes.name(theme,li());
+    status.textContent=[n+' monumentos · '+name,n+' monuments · '+name,n+' monumenti · '+name][li()];
+  }
+  function showTheme(id){
+    show();if(!map)return;
+    if(tripMode){tripMode=false;if(tripLayer){map.removeLayer(tripLayer);tripLayer=null;}}
+    theme=id&&window.DimmiThemes&&window.DimmiThemes.get(id)?id:null;
+    map.closePopup();markers.clearLayers();
+    var bounds=[];
+    allMarkers.forEach(function(m){if(!theme||themesOf(m.dimmiPlace).indexOf(theme)>=0){markers.addLayer(m);bounds.push(m.getLatLng());}});
+    drawThemes();
+    var active=document.querySelector('#map-themes [aria-pressed="true"]');
+    if(active&&active.scrollIntoView)active.scrollIntoView({block:'nearest',inline:'center'});
+    if(theme){if(bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:15});themeStatus();}
+    else{map.setView([46.5,9],4);applyLanguage();}
   }
   function locate() {
     var status=document.getElementById('map-location-status');
@@ -86,15 +120,24 @@ window.ArchiSpotterMap = (function () {
   function clearSearch(){if(searchResults){searchResults.replaceChildren();searchResults.hidden=true;}}
   function chooseSearch(item){
     clearSearch();if(searchInput)searchInput.value=item.place[({es:0,en:1,it:2}[document.documentElement.lang]||0)];
-    show();if(!map)return;map.setView(item.pos,16);
+    show();if(!map)return;if(theme&&themesOf(item.place[0]).indexOf(theme)<0)showTheme(null);map.setView(item.pos,16);
     markers.eachLayer(function(marker){if(marker.getLatLng().distanceTo(L.latLng(item.pos))<3)marker.fire('click');});
   }
   function updateSearch(){
     clearSearch();if(!searchInput||!searchResults)return;
     var query=normalize(searchInput.value);if(!query)return;
     var idx=({es:0,en:1,it:2}[document.documentElement.lang]||0);
+    if(window.DimmiThemes)window.DimmiThemes.list.forEach(function(t){
+      var n=window.DimmiThemes.count(t.id);if(!n)return;
+      var hit=[].concat(t.names.es,t.names.en,t.names.it,t.words).some(function(w){w=normalize(w);return w===query||(query.length>=4&&w.indexOf(query)===0);});
+      if(!hit)return;
+      var b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.className='map-search-theme';
+      b.textContent='◆ '+window.DimmiThemes.name(t.id,idx)+' · '+[n+' lugares',n+' places',n+' luoghi'][idx];
+      b.addEventListener('click',function(){clearSearch();searchInput.value='';showTheme(t.id);});
+      searchResults.appendChild(b);
+    });
     var matches=searchEntries().filter(function(item){return item.place.some(function(name){return normalize(name).includes(query);})||item.city.some(function(name){return normalize(name).includes(query);});}).slice(0,12);
-    if(!matches.length){var none=document.createElement('p');none.textContent=({es:'Sin resultados',en:'No results',it:'Nessun risultato'})[document.documentElement.lang];searchResults.appendChild(none);}
+    if(!matches.length&&!searchResults.children.length){var none=document.createElement('p');none.textContent=({es:'Sin resultados',en:'No results',it:'Nessun risultato'})[document.documentElement.lang];searchResults.appendChild(none);}
     matches.forEach(function(item){var button=document.createElement('button');button.type='button';button.setAttribute('role','option');button.textContent=item.place[idx]+' · '+item.city[idx];button.addEventListener('click',function(){chooseSearch(item);});searchResults.appendChild(button);});
     searchResults.hidden=false;
   }
@@ -106,6 +149,7 @@ window.ArchiSpotterMap = (function () {
   function showTrip(){
     tripMode=true;
     show();if(!map)return;
+    if(theme){theme=null;markers.clearLayers();allMarkers.forEach(function(m){markers.addLayer(m);});drawThemes();}
     if(tripLayer)map.removeLayer(tripLayer);
     tripLayer=L.layerGroup().addTo(map);
     var ids=window.ArchiSpotterStorage.read(window.ArchiSpotterStorage.keys.trip);
@@ -138,7 +182,9 @@ window.ArchiSpotterMap = (function () {
     set('#map-search',['Buscar monumento o ciudad','Search monument or city','Cerca monumento o città'],'aria-label');
     set('#map-locate',['◎ Mi ubicación','◎ My location','◎ La mia posizione']);
     set('#archi-map',['Mapa de monumentos de Dimmi','Dimmi monument map','Mappa dei monumenti di Dimmi'],'aria-label');
-    if(map){map.closePopup();if(!tripMode){var count=markers.getLayers().length;var catalog=window.ArchiSpotterData.countryCitySamples,total=Object.keys(catalog).reduce(function(sum,k){return sum+catalog[k].reduce(function(n,c){return n+c[4].length;},0);},0);set('#map-status',[count+' de '+total+' monumentos ubicados',count+' of '+total+' monuments mapped',count+' di '+total+' monumenti sulla mappa']);}else showTrip();}
+    drawThemes();
+    if(map&&theme&&!tripMode){map.closePopup();themeStatus();}
+    else if(map){map.closePopup();if(!tripMode){var count=markers.getLayers().length;var catalog=window.ArchiSpotterData.countryCitySamples,total=Object.keys(catalog).reduce(function(sum,k){return sum+catalog[k].reduce(function(n,c){return n+c[4].length;},0);},0);set('#map-status',[count+' de '+total+' monumentos ubicados',count+' of '+total+' monuments mapped',count+' di '+total+' monumenti sulla mappa']);}else showTrip();}
     set('#map-location-status',locationMarker?['Ubicación aproximada mostrada.','Approximate location shown.','Posizione approssimativa visualizzata.']:['','','']);
     if(searchInput&&searchInput.value&&!searchResults.hidden)updateSearch();
   }
@@ -156,5 +202,5 @@ window.ArchiSpotterMap = (function () {
   }
   document.addEventListener('archispotter:tab',function(e){if(e.detail==='map')show();});
   document.addEventListener('archispotter:saved-change',function(){if(tripMode&&map)showTrip();});
-  return {applyLanguage:applyLanguage,show:show,showTrip:showTrip,coordinates:monumentCoordinates,openMonument:null};
+  return {applyLanguage:applyLanguage,show:show,showTrip:showTrip,showTheme:showTheme,theme:function(){return theme;},coordinates:monumentCoordinates,openMonument:null};
 })();

@@ -19,9 +19,9 @@
   (function(){var c;try{c=localStorage.getItem('archispotter_theme');}catch(e){}var d=c==='dark'||(c!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');})();
   </script>
   <link rel="stylesheet" href="./assets/css/theme.css?v=2" />
-  <link rel="stylesheet" href="./assets/css/app.css?v=audio-offline-1" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=themes-1" />
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=1.9.4" />
-  <link rel="stylesheet" href="./assets/css/map.css?v=dark-1" />
+  <link rel="stylesheet" href="./assets/css/map.css?v=themes-1" />
   <link rel="stylesheet" href="./assets/css/gallery.css?v=mod3" />
   <link rel="stylesheet" href="./assets/css/saved.css?v=dark-1" />
 
@@ -184,6 +184,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
               <span class="eyebrow" id="monument-location"></span>
               <h2 id="monument-name"></h2>
               <div class="monument-meta" id="monument-meta"></div>
+              <div class="monument-tags" id="monument-tags" hidden></div>
             </div>
           </div>
           <div id="monument-photo-choices" class="monument-photo-choices" hidden></div>
@@ -206,7 +207,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
         </div>
       </div>
       <div class="app-view" id="view-travel" hidden><div id="travel-preview" hidden><button type="button" class="travel-back" id="travel-preview-close">← Volver al inicio</button><h3 id="travel-preview-title"></h3><div id="travel-preview-body"></div></div></div>
-      <div class="app-view" id="view-map" hidden><span class="eyebrow map-eyebrow">Mapa</span><h2 class="map-title">Mapa arquitectónico</h2><p class="map-note">Explora los monumentos en el mapa interactivo.</p><div class="map-search-wrap"><input id="map-search" type="search" autocomplete="off" placeholder="Buscar monumento o ciudad…" aria-label="Buscar monumento o ciudad" aria-controls="map-search-results"><div id="map-search-results" class="map-search-results" role="listbox" hidden></div></div><div class="map-toolbar"><button id="map-locate" class="map-locate" type="button">◎ Mi ubicación</button><span id="map-location-status" class="map-location-status" role="status"></span></div><div id="archi-map" role="region" aria-label="Mapa de monumentos de Dimmi"></div><p id="map-status" class="map-status" role="status"></p></div>
+      <div class="app-view" id="view-map" hidden><span class="eyebrow map-eyebrow">Mapa</span><h2 class="map-title">Mapa arquitectónico</h2><p class="map-note">Explora los monumentos en el mapa interactivo.</p><div class="map-search-wrap"><input id="map-search" type="search" autocomplete="off" placeholder="Buscar monumento o ciudad…" aria-label="Buscar monumento o ciudad" aria-controls="map-search-results"><div id="map-search-results" class="map-search-results" role="listbox" hidden></div></div><div class="map-toolbar"><button id="map-locate" class="map-locate" type="button">◎ Mi ubicación</button><span id="map-location-status" class="map-location-status" role="status"></span></div><div id="map-themes" class="map-themes" role="group" aria-label="Temas"></div><div id="archi-map" role="region" aria-label="Mapa de monumentos de Dimmi"></div><p id="map-status" class="map-status" role="status"></p></div>
       <div class="app-view" id="view-trip" hidden>
         <span class="eyebrow" data-i18n="trip">Mi viaje</span><h2 data-i18n="tripTitle">Mis rutas</h2>
         <div id="saved-trip" class="saved-list"></div>
@@ -250,26 +251,26 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
 
   <script src="./assets/vendor/leaflet/leaflet.js?v=1.9.4" defer></script>
   <script src="./assets/data/translations.js?v=mod2" defer></script>
-  <script src="./assets/data/content.js?v=08adbd7b7f" defer></script>
-  <script src="./assets/js/content.js?v=3" defer></script>
+  <script src="./assets/data/content.js?v=f56e223053" defer></script>
+  <script src="./assets/js/content.js?v=4" defer></script>
   <script src="./assets/js/photos.js?v=gallery-variable-count-20261123" defer></script>
   <script src="./assets/js/storage.js?v=ids-1" defer></script>
   <script src="./assets/js/offline.js?v=audio-1" defer></script>
   <script src="./assets/js/navigation.js?v=splendor-2" defer></script>
   <script src="./assets/js/practical.js?v=2" defer></script>
-  <script src="./assets/js/monuments.js?v=audio-offline-1" defer></script>
+  <script src="./assets/js/monuments.js?v=themes-1" defer></script>
   <script src="./assets/js/own-photos.js?v=2" defer></script>
   <script src="./assets/js/city-covers.js?v=2" defer></script>
   <script src="./assets/js/explore.js?v=split-1" defer></script>
   <script src="./assets/js/auth.js?v=no-logout-1" defer></script>
-  <script src="./assets/js/map.js?v=ids-1" defer></script>
+  <script src="./assets/js/map.js?v=themes-1" defer></script>
   <script src="./assets/js/app.js?v=share-1" defer></script>
   <script src="./assets/js/gallery.js?v=mod3" defer></script>
   <script src="./assets/js/itinerary-view.js?v=2" defer></script>
   <script src="./assets/js/saved.js?v=ids-1" defer></script>
 <script src="./assets/js/food-guide.js?v=24" defer></script>
-<script src="./assets/js/routes.js?v=3" defer></script>
-<script src="./assets/js/search.js?v=3" defer></script>
+<script src="./assets/js/routes.js?v=4" defer></script>
+<script src="./assets/js/search.js?v=4" defer></script>
 <script src="./assets/js/travel-welcome.js?v=ids-1" defer></script>
 
 <script src="./assets/data/privacy.js?v=4" defer></script>

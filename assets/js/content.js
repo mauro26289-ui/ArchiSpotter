@@ -13,11 +13,11 @@
   /* countries: {countries:[{code, names, intro, cover, cardPhoto, cities:[ids]}], listOrder:[codes]};
      cities: every city file (any order); routes: the routes list. A city no country lists (Vienna, food guide
      only) still gives its city data. */
-  function toLegacy(countries, cities, routes) {
+  function toLegacy(countries, cities, routes, themes) {
     var s = {countryNames: {}, countryIntros: {}, countryCovers: {}, countryCitySamples: {}, editorial: {}, practical: {},
       photoPairs: {}, ownPhotos: {}, meta: {}, coordinates: {}, official: {}, cityGuides: {}, cityFood: {}, cityCovers: {},
       climate: {}, foodCatalog: {}, foodPlaces: {}, splendor: {}, audioIds: {}, newAudioIds: {}, photoTitles: {},
-      captions: {}, hotelPrices: {}, provisionalSeason: {}, measuredSeason: {}, visitMinutes: {}, cardPhotos: {}};
+      captions: {}, hotelPrices: {}, provisionalSeason: {}, measuredSeason: {}, visitMinutes: {}, cardPhotos: {}, tags: {}};
     function put(target, k, v) { if (v !== undefined) s[target][k] = v; }
     var byId = {}, countryOf = {};
     cities.forEach(function (c) {
@@ -42,7 +42,7 @@
         var n = m.names.es;
         put('editorial', n, m.editorial); put('practical', n, m.practical); put('photoPairs', n, m.photos);
         put('ownPhotos', n, m.ownPhotos); put('meta', n, m.meta && [three(m.meta)]); put('coordinates', n, m.coordinates);
-        put('official', n, m.official); put('splendor', n, m.splendor); put('photoTitles', n, m.photoTitle);
+        put('official', n, m.official); put('splendor', n, m.splendor); put('photoTitles', n, m.photoTitle); put('tags', n, m.tags);
         put('visitMinutes', key + '|' + n, m.visitMinutes);
         if (m.audio) { s.audioIds[n] = m.audio.id; if (m.audio.recent) s.newAudioIds[m.audio.id] = true; }
       });
@@ -64,6 +64,10 @@
       });
     });
     s.routes = routes;   // routes go across cities; their stops name monuments in Spanish
+    (themes || []).forEach(function (t) {
+      if (!t.names || !t.words) throw new Error('theme ' + t.id + ' needs names and words');
+    });
+    s.themes = themes || [];   // themes (UNESCO, Romanos…) of monuments and routes: content/themes.json
     return s;
   }
 
@@ -122,7 +126,7 @@
   adapter.isLoaded = function (ref) { var id = cityId(ref); return !!(id && loaded[id]); };
   adapter.load = load;
 
-  var s = toLegacy(content.countries, content.cities, content.routes);
+  var s = toLegacy(content.countries, content.cities, content.routes, content.themes);
   var data = root.ArchiSpotterData = root.ArchiSpotterData || {};
   data.countryNames = s.countryNames;
   data.countryIntros = s.countryIntros;
@@ -144,6 +148,14 @@
   root.ArchiSpotterFoodPlaces = s.foodPlaces;
   root.ArchiSpotterSplendorData = s.splendor;
   root.ArchiSpotterRouteData = s.routes;
+  /* Themes: tags of each monument (by its Spanish name), for the map filter, the search and the monument page. */
+  root.DimmiThemes = {
+    list: s.themes,
+    get: function (id) { return s.themes.filter(function (t) { return t.id === id; })[0] || null; },
+    name: function (id, i) { var t = root.DimmiThemes.get(id); return t ? three(t.names)[i || 0] : id; },
+    of: function (monument) { return s.tags[monument] || []; },
+    count: function (id) { return Object.keys(s.tags).filter(function (n) { return s.tags[n].indexOf(id) >= 0; }).length; }
+  };
   // tables the modules read when they start (subtitles, audio, photo titles, tourism figures)
   root.ArchiSpotterContentTables = {meta: s.meta, official: s.official, audioIds: s.audioIds, newAudioIds: s.newAudioIds,
     photoTitles: s.photoTitles, captions: s.captions, hotelPrices: s.hotelPrices, provisionalSeason: s.provisionalSeason,
