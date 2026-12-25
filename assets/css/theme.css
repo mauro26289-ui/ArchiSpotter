@@ -20,6 +20,7 @@
   --bg-eef1ed: #eef1ed;
   --bg-efe3d3: #efe3d3;
   --bg-efe6d8: #efe6d8;
+  --bg-f1e6d6: #f1e6d6;
   --bg-f3e9dc: #f3e9dc;
   --bg-f4ead9: #f4ead9;
   --bg-f4f1e4: #f4f1e4;
@@ -103,6 +104,7 @@ html[data-theme="dark"] {
   --bg-eef1ed: #141613;
   --bg-efe3d3: #171007;
   --bg-efe6d8: #171108;
+  --bg-f1e6d6: #171108;
   --bg-f3e9dc: #191209;
   --bg-f4ead9: #181309;
   --bg-f4f1e4: #18160d;

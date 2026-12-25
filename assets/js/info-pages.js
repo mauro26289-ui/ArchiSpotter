@@ -18,21 +18,21 @@ window.ArchiSpotterInfo = (function () {
       food: 'Gastronomía', maps: 'Mapas', software: 'Tipografías y programas', texts: 'Textos y audio', own: 'Foto propia de Dimmi',
       original: 'original', unsplash: 'Las demás portadas de ciudades y países son de Unsplash (Licencia de Unsplash).',
       textsBody: ['Textos de Dimmi.', 'Audioguías con la voz del dispositivo; algunas grabaciones se generaron con ElevenLabs.'],
-      mapsBody: 'Mapa base de CARTO (Voyager). Datos del mapa © colaboradores de OpenStreetMap, con licencia ODbL.'},
+      mapsBody: 'Mapa base de CARTO (Voyager). Datos del mapa © colaboradores de OpenStreetMap, con licencia ODbL. Mapa del mundo de Planear mi viaje: Natural Earth, de dominio público.'},
     en: {settings: '← Back to Settings', about: 'About ' + APP, credits: 'Credits and licenses', privacy: 'Privacy',
       intro: 'Dimmi uses photographs, maps, fonts and software by other people. Thanks to all of them. Tap a section to see the details.',
       monuments: 'Monument photographs', splash: 'Opening photos', cities: 'City covers', countries: 'Country covers',
       food: 'Food', maps: 'Maps', software: 'Fonts and software', texts: 'Texts and audio', own: 'Dimmi’s own photo',
       original: 'original', unsplash: 'The other city and country covers are from Unsplash (Unsplash License).',
       textsBody: ['Texts by Dimmi.', 'Audio guides use the device’s voice; some recordings were generated with ElevenLabs.'],
-      mapsBody: 'Base map by CARTO (Voyager). Map data © OpenStreetMap contributors, under the ODbL license.'},
+      mapsBody: 'Base map by CARTO (Voyager). Map data © OpenStreetMap contributors, under the ODbL license. World map in Plan my trip: Natural Earth, in the public domain.'},
     it: {settings: '← Torna alle Impostazioni', about: 'Informazioni su ' + APP, credits: 'Crediti e licenze', privacy: 'Privacy',
       intro: 'Dimmi usa fotografie, mappe, caratteri e programmi di altre persone. Grazie a tutte. Tocca una sezione per vedere i dettagli.',
       monuments: 'Fotografie dei monumenti', splash: 'Foto iniziali', cities: 'Copertine delle città', countries: 'Copertine dei paesi',
       food: 'Gastronomia', maps: 'Mappe', software: 'Caratteri e programmi', texts: 'Testi e audio', own: 'Foto originale di Dimmi',
       original: 'originale', unsplash: 'Le altre copertine di città e paesi sono di Unsplash (Licenza Unsplash).',
       textsBody: ['Testi di Dimmi.', 'Le audioguide usano la voce del dispositivo; alcune registrazioni sono state generate con ElevenLabs.'],
-      mapsBody: 'Mappa di base di CARTO (Voyager). Dati della mappa © contributori di OpenStreetMap, con licenza ODbL.'}
+      mapsBody: 'Mappa di base di CARTO (Voyager). Dati della mappa © contributori di OpenStreetMap, con licenza ODbL. Mappa del mondo di Pianifica il viaggio: Natural Earth, di pubblico dominio.'}
   };
   var SOFTWARE = [
     ['Fraunces', 'The Fraunces Project Authors', 'SIL Open Font License 1.1', 'https://openfontlicense.org'],
