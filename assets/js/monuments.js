@@ -46,7 +46,9 @@ window.ArchiSpotterMonuments = (function () {
           progressRange=document.createElement('input');progressRange.type='range';progressRange.min=0;progressRange.step='any';progressRange.className='audio-progress-range';
           var times=document.createElement('div');times.className='audio-progress-times';
           progressTime=document.createElement('span');progressDuration=document.createElement('span');times.append(progressTime,progressDuration);
-          progressPanel.append(progressRange,times);audioButton.after(progressPanel);
+          progressPanel.append(progressRange,times);
+          /* Under the row of buttons, outside it, so the row's layout never squeezes the player. */
+          (audioButton.closest('.monument-actions')||audioButton).after(progressPanel);
           progressRange.addEventListener('input',function(){if(Number.isFinite(narrationAudio.duration)&&activeAudioKey){narrationAudio.currentTime=Number(progressRange.value);syncAudioProgress();}});
         }
         progressRange.setAttribute('aria-label',({es:'Posición de reproducción',en:'Playback position',it:'Posizione di riproduzione'})[currentLang()]);

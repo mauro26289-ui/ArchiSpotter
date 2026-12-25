@@ -787,8 +787,8 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 /* Monument actions: the audio guide and three icon buttons on one line. The text stays as the button's name. */
 #monument-detail .monument-actions{flex-wrap:wrap;gap:8px;margin:16px 0 20px}
 #monument-detail .monument-actions .audio-action{flex:1 1 0;min-width:0;min-height:46px;padding:9px 10px;font:600 14px/1.2 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* The audio player takes its own line under the buttons. */
-#monument-detail .monument-actions .audio-progress-panel{order:5;flex:1 0 100%}
+/* The audio player: its own block under the row of buttons. */
+#monument-detail .monument-actions+.audio-progress-panel{display:block;width:100%;margin:-10px 0 18px;padding:0 3px}
 #monument-detail #monument-favorite,#monument-detail #monument-trip,#monument-detail .monument-actions .share-action{position:relative;flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;font-size:0;line-height:0;overflow:hidden;display:block;border-radius:12px}
 #monument-detail .monument-actions .share-action svg{position:absolute;inset:0;margin:auto}
 #monument-detail #monument-favorite::before,#monument-detail #monument-trip::before{content:"";position:absolute;inset:0;margin:auto;width:21px;height:21px;background-color:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
