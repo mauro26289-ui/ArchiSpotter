@@ -121,7 +121,7 @@ window.DimmiTripMap = (function () {
     var photo = html('span', 'trip-card-photo', card);
     if (it.photo) { var img = html('img', '', photo); img.src = it.photo; img.alt = ''; img.onerror = function () { img.remove(); }; }
     var text = html('span', 'trip-card-text', card); html('strong', '', text, it.name); html('small', '', text, it.sub);
-    var add = html('button', 'trip-card-add' + (on ? ' is-on' : ''), card, on ? w.remove : w.add); add.type = 'button';
+    var add = html('button', 'trip-card-add' + (on ? ' is-on' : ''), text, on ? w.remove : w.add); add.type = 'button';
     add.onclick = function () { opts.onToggle(key); };
     var close = html('button', 'trip-card-close', card, '×'); close.type = 'button'; close.setAttribute('aria-label', w.close);
     close.onclick = function () { card.hidden = true; openKey = null; };

@@ -157,8 +157,17 @@ function renderPlan(){
  Object.keys(data).forEach(function(code){var items=cities.filter(function(item){return item.country===code;});if(!items.length)return;var group=document.createElement('div');group.className='planner-country';var toggle=document.createElement('button');toggle.type='button';toggle.className='planner-country-toggle';toggle.setAttribute('aria-expanded',String(planExpanded.has(code)));var n=items.filter(function(item){return planSelected.has(cityKey(item));}).length;var label=document.createElement('span');label.textContent=countryName(code)+' · '+plural(items.length,singular[2],tabs[2])+(n?' · ✓ '+n:'');var sign=document.createElement('span');sign.className='planner-sign';sign.setAttribute('aria-hidden','true');sign.textContent=planExpanded.has(code)?'−':'+';toggle.append(label,sign);toggle.onclick=function(){if(planExpanded.has(code))planExpanded.delete(code);else planExpanded.add(code);renderPlan();};group.append(toggle);if(planExpanded.has(code))group.append(cityGrid(items));section.append(group);});}}
  var count=document.createElement('p');count.className='planner-count';count.setAttribute('aria-live','polite');count.textContent=plural(planSelected.size,singular[0],w[2]);section.append(count);
  var next=document.createElement('button');next.type='button';next.className='planner-next';next.textContent=planReview?w[5]:w[3];next.disabled=!planSelected.size;next.onclick=function(){planReview=!planReview;renderPlan();reveal(body.querySelector('.planner-date-heading')||panel);};if(planMode==='map'&&!planReview){var bar=section.querySelector('.trip-bar');bar.append(count,next);}else section.append(next);
- body.append(section);if(planMode==='map'&&!planReview&&window.DimmiTripMap)window.DimmiTripMap.mounted();if(sc)sc.scrollTop=previousTop;
+ body.append(section);if(planMode==='map'&&!planReview&&window.DimmiTripMap){fitTripMap(sc);window.DimmiTripMap.mounted();}if(sc)sc.scrollTop=previousTop;
 }
+/* The map fills the screen down to the trip bar, which stays at the bottom: on any phone, nothing of the map (nor
+   the card of the city tapped) is left under the bar. */
+function fitTripMap(sc){
+ var stage=body.querySelector('.trip-map-stage'),bar=body.querySelector('.trip-bar'),nav=document.querySelector('.app-nav');if(!stage||!bar||!sc)return;
+ var box=sc.getBoundingClientRect(),bottom=Math.min(box.bottom,nav&&nav.offsetParent?nav.getBoundingClientRect().top:box.bottom);
+ var top=stage.getBoundingClientRect().top+sc.scrollTop-box.top,room=bottom-box.top-top-bar.offsetHeight-14;
+ stage.style.height=Math.round(Math.max(230,Math.min(560,room)))+'px';
+}
+if(!window.__dimmiFitTripMap){window.__dimmiFitTripMap=true;window.addEventListener('resize',function(){if(planMode==='map'&&!planReview)fitTripMap(document.querySelector('.app-content'));});}
 /* The map of "Planear mi viaje" (assets/js/trip-map.js) and, under it, the bar with the trip so far. */
 function tripMap(l,idx,countryName,plural,singular,w,cityKey){
  var wrap=document.createElement('div');wrap.className='trip-plan';
