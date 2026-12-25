@@ -33,6 +33,9 @@
     return c && (c[4] || []).find(function (p) { return p.slice(0, 3).some(function (n) { return loose(n) === name; }); });
   }
   function photo(p) { var list = p && window.ArchiSpotterPhotos && window.ArchiSpotterPhotos.getImages(p); return list && list.length ? list[0] : ''; }
+  /* The route's picture: the first stop's photo; if it does not load, the next stop's, so a route keeps a picture. */
+  function covers(r) { return r.stops.map(function (s) { return photo(place(r, s)); }).filter(Boolean); }
+  function picture(img, list) { var n = 0; img.src = list[0]; img.onerror = function () { if (++n < list.length) img.src = list[n]; else img.remove(); }; }
   function km(route) {
     var total = 0;
     route.stops.forEach(function (s, n) {
@@ -66,8 +69,8 @@
     shown.forEach(function (r) {
       var card = add('button', '', grid, 'route-card');
       card.type = 'button';
-      var src = photo(place(r, r.stops[0]));
-      if (src) { var img = add('img', '', card); img.src = src; img.alt = ''; img.loading = 'lazy'; img.onerror = function () { img.remove(); }; }
+      var list = covers(r);
+      if (list.length) { var img = add('img', '', card); img.alt = ''; img.loading = 'lazy'; picture(img, list); }
       var text = add('span', '', card, 'route-card-text');
       add('small', r.themes.map(themeName).join(' · ') + ' · ' + city(r)[i], text);
       add('b', r.title[i], text);
@@ -81,8 +84,8 @@
     if (!r) { current = null; draw(); return; }
     var c = city(r);
     var hero = add('div', '', root, 'route-hero');
-    var src = photo(place(r, r.stops[0]));
-    if (src) { var img = add('img', '', hero); img.src = src; img.alt = ''; img.onerror = function () { img.remove(); }; }
+    var list = covers(r);
+    if (list.length) { var img = add('img', '', hero); img.alt = ''; picture(img, list); }
     var heroText = add('div', '', hero, 'route-hero-text');
     add('small', c[i] + ' · ' + r.themes.map(themeName).join(' · '), heroText);
     add('h4', r.title[i], heroText);
