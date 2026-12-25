@@ -182,6 +182,26 @@
     var label = document.createElement('span'); label.setAttribute('data-country-label', code); label.textContent = names[0];
     button.appendChild(img); button.appendChild(label); grid.appendChild(button);
   });
+  /* Countries grouped by continent, each group in the order of its list. A country missing here goes to a last
+     group, so a new one always shows. The headings span the grid's full width. */
+  var REGIONS = [[['Europa','Europe','Europa'], ['it','es','fr','gr','gb','de','pt','ch','nl','cz','hu','at','tr']],
+    [['Asia','Asia','Asia'], ['jp','cn','kr','tw','th','sg','my','in','ae']], [['América, África y Oceanía','Americas, Africa and Oceania','America, Africa e Oceania'], ['us','ar','mx','pe','br','ca','eg','ma','za','au','nz']]];
+  (function groupByRegion() {
+    if (!grid.querySelectorAll) return;   // the studio tests run this file with a minimal grid
+    var cards = [].slice.call(grid.querySelectorAll('.country-card')), placed = {};
+    var order = content.countries.listOrder;
+    var li = {es: 0, en: 1, it: 2}[document.documentElement.lang] || 0;
+    var groups = REGIONS.map(function (r) {
+      return {names: r[0], codes: r[1], cards: cards.filter(function (c) { var code = c.getAttribute('data-country'); return r[1].indexOf(code) >= 0 && (placed[code] = true); })};
+    });
+    groups.push({names: ['Más destinos', 'More destinations', 'Altre destinazioni'], cards: cards.filter(function (c) { return !placed[c.getAttribute('data-country')]; })});
+    groups.forEach(function (g) {
+      if (!g.cards.length) return;
+      var h = document.createElement('h3'); h.className = 'countries-region'; h.setAttribute('data-names', JSON.stringify(g.names));
+      h.textContent = g.names[li]; grid.appendChild(h);
+      g.cards.sort(function (a, b) { var list = g.codes || order, x = list.indexOf(a.getAttribute('data-country')), y = list.indexOf(b.getAttribute('data-country')); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); }).forEach(function (c) { grid.appendChild(c); });
+    });
+  })();
   function showCountryCredit(code) {
     var coverEl = document.querySelector('#country-detail .country-cover');
     if (!coverEl) return;

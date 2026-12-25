@@ -145,6 +145,8 @@ window.ArchiSpotterMonuments = (function () {
         if(window.ArchiSpotterPhotos)window.ArchiSpotterPhotos.apply(document.getElementById('monument-photo'),place,1100);
         else document.getElementById('monument-photo').src='https://images.unsplash.com/'+place[3]+'?auto=format&fit=crop&w=1100&q=80';
         var gallery=document.getElementById('monument-photo-choices');
+        /* The dots sit on the photo: a tap on one changes the photo and does not open the viewer or start a swipe. */
+        if(!gallery._own){gallery._own=true;['click','keydown','pointerdown','pointerup','touchstart','touchmove','touchend'].forEach(function(t){gallery.addEventListener(t,function(e){e.stopPropagation();});});}
         gallery.replaceChildren();
         var credit=document.getElementById('monument-photo-credit');
         function updatePhotoCredit(index){
