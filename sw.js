@@ -11,7 +11,7 @@
      requests that reach this worker still go to the network. The details of a city (assets/data/cities/) are kept once the city is opened.
    On install it saves index.html and every local file it links, plus the splash photos. */
 var VERSION = 'v1';
-var SHELL = 'dimmi-shell-' + VERSION;
+var SHELL = 'dimmi-shell-v2';   // its own number: raised when a fix must reach every phone at once
 var REMOTE = 'dimmi-remote-' + VERSION;
 var TILES = 'dimmi-tiles-' + VERSION;
 var OFFLINE = 'dimmi-offline';   // written by the page (offline.js); no version: survives updates
