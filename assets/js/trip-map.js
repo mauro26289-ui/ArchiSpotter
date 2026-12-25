@@ -145,7 +145,7 @@ window.DimmiTripMap = (function () {
     var pts = new Map(), start = null, moved = false, pinch = null;
     stage.addEventListener('pointerdown', function (e) {
       if (e.target.closest('.trip-map-card,.trip-map-zoom,.trip-map-over')) return;
-      stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      try { stage.setPointerCapture(e.pointerId); } catch (x) { /* a pointer the page cannot capture */ } pts.set(e.pointerId, [e.clientX, e.clientY]);
       cancelAnimationFrame(frame);
       if (pts.size === 1) { start = {x: e.clientX, y: e.clientY, vb: vb}; moved = false; pinch = null; }
       if (pts.size === 2) { var p = Array.from(pts.values()); pinch = {d: Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]), vb: vb, mid: toMap((p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2)}; moved = true; }
@@ -165,6 +165,8 @@ window.DimmiTripMap = (function () {
     function end(e) {
       if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
       if (!pts.size) { if (!moved && start && e.type === 'pointerup') tap(e.clientX, e.clientY); start = null; pinch = null; }
+      /* One finger lifted after a pinch: the other goes on dragging from the zoom the pinch left, not from before it. */
+      else if (pts.size === 1) { var rest = Array.from(pts.values())[0]; start = {x: rest[0], y: rest[1], vb: vb}; pinch = null; moved = true; }
     }
     stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', end);
     stage.addEventListener('wheel', function (e) { if (e.target.closest('.trip-map-over,.trip-map-card')) return; e.preventDefault(); var m = toMap(e.clientX, e.clientY); zoomAt(m[0], m[1], e.deltaY < 0 ? 1.6 : 1 / 1.6); }, {passive: false});
