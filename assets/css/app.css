@@ -785,10 +785,13 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 #monument-detail .monument-photo-choice:focus-visible{outline:2px solid rgba(255,255,255,1);outline-offset:-2px}
 
 /* Monument actions: the audio guide and three icon buttons on one line. The text stays as the button's name. */
-#monument-detail .monument-actions{flex-wrap:nowrap;gap:8px;margin:16px 0 20px}
-#monument-detail .monument-actions .audio-action{flex:1 1 auto;min-width:0;min-height:46px;font:600 14px Inter,sans-serif}
-#monument-detail #monument-favorite,#monument-detail #monument-trip,#monument-detail .monument-actions .share-action{flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;font-size:0;display:grid;place-items:center;border-radius:12px}
-#monument-detail #monument-favorite::before,#monument-detail #monument-trip::before{content:"";width:21px;height:21px;background-color:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+#monument-detail .monument-actions{flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+#monument-detail .monument-actions .audio-action{flex:1 1 0;min-width:0;min-height:46px;padding:9px 10px;font:600 14px/1.2 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* The audio player takes its own line under the buttons. */
+#monument-detail .monument-actions .audio-progress-panel{order:5;flex:1 0 100%}
+#monument-detail #monument-favorite,#monument-detail #monument-trip,#monument-detail .monument-actions .share-action{position:relative;flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;font-size:0;line-height:0;overflow:hidden;display:block;border-radius:12px}
+#monument-detail .monument-actions .share-action svg{position:absolute;inset:0;margin:auto}
+#monument-detail #monument-favorite::before,#monument-detail #monument-trip::before{content:"";position:absolute;inset:0;margin:auto;width:21px;height:21px;background-color:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
 #monument-detail #monument-favorite{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.8 8.6c0 4.2-8.8 10.1-8.8 10.1S3.2 12.8 3.2 8.6a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z%22/%3E%3C/svg%3E")}
 #monument-detail #monument-favorite[aria-pressed="true"]{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22black%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.8 8.6c0 4.2-8.8 10.1-8.8 10.1S3.2 12.8 3.2 8.6a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z%22/%3E%3C/svg%3E")}
 #monument-detail #monument-trip{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2218%22 height=%2213%22 rx=%222%22/%3E%3Cpath d=%22M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2%22/%3E%3Cpath d=%22M12 11v5M9.5 13.5h5%22/%3E%3C/svg%3E")}
@@ -804,3 +807,7 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 
 /* One colour for actions: terracotta buttons; olive marks what is selected. */
 #view-trip .saved-empty-action,#view-favorites .saved-empty-action{background:#a84e30;color:#fff;border:0;border-radius:12px;min-height:46px;padding:12px 22px;font:600 15px Inter,sans-serif}
+
+/* "Antes de ir": line icons in the olive accent. */
+#monument-detail .monument-practical .practical-icon{display:grid;place-items:center;height:22px;color:var(--fg-626c43)}
+#monument-detail .monument-practical .practical-icon svg{display:block}

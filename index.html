@@ -18,12 +18,12 @@
   /* Theme before the first paint (Ajustes > Apariencia; see assets/js/theme.js). */
   (function(){var c;try{c=localStorage.getItem('archispotter_theme');}catch(e){}var d=c==='dark'||(c!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');})();
   </script>
-  <link rel="stylesheet" href="./assets/css/theme.css?v=look-1" />
-  <link rel="stylesheet" href="./assets/css/app.css?v=look-1" />
+  <link rel="stylesheet" href="./assets/css/theme.css?v=look-2" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=look-2" />
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=1.9.4" />
   <link rel="stylesheet" href="./assets/css/map.css?v=look-1" />
   <link rel="stylesheet" href="./assets/css/gallery.css?v=nav-1" />
-  <link rel="stylesheet" href="./assets/css/saved.css?v=look-1" />
+  <link rel="stylesheet" href="./assets/css/saved.css?v=look-2" />
 
 <style>
 /* Experimental standalone viewport correction; inactive in Safari and normal launches. */
@@ -196,7 +196,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
             <button type="button" id="monument-share" class="share-action" aria-label="Compartir"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7.5 7.5 12 3l4.5 4.5"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg></button>
           </div>
           <button type="button" id="monument-splendor" class="monument-splendor" hidden><span class="monument-splendor-icon" aria-hidden="true">✦</span><span class="monument-splendor-text"><span class="monument-splendor-badge">Premium · vista previa</span><span class="monument-splendor-title">Verlo en su esplendor</span><span class="monument-splendor-year"></span></span><span class="monument-splendor-go" aria-hidden="true">›</span></button>
-          <a id="monument-official-site" class="monument-official-link" href="#" hidden>↗ <span id="monument-official-label">Sitio oficial / información institucional</span></a>
+          <a id="monument-official-site" class="monument-official-link" href="#" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M7 17 17 7M9 7h8v8"/></svg><span id="monument-official-label">Sitio oficial / información institucional</span></a>
           <section id="monument-practical" class="monument-practical" hidden></section>
           <div class="monument-story">
             <h3 id="monument-story-heading" data-i18n="monumentStoryTitle">Una historia por descubrir</h3>
@@ -257,7 +257,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/js/storage.js?v=ids-1" defer></script>
   <script src="./assets/js/offline.js?v=audio-1" defer></script>
   <script src="./assets/js/navigation.js?v=swipe-fix-1" defer></script>
-  <script src="./assets/js/practical.js?v=2" defer></script>
+  <script src="./assets/js/practical.js?v=look-1" defer></script>
   <script src="./assets/js/monuments.js?v=look-1" defer></script>
   <script src="./assets/js/own-photos.js?v=2" defer></script>
   <script src="./assets/js/city-covers.js?v=2" defer></script>
@@ -267,9 +267,9 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/js/app.js?v=share-1" defer></script>
   <script src="./assets/js/gallery.js?v=nav-1" defer></script>
   <script src="./assets/js/itinerary-view.js?v=2" defer></script>
-  <script src="./assets/js/saved.js?v=ids-1" defer></script>
+  <script src="./assets/js/saved.js?v=look-1" defer></script>
 <script src="./assets/js/food-guide.js?v=24" defer></script>
-<script src="./assets/js/routes.js?v=4" defer></script>
+<script src="./assets/js/routes.js?v=look-1" defer></script>
 <script src="./assets/js/search.js?v=4" defer></script>
 <script src="./assets/js/travel-welcome.js?v=carousel-1" defer></script>
 

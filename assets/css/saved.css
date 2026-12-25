@@ -54,3 +54,7 @@ html.is-in-app:has(#view-favorites:not([hidden])),html.is-in-app:has(#view-favor
 #view-favorites .saved-card-actions button{background:#a84e30;color:#fff;min-height:36px;}
 #view-favorites .saved-card-actions .saved-remove{background:transparent;color:var(--fg-a84e30);border-color:var(--ln-c9a18c);}
 #view-favorites button:focus-visible{outline:2px solid var(--ln-a84e30);outline-offset:2px;}
+/* Empty state: an icon in a soft circle above the text, then the button. */
+#view-trip .saved-empty,#view-favorites .saved-empty{padding:30px 22px 22px;font-size:14px;line-height:1.6}
+.saved-empty-art{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:var(--bg-efe3d3);color:var(--fg-a84e30)}
+#view-trip .saved-empty-action,#view-favorites .saved-empty-action{margin-top:18px}
