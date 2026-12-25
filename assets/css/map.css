@@ -37,7 +37,7 @@ html.is-in-app:has(#view-map:not([hidden])),html.is-in-app:has(#view-map:not([hi
 #view-map #map-search-results{background:var(--bg-fff8ef);border-color:var(--ln-c8b79f);box-shadow:0 8px 20px rgba(var(--shadow-rgb),.18);}
 #view-map #map-search-results button{color:var(--fg-543b2b);border-bottom-color:var(--ln-e5d5c2);}
 #view-map #map-search-results p{color:var(--fg-75634f);}
-#view-map .map-locate{background:#626c43;color:#fff;}
+#view-map .map-locate{background:#a84e30;color:#fff;}
 #archi-map{background:var(--bg-e5d5c2);box-shadow:0 2px 8px rgba(var(--shadow-rgb),.12);}
 #archi-map .leaflet-marker-icon:not(.leaflet-div-icon){filter:grayscale(1) sepia(1) saturate(3) hue-rotate(325deg) brightness(.83);}
 #archi-map .leaflet-popup-content-wrapper,#archi-map .leaflet-popup-tip{background:var(--bg-fff8ef);color:var(--fg-543b2b);}

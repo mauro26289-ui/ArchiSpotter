@@ -760,3 +760,47 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 #monument-detail .monument-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #monument-detail .monument-tags[hidden]{display:none}
 #monument-detail .monument-tag{padding:5px 11px;border:1px solid var(--ln-b7bda6);border-radius:999px;background:var(--bg-fff8ef);color:var(--fg-626c43);font:600 11.5px Inter,sans-serif;cursor:pointer}
+
+/* City page: the monuments come first, under the cover; the story starts folded. */
+#city-detail .city-monuments{margin:22px 0 4px}
+#city-detail .city-monuments[hidden]{display:none}
+#city-detail .city-monuments>h2{margin:0 0 12px;font:600 25px/1.2 Fraunces,Georgia,serif;color:var(--fg-543b2b)}
+#city-detail .landmarks-row{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 26px) / 2.3);gap:13px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:0;padding:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#city-detail .landmarks-row::-webkit-scrollbar{display:none}
+@media (hover:hover) and (pointer:fine){#city-detail .landmarks-row{scrollbar-width:thin;padding-bottom:10px}#city-detail .landmarks-row::-webkit-scrollbar{display:block;height:6px}}
+#city-detail .landmark-card{min-width:0;scroll-snap-align:start;cursor:pointer;background:var(--bg-fff8ef);border-radius:14px;overflow:hidden;border:1px solid var(--ln-e5d5c2)}
+#city-detail .landmark-card img{display:block;width:100%;aspect-ratio:1.12;object-fit:cover;background:var(--bg-e9dccb)}
+#city-detail .landmark-card h4{font:600 17px/1.28 Fraunces,Georgia,serif;margin:9px 0 0;padding:0 10px 12px;color:var(--fg-543b2b)}
+#city-detail .landmark-card:focus-visible{outline:2px solid var(--ln-626c43);outline-offset:3px}
+#city-detail .city-guide p.is-folded{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden;margin-bottom:4px}
+#city-detail .city-guide-more{display:block;margin:0 0 18px;padding:8px 0;border:0;background:none;color:var(--fg-a84e30);font:600 14px Inter,sans-serif;cursor:pointer}
+#city-detail .city-guide-more[hidden]{display:none}
+
+/* Monument photo: small dots on the picture instead of numbered buttons; the photo also changes by swiping. */
+#monument-detail .monument-cover-photo{position:relative}
+#monument-detail .monument-cover-photo .monument-photo-choices:not([hidden]){position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:2;display:flex;gap:0;margin:0;padding:1px 5px;border-radius:999px;background:rgba(8,12,14,.42)}
+#monument-detail .monument-cover-photo .monument-photo-choice,#monument-detail .monument-cover-photo .monument-photo-choice[aria-pressed="true"]{width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;font-size:0;color:transparent;display:grid;place-items:center;cursor:pointer}
+#monument-detail .monument-photo-choice::before{content:"";width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5);transition:transform .2s ease,background-color .2s ease}
+#monument-detail .monument-photo-choice[aria-pressed="true"]::before{background:rgba(255,255,255,1);transform:scale(1.3)}
+#monument-detail .monument-photo-choice:focus-visible{outline:2px solid rgba(255,255,255,1);outline-offset:-2px}
+
+/* Monument actions: the audio guide and three icon buttons on one line. The text stays as the button's name. */
+#monument-detail .monument-actions{flex-wrap:nowrap;gap:8px;margin:16px 0 20px}
+#monument-detail .monument-actions .audio-action{flex:1 1 auto;min-width:0;min-height:46px;font:600 14px Inter,sans-serif}
+#monument-detail #monument-favorite,#monument-detail #monument-trip,#monument-detail .monument-actions .share-action{flex:0 0 46px;width:46px;height:46px;min-height:46px;padding:0;font-size:0;display:grid;place-items:center;border-radius:12px}
+#monument-detail #monument-favorite::before,#monument-detail #monument-trip::before{content:"";width:21px;height:21px;background-color:currentColor;-webkit-mask:var(--icon) center/contain no-repeat;mask:var(--icon) center/contain no-repeat}
+#monument-detail #monument-favorite{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.8 8.6c0 4.2-8.8 10.1-8.8 10.1S3.2 12.8 3.2 8.6a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z%22/%3E%3C/svg%3E")}
+#monument-detail #monument-favorite[aria-pressed="true"]{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22black%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20.8 8.6c0 4.2-8.8 10.1-8.8 10.1S3.2 12.8 3.2 8.6a4.6 4.6 0 0 1 8.8-1.8 4.6 4.6 0 0 1 8.8 1.8Z%22/%3E%3C/svg%3E")}
+#monument-detail #monument-trip{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2218%22 height=%2213%22 rx=%222%22/%3E%3Cpath d=%22M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2%22/%3E%3Cpath d=%22M12 11v5M9.5 13.5h5%22/%3E%3C/svg%3E")}
+#monument-detail #monument-trip[aria-pressed="true"]{--icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.9%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2218%22 height=%2213%22 rx=%222%22/%3E%3Cpath d=%22M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2%22/%3E%3Cpath d=%22m9 13.5 2 2 4-4%22/%3E%3C/svg%3E")}
+
+/* Home: countries by continent, three to a row. */
+#country-overview .countries-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#country-overview .countries-region{grid-column:1/-1;margin:14px 0 0;font:600 12px/1.4 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-626c43)}
+#country-overview .countries-region:first-child{margin-top:0}
+#country-overview .country-card{aspect-ratio:.86;border-radius:14px}
+#country-overview .country-card span{left:10px;right:8px;bottom:10px;font:600 16px/1.12 Fraunces,Georgia,serif;overflow-wrap:anywhere;hyphens:auto}
+@media (min-width:700px){#country-overview .countries-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#country-overview .country-card span{font-size:19px}}
+
+/* One colour for actions: terracotta buttons; olive marks what is selected. */
+#view-trip .saved-empty-action,#view-favorites .saved-empty-action{background:#a84e30;color:#fff;border:0;border-radius:12px;min-height:46px;padding:12px 22px;font:600 15px Inter,sans-serif}

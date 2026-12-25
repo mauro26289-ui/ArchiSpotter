@@ -2,22 +2,22 @@
 window.ArchiSpotterExplore = (function () {
   function init(currentLang, strings, openMonument) {
       var countryCitySamples = window.ArchiSpotterData.countryCitySamples;
+      function picture(id, width, className, place) {
+        var img = document.createElement('img');
+        var pair=place&&window.ArchiSpotterPhotos&&window.ArchiSpotterPhotos.getImages(place);
+        img.src = pair&&pair.length?pair[0]:'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=' + width + '&q=80';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        if (className) img.className = className;
+        return img;
+      }
       function renderCountryCities() {
         var selected = document.getElementById('country-detail').getAttribute('data-selected');
         var root = document.getElementById('country-cities');
         root.replaceChildren();
         if (!selected || !countryCitySamples[selected]) return;
         var idx = {es:0,en:1,it:2}[currentLang()] || 0;
-        function picture(id, width, className, place) {
-          var img = document.createElement('img');
-          var pair=place&&window.ArchiSpotterPhotos&&window.ArchiSpotterPhotos.getImages(place);
-          img.src = pair&&pair.length?pair[0]:'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=' + width + '&q=80';
-          img.alt = '';
-          img.loading = 'lazy';
-          img.decoding = 'async';
-          if (className) img.className = className;
-          return img;
-        }
         countryCitySamples[selected].forEach(function(city) {
           var section = document.createElement('section'); section.className='city-section';
           var heading = document.createElement('div'); heading.className='city-heading';
@@ -49,6 +49,11 @@ window.ArchiSpotterExplore = (function () {
         var labels={es:['Una ciudad para descubrir','Escuchar audioguía','Detener audio','Curiosidades'],en:['A city to discover','Listen to audio guide','Stop audio','Did you know?'],it:['Una città da scoprire','Ascolta audioguida','Ferma audio','Curiosità']}[lang];
         document.getElementById('city-guide-heading').textContent=labels[0];
         document.getElementById('city-guide-description').textContent=guide?guide[lang][0]:ready?'':(guideFailed[city[0]]?{es:'Sin conexión: esta ciudad todavía no está guardada en el teléfono. Ábrela con internet o descárgala para usarla sin conexión.',en:'Offline: this city is not saved on your phone yet. Open it with internet, or download it to use it offline.',it:'Sei offline: questa città non è ancora salvata sul telefono. Aprila con internet o scaricala per usarla offline.'}:{es:'Cargando…',en:'Loading…',it:'Caricamento…'})[lang];
+        /* A long story starts folded to a few lines, with "Leer más" to open it. */
+        var text=document.getElementById('city-guide-description'),more=document.getElementById('city-guide-more');
+        var long=!!guide&&guide[lang][0].length>360,words={es:['Leer más','Leer menos'],en:['Read more','Read less'],it:['Leggi tutto','Mostra meno']}[lang];
+        text.classList.toggle('is-folded',long);more.hidden=!long;more.textContent=words[0];more.setAttribute('aria-expanded','false');
+        more.onclick=function(){var open=text.classList.toggle('is-folded')===false;more.textContent=words[open?1:0];more.setAttribute('aria-expanded',String(open));};
         document.getElementById('city-curiosities-heading').hidden=!guide;
         document.getElementById('city-curiosities-heading').textContent=labels[3];
         var facts=document.getElementById('city-curiosities');facts.replaceChildren();
@@ -67,6 +72,21 @@ window.ArchiSpotterExplore = (function () {
           if(currentCity===city&&!document.getElementById('city-detail').hidden)renderGuide(city,{es:0,en:1,it:2}[currentLang()]||0);
         });
       }
+      /* The city's monuments, first thing under the cover, in the same cards as the country page. */
+      function renderCityMonuments(city,idx){
+        var section=document.getElementById('city-monuments'),row=document.getElementById('city-monuments-row');
+        row.replaceChildren();section.hidden=!(city[4]&&city[4].length);
+        document.getElementById('city-monuments-title').textContent=['Monumentos','Monuments','Monumenti'][idx];
+        (city[4]||[]).forEach(function(place){
+          var card=document.createElement('article');card.className='landmark-card';
+          card.appendChild(picture(place[3],500,'',place));
+          var name=document.createElement('h4');name.textContent=place[idx];card.appendChild(name);
+          card.setAttribute('role','button');card.tabIndex=0;
+          card.addEventListener('click',function(){openMonument(place,city);});
+          card.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();openMonument(place,city);}});
+          row.appendChild(card);
+        });
+      }
       function openCity(city) {
         currentCity=city;guideFailed={};
         var idx={es:0,en:1,it:2}[currentLang()]||0;
@@ -77,6 +97,7 @@ window.ArchiSpotterExplore = (function () {
         credit.hidden=!cover.artist;credit.textContent=cover.artist?({en:'Photo'}[document.documentElement.lang]||'Foto')+': '+cover.artist+' · '+cover.license:'';
         if(cover.source)credit.href=cover.source;else credit.removeAttribute('href');
         document.getElementById('city-detail-name').textContent=city[idx];
+        renderCityMonuments(city,idx);
         renderGuide(city,idx);
         if(window.ArchiSpotterOffline)window.ArchiSpotterOffline.showCity(city[0]);
         /* Local flavours: the food guide's dishes (with photos) when the city has a guide, each opening
@@ -122,6 +143,7 @@ window.ArchiSpotterExplore = (function () {
       });
       var countryNames = window.ArchiSpotterData.countryNames;
       function updateCountryNames() {
+        document.querySelectorAll('.countries-region').forEach(function (h) { h.textContent = JSON.parse(h.getAttribute('data-names'))[{es:0,en:1,it:2}[currentLang()] || 0]; });
         var idx = {es:0,en:1,it:2}[currentLang()] || 0;
         document.querySelectorAll('[data-country-label]').forEach(function (el) {
           el.textContent = countryNames[el.getAttribute('data-country-label')][idx];
