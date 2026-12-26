@@ -65,9 +65,13 @@
       var sessionUser = authModule.sessionUser;
       // Preview only: reversible login bypass; no storage or credentials changed.
       var previewDirectAccess = true;
+      /* The splash stays 2.5 seconds the first time the app is opened, then 0.8 seconds: long enough to see the
+         photo, short enough not to make every opening wait. */
+      var seen = false;
+      try { seen = localStorage.getItem('dimmi_splash_seen') === '1'; localStorage.setItem('dimmi_splash_seen', '1'); } catch (_) {}
       setTimeout(function () {
         var user = sessionUser();
         if (previewDirectAccess || user) enter(user);
         else showScreen(auth);
-      }, 2500);   // the splash stays visible 2.5 seconds
+      }, seen ? 800 : 2500);
     })();

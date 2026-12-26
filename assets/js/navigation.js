@@ -221,7 +221,6 @@ window.ArchiSpotterNavigation = (function () {
     document.addEventListener('touchend',onTouchEnd,{passive:true});
     document.addEventListener('touchcancel',onTouchCancel,{passive:true});
     document.addEventListener('visibilitychange',function(){if(document.hidden)onTouchCancel();});
-    document.getElementById('settings-close').addEventListener('click',closeSettings);
     // A tab keeps where it was; tapping the tab you are already on goes back to its start.
     document.querySelectorAll('[data-tab]').forEach(function (button) { button.addEventListener('click', function () {
       var tab=button.getAttribute('data-tab'),travel=currentTab==='travel';

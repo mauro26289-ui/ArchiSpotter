@@ -21,7 +21,8 @@
   <link rel="stylesheet" href="./assets/css/theme.css?v=look-2" />
   <link rel="stylesheet" href="./assets/css/app.css?v=map-2-t" />
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=1.9.4" />
-  <link rel="stylesheet" href="./assets/css/map.css?v=look-1-t" />
+  <link rel="stylesheet" href="./assets/vendor/markercluster/MarkerCluster.css?v=1.5.3" />
+  <link rel="stylesheet" href="./assets/css/map.css?v=look-1-t-u" />
   <link rel="stylesheet" href="./assets/css/gallery.css?v=nav-1" />
   <link rel="stylesheet" href="./assets/css/saved.css?v=look-2" />
 
@@ -216,7 +217,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
         <div id="saved-favorites" class="saved-list"></div>
       </div>
       <div class="app-view" id="view-settings" hidden>
-        <div style="display:flex;align-items:center;justify-content:space-between"><span class="eyebrow" data-i18n="settings">Configuración</span><button id="settings-close" type="button" aria-label="Close" style="width:44px;height:44px;border:1px solid var(--ln-d9c8b2);border-radius:50%;background:var(--bg-fff8ef);color:var(--fg-543b2b);font-size:26px;line-height:1">×</button></div><h2 data-i18n="preferences">Preferencias</h2>
+        <span class="eyebrow" data-i18n="settings">Configuración</span><h2 data-i18n="preferences">Preferencias</h2>
         <div class="app-panel"><h3 data-i18n="language">Idioma</h3><div class="lang-choices" role="group" aria-label="Idioma">
           <button type="button" data-lang="es">ES</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="it">IT</button>
         </div><p id="welcome-user"></p></div>
@@ -250,22 +251,23 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <div class="toast" id="toast" role="status"></div>
 
   <script src="./assets/vendor/leaflet/leaflet.js?v=1.9.4" defer></script>
+  <script src="./assets/vendor/markercluster/leaflet.markercluster.js?v=1.5.3" defer></script>
   <script src="./assets/data/translations.js?v=mod2" defer></script>
-  <script src="./assets/data/content.js?v=49c86ea8ea" defer></script>
+  <script src="./assets/data/content.js?v=96bb12d1af" defer></script>
   <script src="./assets/js/thumbs.js?v=1" defer></script>
   <script src="./assets/js/content.js?v=look-3" defer></script>
   <script src="./assets/js/photos.js?v=gallery-variable-count-20261123" defer></script>
   <script src="./assets/js/storage.js?v=ids-1" defer></script>
   <script src="./assets/js/offline.js?v=audio-1-t" defer></script>
-  <script src="./assets/js/navigation.js?v=swipe-fix-1" defer></script>
+  <script src="./assets/js/navigation.js?v=swipe-fix-1-u" defer></script>
   <script src="./assets/js/practical.js?v=look-1" defer></script>
   <script src="./assets/js/monuments.js?v=look-2" defer></script>
   <script src="./assets/js/own-photos.js?v=2" defer></script>
   <script src="./assets/js/city-covers.js?v=2-t" defer></script>
   <script src="./assets/js/explore.js?v=look-1-t" defer></script>
   <script src="./assets/js/auth.js?v=no-logout-1" defer></script>
-  <script src="./assets/js/map.js?v=themes-1" defer></script>
-  <script src="./assets/js/app.js?v=share-1" defer></script>
+  <script src="./assets/js/map.js?v=themes-1-u2" defer></script>
+  <script src="./assets/js/app.js?v=share-1-u" defer></script>
   <script src="./assets/js/gallery.js?v=nav-1-t" defer></script>
   <script src="./assets/js/itinerary-view.js?v=2-t" defer></script>
   <script src="./assets/js/saved.js?v=look-1-t" defer></script>
@@ -278,7 +280,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
 
 <script src="./assets/data/privacy.js?v=4" defer></script>
 <script src="./assets/js/splendor.js?v=4" defer></script>
-<script src="./assets/js/info-pages.js?v=6" defer></script>
+<script src="./assets/js/info-pages.js?v=6-u" defer></script>
 <script src="./assets/js/feedback.js?v=3" defer></script>
 <script src="./assets/js/theme.js?v=1" defer></script>
 <script src="./assets/js/share.js?v=1" defer></script>
