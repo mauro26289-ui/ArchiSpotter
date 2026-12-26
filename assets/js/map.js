@@ -29,7 +29,10 @@ window.ArchiSpotterMap = (function () {
     if (map || !window.L) { if (!window.L) document.getElementById('map-status').textContent = ({es:'No se pudo cargar el mapa. Comprueba la conexión.',en:'Unable to load the map. Check your connection.',it:'Impossibile caricare la mappa. Verifica la connessione.'})[document.documentElement.lang]; return; }
     map = L.map('archi-map', {worldCopyJump:true, maxBounds:[[-85,-180],[85,180]], maxBoundsViscosity:1, zoomControl:true}).setView([46.5,9],4);
     addTiles();
-    markers = L.layerGroup().addTo(map);
+    /* Monuments close together are grouped in a circle with their number, which opens as the map zooms in
+       (Leaflet.markercluster); plain markers if the plugin did not load. */
+    markers = (L.markerClusterGroup ? L.markerClusterGroup({showCoverageOnHover:false,removeOutsideVisibleBounds:false,maxClusterRadius:42,spiderfyOnMaxZoom:true,
+      iconCreateFunction:function(cluster){var n=cluster.getChildCount();return L.divIcon({html:'<span>'+n+'</span>',className:'archi-cluster'+(n>=20?' is-big':''),iconSize:n>=20?[46,46]:[38,38]});}}) : L.layerGroup()).addTo(map);
     var catalog=window.ArchiSpotterData.countryCitySamples,count=0;
     Object.keys(catalog).forEach(function(country){catalog[country].forEach(function(city){
       city[4].forEach(function(place){
@@ -121,7 +124,9 @@ window.ArchiSpotterMap = (function () {
   function chooseSearch(item){
     clearSearch();if(searchInput)searchInput.value=item.place[({es:0,en:1,it:2}[document.documentElement.lang]||0)];
     show();if(!map)return;if(theme&&themesOf(item.place[0]).indexOf(theme)<0)showTheme(null);map.setView(item.pos,16);
-    markers.eachLayer(function(marker){if(marker.getLatLng().distanceTo(L.latLng(item.pos))<3)marker.fire('click');});
+    markers.eachLayer(function(marker){if(marker.getLatLng().distanceTo(L.latLng(item.pos))<3){
+      /* A marker inside a group is shown first (the map zooms or spreads the group), then opened. */
+      if(markers.zoomToShowLayer)markers.zoomToShowLayer(marker,function(){marker.fire('click');});else marker.fire('click');}});
   }
   function updateSearch(){
     clearSearch();if(!searchInput||!searchResults)return;

@@ -58,3 +58,8 @@ html.is-in-app:has(#view-map:not([hidden])),html.is-in-app:has(#view-map:not([hi
 #view-map .map-theme{flex:0 0 auto;padding:8px 13px;border:1px solid var(--ln-b7bda6);border-radius:999px;background:var(--bg-fff8ef);color:var(--fg-626c43);font:600 12.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
 #view-map .map-theme[aria-pressed=true]{background:#626c43;border-color:var(--ln-626c43);color:#fff}
 #map-search-results button.map-search-theme{font-weight:600}
+
+/* Groups of nearby monuments (Leaflet.markercluster): a terracotta circle with the number. */
+#archi-map .archi-cluster{display:grid;place-items:center;border-radius:50%;background:var(--ln-a84e30);color:var(--bg-fff8ef);font:700 14px/1 Inter,sans-serif;border:3px solid var(--bg-fff8ef);box-shadow:0 2px 8px rgba(43,33,27,.35)}
+#archi-map .archi-cluster.is-big{font-size:15px}
+#archi-map .archi-cluster span{display:block}
