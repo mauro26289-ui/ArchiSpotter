@@ -5,11 +5,13 @@ window.ArchiSpotterExplore = (function () {
       function picture(id, width, className, place) {
         var img = document.createElement('img');
         var pair=place&&window.ArchiSpotterPhotos&&window.ArchiSpotterPhotos.getImages(place);
-        img.src = pair&&pair.length?pair[0]:'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=' + width + '&q=80';
+        window.DimmiThumbs.set(img, pair&&pair.length?pair[0]:'https://images.unsplash.com/' + id + '?auto=format&fit=crop&w=' + width + '&q=80');
         img.alt = '';
         img.loading = 'lazy';
         img.decoding = 'async';
         if (className) img.className = className;
+        /* A photo that cannot load (an outside photo without internet) leaves the card's colour, not a broken-image icon. */
+        img.onerror = function () { img.style.visibility = 'hidden'; };
         return img;
       }
       function renderCountryCities() {
@@ -121,7 +123,9 @@ window.ArchiSpotterExplore = (function () {
           dishes.slice(0,4).forEach(function(d){
             var row=document.createElement('button');row.type='button';row.className='city-food-dish';
             var thumb=document.createElement('span');thumb.className='city-food-thumb';var photo=(guideEntry.photos||[])[d.index];
-            if(photo&&photo.src){var img=document.createElement('img');img.src=photo.src;img.alt='';img.loading='lazy';img.onerror=function(){img.remove();};thumb.appendChild(img);}
+            /* No photo (or it fails): the dish's initial instead of an empty grey square. */
+            var initial=function(){thumb.textContent=d.name.charAt(0);thumb.classList.add('is-empty');};
+            if(photo&&photo.src){var img=document.createElement('img');window.DimmiThumbs.set(img,photo.src);img.alt='';img.loading='lazy';img.onerror=function(){img.remove();initial();};thumb.appendChild(img);}else initial();
             var text=document.createElement('span');text.className='city-food-text';var name=document.createElement('strong');name.textContent=d.name;var desc=document.createElement('span');desc.textContent=((guideEntry.descriptions||[])[d.index]||[])[li]||'';text.appendChild(name);text.appendChild(desc);
             row.appendChild(thumb);row.appendChild(text);row.addEventListener('click',function(){openGuide(d.name);});foodList.appendChild(row);
           });
@@ -159,7 +163,7 @@ window.ArchiSpotterExplore = (function () {
       document.querySelectorAll('[data-country]').forEach(function (button) {
         button.addEventListener('click', function () {
           document.getElementById('country-detail').setAttribute('data-selected',button.getAttribute('data-country'));
-          var coverPhoto = button.querySelector('img').src;
+          var coverPhoto = window.DimmiThumbs.full(button.querySelector('img'));
           document.getElementById('country-detail-photo').src = coverPhoto;
           document.getElementById('country-overview').hidden = true;
           document.getElementById('country-detail').hidden = false;

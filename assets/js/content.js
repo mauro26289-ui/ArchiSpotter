@@ -178,7 +178,7 @@
     }
     var button = document.createElement('button'); button.className = 'country-card'; button.type = 'button';
     button.setAttribute('data-country', code); button.setAttribute('aria-label', names[0]);
-    var img = document.createElement('img'); img.src = photo; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+    var img = document.createElement('img'); window.DimmiThumbs.set(img, photo); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
     var label = document.createElement('span'); label.setAttribute('data-country-label', code); label.textContent = names[0];
     button.appendChild(img); button.appendChild(label); grid.appendChild(button);
   });
