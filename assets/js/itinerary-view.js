@@ -107,7 +107,7 @@
     var w = words(l), i = idx(l), row = add('div', '', parent, 'itin-stop');
     var num = add('span', String(number), row, 'itin-num'); num.style.background = color(d);
     var thumb = add('span', '', row, 'itin-thumb'), src = photo(place);
-    if (src) { var img = add('img', '', thumb); img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = function () { img.remove(); }; }
+    if (src) { var img = add('img', '', thumb); window.DimmiThumbs.set(img, src); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.onerror = function () { img.remove(); }; }
     var text = add('span', '', row, 'itin-text');
     add('b', place[i], text);
     var m = meta(place, i);

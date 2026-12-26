@@ -47,6 +47,8 @@ html.is-in-app:has(#view-map:not([hidden])),html.is-in-app:has(#view-map:not([hi
 #archi-map .archi-map-popup button{background:#a84e30;color:#fff;}
 #archi-map .archi-map-popup .archi-directions{background:var(--bg-fff8ef);color:var(--fg-626c43);border-color:var(--ln-b7bda6);}
 #archi-map .leaflet-bar a{background:var(--bg-fff8ef);color:var(--fg-543b2b);border-bottom-color:var(--ln-dfd0bd);}
+/* Zoom buttons big enough for a finger (Leaflet's are 30 px). */
+#archi-map .leaflet-bar a{width:40px;height:40px;line-height:40px;font-size:22px}
 #archi-map .leaflet-control-attribution{background:rgba(var(--cream-rgb),.9);color:var(--fg-543b2b);}
 #archi-map .leaflet-control-attribution a{color:var(--fg-465331);}
 

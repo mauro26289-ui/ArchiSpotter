@@ -19,9 +19,9 @@
   (function(){var c;try{c=localStorage.getItem('archispotter_theme');}catch(e){}var d=c==='dark'||(c!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');})();
   </script>
   <link rel="stylesheet" href="./assets/css/theme.css?v=look-2" />
-  <link rel="stylesheet" href="./assets/css/app.css?v=map-2" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=map-2-t" />
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=1.9.4" />
-  <link rel="stylesheet" href="./assets/css/map.css?v=look-1" />
+  <link rel="stylesheet" href="./assets/css/map.css?v=look-1-t" />
   <link rel="stylesheet" href="./assets/css/gallery.css?v=nav-1" />
   <link rel="stylesheet" href="./assets/css/saved.css?v=look-2" />
 
@@ -154,15 +154,15 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
 </section>
           <h2 class="countries-heading" data-i18n="countriesTitle">Países</h2>
           <div class="countries-grid">
-          <button class="country-card" type="button" data-country="it" aria-label="Italia"><img src="./assets/images/countries/it.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="it">Italia</span></button>
-          <button class="country-card" type="button" data-country="es" aria-label="España"><img src="./assets/images/countries/es.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="es">España</span></button>
-          <button class="country-card" type="button" data-country="fr" aria-label="Francia"><img src="./assets/images/countries/fr.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="fr">Francia</span></button>
-          <button class="country-card" type="button" data-country="gr" aria-label="Grecia"><img src="./assets/images/countries/gr.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="gr">Grecia</span></button>
-          <button class="country-card" type="button" data-country="gb" aria-label="Reino Unido"><img src="./assets/images/countries/gb.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="gb">Reino Unido</span></button>
-          <button class="country-card" type="button" data-country="de" aria-label="Alemania"><img src="./assets/images/countries/de.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="de">Alemania</span></button>
-          <button class="country-card" type="button" data-country="ch" aria-label="Suiza"><img src="./assets/images/countries/ch.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="ch">Suiza</span></button>
-          <button class="country-card" type="button" data-country="pt" aria-label="Portugal"><img src="./assets/images/countries/pt.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="pt">Portugal</span></button>
-          <button class="country-card" type="button" data-country="ar" aria-label="Argentina"><img src="./assets/images/countries/ar.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="ar">Argentina</span></button>
+          <button class="country-card" type="button" data-country="it" aria-label="Italia"><img src="./assets/thumbs/images/countries/it.webp" data-full="./assets/images/countries/it.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="it">Italia</span></button>
+          <button class="country-card" type="button" data-country="es" aria-label="España"><img src="./assets/thumbs/images/countries/es.webp" data-full="./assets/images/countries/es.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="es">España</span></button>
+          <button class="country-card" type="button" data-country="fr" aria-label="Francia"><img src="./assets/thumbs/images/countries/fr.webp" data-full="./assets/images/countries/fr.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="fr">Francia</span></button>
+          <button class="country-card" type="button" data-country="gr" aria-label="Grecia"><img src="./assets/thumbs/images/countries/gr.webp" data-full="./assets/images/countries/gr.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="gr">Grecia</span></button>
+          <button class="country-card" type="button" data-country="gb" aria-label="Reino Unido"><img src="./assets/thumbs/images/countries/gb.webp" data-full="./assets/images/countries/gb.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="gb">Reino Unido</span></button>
+          <button class="country-card" type="button" data-country="de" aria-label="Alemania"><img src="./assets/thumbs/images/countries/de.webp" data-full="./assets/images/countries/de.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="de">Alemania</span></button>
+          <button class="country-card" type="button" data-country="ch" aria-label="Suiza"><img src="./assets/thumbs/images/countries/ch.webp" data-full="./assets/images/countries/ch.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="ch">Suiza</span></button>
+          <button class="country-card" type="button" data-country="pt" aria-label="Portugal"><img src="./assets/thumbs/images/countries/pt.webp" data-full="./assets/images/countries/pt.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="pt">Portugal</span></button>
+          <button class="country-card" type="button" data-country="ar" aria-label="Argentina"><img src="./assets/thumbs/images/countries/ar.webp" data-full="./assets/images/countries/ar.webp" alt="" loading="lazy" decoding="async" /><span data-country-label="ar">Argentina</span></button>
           </div>
         </div>
         <div id="country-detail" hidden>
@@ -252,28 +252,29 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/vendor/leaflet/leaflet.js?v=1.9.4" defer></script>
   <script src="./assets/data/translations.js?v=mod2" defer></script>
   <script src="./assets/data/content.js?v=49c86ea8ea" defer></script>
-  <script src="./assets/js/content.js?v=look-2" defer></script>
+  <script src="./assets/js/thumbs.js?v=1" defer></script>
+  <script src="./assets/js/content.js?v=look-3" defer></script>
   <script src="./assets/js/photos.js?v=gallery-variable-count-20261123" defer></script>
   <script src="./assets/js/storage.js?v=ids-1" defer></script>
-  <script src="./assets/js/offline.js?v=audio-1" defer></script>
+  <script src="./assets/js/offline.js?v=audio-1-t" defer></script>
   <script src="./assets/js/navigation.js?v=swipe-fix-1" defer></script>
   <script src="./assets/js/practical.js?v=look-1" defer></script>
   <script src="./assets/js/monuments.js?v=look-2" defer></script>
   <script src="./assets/js/own-photos.js?v=2" defer></script>
-  <script src="./assets/js/city-covers.js?v=2" defer></script>
-  <script src="./assets/js/explore.js?v=look-1" defer></script>
+  <script src="./assets/js/city-covers.js?v=2-t" defer></script>
+  <script src="./assets/js/explore.js?v=look-1-t" defer></script>
   <script src="./assets/js/auth.js?v=no-logout-1" defer></script>
   <script src="./assets/js/map.js?v=themes-1" defer></script>
   <script src="./assets/js/app.js?v=share-1" defer></script>
-  <script src="./assets/js/gallery.js?v=nav-1" defer></script>
-  <script src="./assets/js/itinerary-view.js?v=2" defer></script>
-  <script src="./assets/js/saved.js?v=look-1" defer></script>
-<script src="./assets/js/food-guide.js?v=24" defer></script>
-<script src="./assets/js/routes.js?v=look-1" defer></script>
-<script src="./assets/js/search.js?v=4" defer></script>
+  <script src="./assets/js/gallery.js?v=nav-1-t" defer></script>
+  <script src="./assets/js/itinerary-view.js?v=2-t" defer></script>
+  <script src="./assets/js/saved.js?v=look-1-t" defer></script>
+<script src="./assets/js/food-guide.js?v=24-t" defer></script>
+<script src="./assets/js/routes.js?v=look-1-t" defer></script>
+<script src="./assets/js/search.js?v=4-t" defer></script>
 <script src="./assets/data/world-map.js?v=1" defer></script>
-  <script src="./assets/js/trip-map.js?v=3" defer></script>
-  <script src="./assets/js/travel-welcome.js?v=map-4" defer></script>
+  <script src="./assets/js/trip-map.js?v=3-t" defer></script>
+  <script src="./assets/js/travel-welcome.js?v=map-4-t" defer></script>
 
 <script src="./assets/data/privacy.js?v=4" defer></script>
 <script src="./assets/js/splendor.js?v=4" defer></script>

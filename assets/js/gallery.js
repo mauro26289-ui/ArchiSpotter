@@ -49,7 +49,7 @@
         function openViewerFrom(source, trigger) {
           if (!source || !source.getAttribute('src')) return;
           returnFocus = trigger;
-          photo.src = source.currentSrc || source.src;
+          photo.src = window.DimmiThumbs ? window.DimmiThumbs.full(source) : (source.currentSrc || source.src);
           photo.alt = source.alt || '';
           viewer.setAttribute('aria-label', source.alt || 'Fotografía ampliada');
           viewer.hidden=false;

@@ -15,6 +15,6 @@ window.ArchiSpotterCityCover = function (city, width) {
   var covers = window.ArchiSpotterCountryCovers || {};
   Object.keys(covers).forEach(function (code) {
     var img = document.querySelector('.countries-grid [data-country="' + code + '"] img');
-    if (img && covers[code].url) img.src = covers[code].url;
+    if (img && covers[code].url) window.DimmiThumbs.set(img, covers[code].url);
   });
 })();

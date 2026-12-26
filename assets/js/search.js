@@ -233,7 +233,7 @@
         var src = photoOf(item);
         if (src) {
           var img = document.createElement('img');
-          img.src = src; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+          window.DimmiThumbs.set(img, src); img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
           img.onerror = function () { img.remove(); };
           thumb.append(img);
         }

@@ -119,7 +119,7 @@ window.DimmiTripMap = (function () {
     if (!it) { card.hidden = true; return; }
     var w = opts.words, on = opts.selected.indexOf(key) >= 0;
     var photo = html('span', 'trip-card-photo', card);
-    if (it.photo) { var img = html('img', '', photo); img.src = it.photo; img.alt = ''; img.onerror = function () { img.remove(); }; }
+    if (it.photo) { var img = html('img', '', photo); window.DimmiThumbs.set(img, it.photo); img.alt = ''; img.onerror = function () { img.remove(); }; }
     var text = html('span', 'trip-card-text', card); html('strong', '', text, it.name); html('small', '', text, it.sub);
     var add = html('button', 'trip-card-add' + (on ? ' is-on' : ''), text, on ? w.remove : w.add); add.type = 'button';
     add.onclick = function () { opts.onToggle(key); };

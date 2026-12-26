@@ -35,7 +35,7 @@
   function photo(p) { var list = p && window.ArchiSpotterPhotos && window.ArchiSpotterPhotos.getImages(p); return list && list.length ? list[0] : ''; }
   /* The route's picture: the first stop's photo; if it does not load, the next stop's, so a route keeps a picture. */
   function covers(r) { return r.stops.map(function (s) { return photo(place(r, s)); }).filter(Boolean); }
-  function picture(img, list) { var n = 0; img.src = list[0]; img.onerror = function () { if (++n < list.length) img.src = list[n]; else img.remove(); }; }
+  function picture(img, list, card) { var n = 0; if (card) window.DimmiThumbs.set(img, list[0]); else img.src = list[0]; img.onerror = function () { if (++n < list.length) img.src = list[n]; else img.remove(); }; }
   function km(route) {
     var total = 0;
     route.stops.forEach(function (s, n) {
@@ -70,7 +70,7 @@
       var card = add('button', '', grid, 'route-card');
       card.type = 'button';
       var list = covers(r);
-      if (list.length) { var img = add('img', '', card); img.alt = ''; img.loading = 'lazy'; picture(img, list); }
+      if (list.length) { var img = add('img', '', card); img.alt = ''; img.loading = 'lazy'; picture(img, list, true); }
       var text = add('span', '', card, 'route-card-text');
       add('small', r.themes.map(themeName).join(' · ') + ' · ' + city(r)[i], text);
       add('b', r.title[i], text);
@@ -136,7 +136,7 @@
       b.type = 'button';
       add('span', String(n + 1), b, 'route-stop-number');
       var src = photo(p);
-      if (src) { var im = add('img', '', b); im.src = src; im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); }; }
+      if (src) { var im = add('img', '', b); window.DimmiThumbs.set(im, src); im.alt = ''; im.loading = 'lazy'; im.onerror = function () { im.remove(); }; }
       var t = add('span', '', b, 'route-stop-text');
       add('b', p ? p[i] : s.monument, t);
       var meta = p && window.ArchiSpotterMonumentMeta && window.ArchiSpotterMonumentMeta[p[0]];

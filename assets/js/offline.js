@@ -61,7 +61,12 @@ window.ArchiSpotterOffline = (function () {
   function urls(id, language) {
     var c = A.city(id), found = {};
     if (!c) return [];
-    function add(u) { if (u) found[new URL(u, location.href).href] = true; }
+    function add(u) {
+      if (!u) return;
+      found[new URL(u, location.href).href] = true;
+      var small = window.DimmiThumbs ? window.DimmiThumbs.url(u) : u;   // the card-size copy the city's cards show
+      if (small !== u) found[new URL(small, location.href).href] = true;
+    }
     add(A.detailsUrl(id));
     if (c.cover) add(c.cover.url);
     (c.monuments || []).forEach(function (m) {
