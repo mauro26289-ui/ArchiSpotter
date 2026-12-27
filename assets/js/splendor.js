@@ -5,7 +5,7 @@ window.ArchiSpotterSplendor = (function () {
   var data = window.ArchiSpotterSplendorData || {};
   var WORDS = {
     es: {open: 'Verlo en su esplendor', badge: 'Premium · vista previa', back: '← Volver al monumento', today: 'Hoy',
-      compare: 'Desliza para comparar', model: 'Maqueta 3D', hint: 'Girala con el dedo y acercala con dos dedos.',
+      compare: 'Desliza para comparar', model: 'Maqueta 3D', hint: 'Gírala con el dedo y acércala con dos dedos.',
       ar: 'Ver en tu espacio', noAr: 'Este dispositivo no abre la realidad aumentada desde la app; igual puedes girar la maqueta.',
       loading: 'Cargando maqueta…', failed: 'No se pudo cargar la maqueta. Prueba de nuevo con conexión.',
       note: 'Recreación aproximada hecha por Dimmi con las medidas del edificio. Colores, estatuas y público son ilustrativos.',
