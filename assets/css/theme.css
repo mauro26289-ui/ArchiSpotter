@@ -6,6 +6,7 @@
   --bg-929b77: #929b77;
   --bg-9a8b74: #9a8b74;
   --bg-b8862f: #b8862f;
+  --bg-c9971c: #c9971c;
   --bg-c9bda9: #c9bda9;
   --bg-d5ae65: #d5ae65;
   --bg-d9a47f: #d9a47f;
@@ -90,6 +91,7 @@ html[data-theme="dark"] {
   --bg-929b77: #30351f;
   --bg-9a8b74: #362d1f;
   --bg-b8862f: #402b04;
+  --bg-c9971c: #45330b;
   --bg-c9bda9: #494236;
   --bg-d5ae65: #4e3b15;
   --bg-d9a47f: #54351e;

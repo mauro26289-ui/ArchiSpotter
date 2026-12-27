@@ -63,3 +63,4 @@ html.is-in-app:has(#view-map:not([hidden])),html.is-in-app:has(#view-map:not([hi
 #archi-map .archi-cluster{display:grid;place-items:center;border-radius:50%;background:var(--ln-a84e30);color:var(--bg-fff8ef);font:700 14px/1 Inter,sans-serif;border:3px solid var(--bg-fff8ef);box-shadow:0 2px 8px rgba(43,33,27,.35)}
 #archi-map .archi-cluster.is-big{font-size:15px}
 #archi-map .archi-cluster span{display:block}
+#archi-map .wonder-pin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg-c9971c);color:#fff;font:700 16px/1 Inter,sans-serif;border:2px solid var(--ln-fff);box-shadow:0 2px 8px rgba(43,33,27,.45)}
