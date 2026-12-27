@@ -19,6 +19,7 @@
   ((window.DimmiThemes && window.DimmiThemes.list) || []).forEach(function (t) {
     THEMES[t.id] = {names: [t.names.es, t.names.en, t.names.it], words: t.words};
   });
+  var COLLECTED = ((window.DimmiContent && window.DimmiContent.countries.countries) || []).filter(function (c) { return c.collection; }).map(function (c) { return c.code; });
   function themeWords(ids) { return (ids || []).reduce(function (a, t) { return a.concat(THEMES[t] ? THEMES[t].words.concat(THEMES[t].names) : []); }, []); }
   function themeCount(id) { return window.DimmiThemes ? window.DimmiThemes.count(id) : 0; }
   var LIMIT = 6, index = null, expanded = {};
@@ -71,7 +72,7 @@
         (city[4] || []).forEach(function (place) {
           var meta = metas[place[0]];
           meta = meta && (Array.isArray(meta[0]) ? meta[0] : meta);
-          list.push({kind: 'monuments', type: 'monument', country: code, city: city, place: place, label: place.slice(0, 3),
+          list.push({kind: 'monuments', type: 'monument', country: code, city: city, place: place, collection: COLLECTED.indexOf(code) >= 0, label: place.slice(0, 3),
             meta: Array.isArray(meta) ? meta : null, names: place.slice(0, 3).map(norm),
             text: [].concat(Array.isArray(meta) ? meta : [], city.slice(0, 3), stopThemes[code + '|' + city[0] + '|' + norm(place[0])] || [],
               themeWords(window.DimmiThemes ? window.DimmiThemes.of(place[0]) : [])).map(norm).join(' ')});
@@ -118,7 +119,8 @@
     });
     var top = {};
     Object.keys(groups).forEach(function (k) {
-      groups[k].sort(function (a, b) { return b.s - a.s; });
+      // on a tie, a monument of a collection (the seven wonders) comes after those of the cities
+      groups[k].sort(function (a, b) { return b.s - a.s || (a.item.collection ? 1 : 0) - (b.item.collection ? 1 : 0); });
       top[k] = groups[k].length ? groups[k][0].s : 0;
       groups[k] = groups[k].map(function (x) { return x.item; });
     });

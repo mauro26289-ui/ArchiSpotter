@@ -184,7 +184,7 @@
   });
   /* Countries grouped by continent, each group in the order of its list. A country missing here goes to a last
      group, so a new one always shows. The headings span the grid's full width. */
-  var REGIONS = [[['Europa','Europe','Europa'], ['it','es','fr','gr','gb','de','pt','ch','nl','cz','hu','at','tr']],
+  var REGIONS = [[['Colecciones','Collections','Collezioni'], ['wo']], [['Europa','Europe','Europa'], ['it','es','fr','gr','gb','de','pt','ch','nl','cz','hu','at','tr']],
     [['Asia','Asia','Asia'], ['jp','cn','kr','tw','th','sg','my','in','ae']], [['América, África y Oceanía','Americas, Africa and Oceania','America, Africa e Oceania'], ['us','ar','mx','pe','br','ca','eg','ma','za','au','nz']]];
   (function groupByRegion() {
     if (!grid.querySelectorAll) return;   // the studio tests run this file with a minimal grid

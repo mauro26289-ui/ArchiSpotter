@@ -2,7 +2,11 @@
    served from assets/vendor/leaflet so the map works offline with the areas already seen. */
 window.ArchiSpotterMap = (function () {
   var map, tiles, markers, tripLayer, locationMarker, locationCircle, failures = 0;
-  var monumentCoordinates = {}, allMarkers = [], theme = null;
+  var monumentCoordinates = {}, allMarkers = [], theme = null, wonders;
+  /* Places of a collection (the seven wonders) get a gold pin of their own, outside the numbered groups, so they show at any zoom. */
+  var collections = ((window.DimmiContent && window.DimmiContent.countries.countries) || []).filter(function (c) { return c.collection; }).map(function (c) { return c.code; });
+  function layerOf(marker) { return marker.dimmiWonder ? wonders : markers; }
+  function shown() { return markers.getLayers().length + (wonders ? wonders.getLayers().length : 0); }
   (function(extra){Object.keys(extra||{}).forEach(function(k){if(!monumentCoordinates[k])monumentCoordinates[k]=extra[k];});})(window.ArchiSpotterMonumentCoordinates);
   var attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
   function addTiles() {
@@ -33,12 +37,15 @@ window.ArchiSpotterMap = (function () {
        (Leaflet.markercluster); plain markers if the plugin did not load. */
     markers = (L.markerClusterGroup ? L.markerClusterGroup({showCoverageOnHover:false,removeOutsideVisibleBounds:false,maxClusterRadius:42,spiderfyOnMaxZoom:true,
       iconCreateFunction:function(cluster){var n=cluster.getChildCount();return L.divIcon({html:'<span>'+n+'</span>',className:'archi-cluster'+(n>=20?' is-big':''),iconSize:n>=20?[46,46]:[38,38]});}}) : L.layerGroup()).addTo(map);
+    wonders=L.layerGroup().addTo(map);
     var catalog=window.ArchiSpotterData.countryCitySamples,count=0;
     Object.keys(catalog).forEach(function(country){catalog[country].forEach(function(city){
       city[4].forEach(function(place){
         var pos=monumentCoordinates[place[0]];if(!pos)return;
         count++;
-        var marker=L.marker(pos).addTo(markers);marker.dimmiPlace=place[0];allMarkers.push(marker);
+        var wonder=collections.indexOf(country)>=0;
+        var marker=wonder?L.marker(pos,{icon:L.divIcon({className:'wonder-pin',html:'<span>★</span>',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]}),title:place[{es:0,en:1,it:2}[document.documentElement.lang]||0],zIndexOffset:500}):L.marker(pos);
+        marker.dimmiPlace=place[0];marker.dimmiWonder=wonder;marker.addTo(layerOf(marker));allMarkers.push(marker);
         marker.on('click',function(){
           var lang=document.documentElement.lang,idx={es:0,en:1,it:2}[lang]||0;
           var popup=document.createElement('div');popup.className='archi-map-popup';
@@ -78,16 +85,16 @@ window.ArchiSpotterMap = (function () {
   }
   function themeStatus(){
     var status=document.getElementById('map-status');if(!status||!theme)return;
-    var n=markers.getLayers().length,name=window.DimmiThemes.name(theme,li());
+    var n=shown(),name=window.DimmiThemes.name(theme,li());
     status.textContent=[n+' monumentos · '+name,n+' monuments · '+name,n+' monumenti · '+name][li()];
   }
   function showTheme(id){
     show();if(!map)return;
     if(tripMode){tripMode=false;if(tripLayer){map.removeLayer(tripLayer);tripLayer=null;}}
     theme=id&&window.DimmiThemes&&window.DimmiThemes.get(id)?id:null;
-    map.closePopup();markers.clearLayers();
+    map.closePopup();markers.clearLayers();wonders.clearLayers();
     var bounds=[];
-    allMarkers.forEach(function(m){if(!theme||themesOf(m.dimmiPlace).indexOf(theme)>=0){markers.addLayer(m);bounds.push(m.getLatLng());}});
+    allMarkers.forEach(function(m){if(!theme||themesOf(m.dimmiPlace).indexOf(theme)>=0){layerOf(m).addLayer(m);bounds.push(m.getLatLng());}});
     drawThemes();
     var active=document.querySelector('#map-themes [aria-pressed="true"]');
     if(active&&active.scrollIntoView)active.scrollIntoView({block:'nearest',inline:'center'});
@@ -124,6 +131,7 @@ window.ArchiSpotterMap = (function () {
   function chooseSearch(item){
     clearSearch();if(searchInput)searchInput.value=item.place[({es:0,en:1,it:2}[document.documentElement.lang]||0)];
     show();if(!map)return;if(theme&&themesOf(item.place[0]).indexOf(theme)<0)showTheme(null);map.setView(item.pos,16);
+    wonders.eachLayer(function(marker){if(marker.getLatLng().distanceTo(L.latLng(item.pos))<3)marker.fire('click');});
     markers.eachLayer(function(marker){if(marker.getLatLng().distanceTo(L.latLng(item.pos))<3){
       /* A marker inside a group is shown first (the map zooms or spreads the group), then opened. */
       if(markers.zoomToShowLayer)markers.zoomToShowLayer(marker,function(){marker.fire('click');});else marker.fire('click');}});
@@ -154,7 +162,7 @@ window.ArchiSpotterMap = (function () {
   function showTrip(){
     tripMode=true;
     show();if(!map)return;
-    if(theme){theme=null;markers.clearLayers();allMarkers.forEach(function(m){markers.addLayer(m);});drawThemes();}
+    if(theme){theme=null;markers.clearLayers();wonders.clearLayers();allMarkers.forEach(function(m){layerOf(m).addLayer(m);});drawThemes();}
     if(tripLayer)map.removeLayer(tripLayer);
     tripLayer=L.layerGroup().addTo(map);
     var ids=window.ArchiSpotterStorage.read(window.ArchiSpotterStorage.keys.trip);
@@ -189,7 +197,7 @@ window.ArchiSpotterMap = (function () {
     set('#archi-map',['Mapa de monumentos de Dimmi','Dimmi monument map','Mappa dei monumenti di Dimmi'],'aria-label');
     drawThemes();
     if(map&&theme&&!tripMode){map.closePopup();themeStatus();}
-    else if(map){map.closePopup();if(!tripMode){var count=markers.getLayers().length;var catalog=window.ArchiSpotterData.countryCitySamples,total=Object.keys(catalog).reduce(function(sum,k){return sum+catalog[k].reduce(function(n,c){return n+c[4].length;},0);},0);set('#map-status',[count+' de '+total+' monumentos ubicados',count+' of '+total+' monuments mapped',count+' di '+total+' monumenti sulla mappa']);}else showTrip();}
+    else if(map){map.closePopup();if(!tripMode){var count=shown();var catalog=window.ArchiSpotterData.countryCitySamples,total=Object.keys(catalog).reduce(function(sum,k){return sum+catalog[k].reduce(function(n,c){return n+c[4].length;},0);},0);set('#map-status',[count+' de '+total+' monumentos ubicados',count+' of '+total+' monuments mapped',count+' di '+total+' monumenti sulla mappa']);}else showTrip();}
     set('#map-location-status',locationMarker?['Ubicación aproximada mostrada.','Approximate location shown.','Posizione approssimativa visualizzata.']:['','','']);
     if(searchInput&&searchInput.value&&!searchResults.hidden)updateSearch();
   }
