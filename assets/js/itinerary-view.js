@@ -95,7 +95,7 @@
     var w = words(l), pts = d.places.map(function (p) { return coord(p[0]); }).filter(Boolean);
     var h = add('div', '', parent, 'itin-day');
     h.style.setProperty('--day', color(d.index));
-    add('strong', w.day + ' ' + d.number, h);
+    add('strong', w.day + ' ' + d.number + (d.date ? ' · ' + d.date : ''), h);
     var hours = minutes >= 60 ? Math.floor(minutes / 60) + ' h' + (minutes % 60 ? ' ' + minutes % 60 + ' ' + w.min : '') : minutes + ' ' + w.min;
     var dist = km(pts);
     add('small', hours + ' ' + w.visit + (pts.length > 1 ? ' · ' + (Math.round(dist * 10) / 10).toLocaleString(['es', 'en', 'it'][idx(l)]) + ' ' + w.km : ''), h);
