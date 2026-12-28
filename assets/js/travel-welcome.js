@@ -44,11 +44,14 @@ function renderCalendar(section,l,idx){
 }
 var visitMinutes=(window.ArchiSpotterContentTables||{}).visitMinutes||{};
 function estimatedVisit(k){return visitMinutes[k]||60;}
-var plannedPlaces=new Map(),dailyHours=4;
-var visitWords={es:['¿Qué quieres visitar?','Selecciona los monumentos de cada ciudad.','Seleccionar todos','Quitar todos','Minutos de visita (estimados y editables)','Horas de visita por día','Días de visita estimados','Total','Volver a fechas','Selecciona al menos un monumento.','No incluye traslados, colas, comidas ni horarios de apertura.','Estimación inicial: 60 minutos por monumento; ajústala según tu visita.'],en:['What would you like to visit?','Select monuments in each city.','Select all','Clear all','Visit minutes (estimated and editable)','Sightseeing hours per day','Estimated sightseeing days','Total','Back to dates','Select at least one monument.','Excludes transfers, queues, meals and opening hours.','Initial estimate: 60 minutes per monument; adjust to your visit.'],it:['Cosa vuoi visitare?','Seleziona i monumenti di ogni città.','Seleziona tutti','Deseleziona tutti','Minuti di visita (stimati e modificabili)','Ore di visita al giorno','Giorni di visita stimati','Totale','Torna alle date','Seleziona almeno un monumento.','Esclude trasferimenti, code, pasti e orari di apertura.','Stima iniziale: 60 minuti per monumento; modifica secondo la visita.']};
+var plannedPlaces=new Map(),dailyHours=4,plannedCities=new Set();
+var visitWords={es:['¿Qué quieres visitar?','Te marcamos los más destacados de cada ciudad. Toca un monumento para agregarlo o quitarlo.','Seleccionar todos','Quitar todos','Minutos de visita (estimados y editables)','Horas de visita por día','Días de visita estimados','Total','Volver a fechas','Selecciona al menos un monumento.','No incluye traslados, colas, comidas ni horarios de apertura.','Estimación inicial: 60 minutos por monumento; ajústala según tu visita.'],en:['What would you like to visit?','We have picked the highlights of each city. Tap a monument to add or remove it.','Select all','Clear all','Visit minutes (estimated and editable)','Sightseeing hours per day','Estimated sightseeing days','Total','Back to dates','Select at least one monument.','Excludes transfers, queues, meals and opening hours.','Initial estimate: 60 minutes per monument; adjust to your visit.'],it:['Cosa vuoi visitare?','Abbiamo selezionato i luoghi più importanti di ogni città. Tocca un monumento per aggiungerlo o toglierlo.','Seleziona tutti','Deseleziona tutti','Minuti di visita (stimati e modificabili)','Ore di visita al giorno','Giorni di visita stimati','Totale','Torna alle date','Seleziona almeno un monumento.','Esclude trasferimenti, code, pasti e orari di apertura.','Stima iniziale: 60 minuti per monumento; modifica secondo la visita.']};
 var planItinerary=false;
 var itineraryWords={es:['Tu itinerario','Día','Ver itinerario','Volver a monumentos','Propuesta flexible, sin horarios fijos. No incluye traslados entre ciudades ni disponibilidad de entradas.','Ritmo tranquilo','Ritmo equilibrado'],en:['Your itinerary','Day','View itinerary','Back to monuments','Flexible suggestion, without fixed times. Excludes intercity travel and ticket availability.','Relaxed pace','Balanced pace'],it:['Il tuo itinerario','Giorno','Vedi itinerario','Torna ai monumenti','Proposta flessibile, senza orari fissi. Non include trasferimenti tra città né disponibilità dei biglietti.','Ritmo tranquillo','Ritmo equilibrato']};
-var itineraryPace=240;
+var itineraryPace=240,paceTouched=false;
+/* Trip length in days for fixed dates, else 0; and the date of the nth day of the trip. */
+function tripLength(){if(planDates.mode!=='fixed'||!planDates.start||!planDates.end)return 0;return Math.round((Date.parse(planDates.end)-Date.parse(planDates.start))/864e5)+1;}
+function tripDate(n){var d=new Date(planDates.start+'T12:00:00');d.setDate(d.getDate()+n);return d;}
 function geographicDays(key,places,pace){
  var coords=(window.ArchiSpotterMap||{}).coordinates||{};
  function distance(a,b){var x=coords[a[0]],y=coords[b[0]];if(!x||!y)return 1000;var rad=Math.PI/180,dlat=(y[0]-x[0])*rad,dlon=(y[1]-x[1])*rad,h=Math.sin(dlat/2)**2+Math.cos(x[0]*rad)*Math.cos(y[0]*rad)*Math.sin(dlon/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,h)));}
@@ -56,13 +59,24 @@ function geographicDays(key,places,pace){
     so the Parthenon and the Erechtheion share a day. */
  function split(order){var days=[],used=0,km=0;order.forEach(function(p){var minutes=estimatedVisit(key+'|'+p[0]),last=days[days.length-1];if(!last||used+minutes>pace){last=[];days.push(last);used=0;}if(last.length)km+=distance(last[last.length-1],p);last.push(p);used+=minutes;});
   days.forEach(function(a,i){days.forEach(function(b,j){if(j<=i)return;a.forEach(function(x){b.forEach(function(y){if(distance(x,y)<0.5)km+=1.5;});});});});return {days:days,km:km};}
- var best=null;
- function consider(order){var result=split(order);if(!best||result.days.length<best.days.length||(result.days.length===best.days.length&&result.km<best.km))best=result;}
+ var best=null,pool=[];
+ function consider(order){var result=split(order);result.order=order;pool.push(result);if(pool.length>60){pool.sort(rank);pool.length=30;}if(!best||rank(result,best)<0)best=result;}
+ function rank(a,b){return a.days.length-b.days.length||a.km-b.km;}
+ /* The greedy split fills the first days and leaves a short last one. With the number of days fixed, try every
+    cut of the best orders and keep the one with the shortest walk and the most even days (an hour off the
+    average costs like 600 m of walking). */
+ function balance(){if(!best||best.days.length<2)return best;var n=best.days.length;pool.sort(rank);var top=pool.filter(function(r){return r.days.length===n;}).slice(0,25),winner=null;
+  top.forEach(function(r){var order=r.order,m=order.map(function(p){return estimatedVisit(key+'|'+p[0]);}),total=m.reduce(function(a,b){return a+b;},0),mean=total/n;
+   (function cut(from,left,days){if(left===1){var rest=order.slice(from),mins=m.slice(from).reduce(function(a,b){return a+b;},0);if(!rest.length||mins>pace)return;var all=days.concat([rest]),km=0,off=0;
+     all.forEach(function(d,i){for(var k=1;k<d.length;k++)km+=distance(d[k-1],d[k]);off+=Math.abs(d.reduce(function(a,p){return a+estimatedVisit(key+'|'+p[0]);},0)-mean)/60*0.6;all.forEach(function(e,j){if(j<=i)return;d.forEach(function(x){e.forEach(function(y){if(distance(x,y)<0.5)km+=1.5;});});});});
+     if(!winner||km+off<winner.score)winner={days:all,score:km+off};return;}
+    var used=0;for(var end=from;end<order.length-left+1;end++){used+=m[end];if(used>pace)break;cut(end+1,left-1,days.concat([order.slice(from,end+1)]));}})(0,n,[]);});
+  return winner||best;}
  /* A route of Historia y patrimonio already walks these places in a good order: it is one more candidate. */
  (window.ArchiSpotterRouteData||[]).forEach(function(r){if(key!==r.country+'|'+r.city)return;var names=r.stops.map(function(st){return st.monument;});var inRoute=places.filter(function(p){return names.indexOf(p[0])>=0;}).sort(function(a,b){return names.indexOf(a[0])-names.indexOf(b[0]);});if(inRoute.length<2)return;consider(inRoute.concat(places.filter(function(p){return inRoute.indexOf(p)<0;})));});
  if(places.length<=8){function perm(prefix,rest){if(!rest.length){consider(prefix);return;}rest.forEach(function(p,i){perm(prefix.concat([p]),rest.slice(0,i).concat(rest.slice(i+1)));});}perm([],places);}
  else{places.forEach(function(start){var order=[start],rest=places.filter(function(p){return p!==start;});while(rest.length){var last=order[order.length-1],i=0;rest.forEach(function(p,j){if(distance(last,p)<distance(last,rest[i]))i=j;});order.push(rest.splice(i,1)[0]);}consider(order);});}
- return best?best.days:[];
+ best=balance();return best?best.days:[];
 }
 function selectedVisits(item){var prefix=item.country+'|'+item.city[0]+'|';return item.city[4].filter(function(p){return plannedPlaces.has(prefix+p[0]);});}
 var customDays=new Map(),editingItinerary=false;
@@ -70,14 +84,27 @@ function renderItinerary(section,l,idx){
  var w=itineraryWords[l],t={es:['Editar itinerario','Listo','Restaurar propuesta','Subir','Bajar','Mover al día anterior','Mover al día siguiente','Añadir día'],en:['Edit itinerary','Done','Restore suggestion','Move up','Move down','Move to previous day','Move to next day','Add day'],it:['Modifica itinerario','Fatto','Ripristina proposta','Sposta su','Sposta giù','Sposta al giorno precedente','Sposta al giorno successivo','Aggiungi giorno']}[l];
  var h=document.createElement('h3');h.className='planner-itinerary-heading';h.textContent=w[0];section.append(h);
  function button(label,fn,cls){var b=document.createElement('button');b.type='button';b.className=cls||'planner-country-toggle';b.textContent=label;b.onclick=fn;return b;}
- var modes=document.createElement('div');modes.className='planner-modes';[150,240].forEach(function(n,i){var b=button(w[5+i],function(){if(itineraryPace!==n){itineraryPace=n;customDays.clear();renderPlan();}});b.setAttribute('aria-pressed',String(itineraryPace===n));modes.append(b);});section.append(modes);
+ var modes=document.createElement('div');modes.className='planner-modes';[150,240].forEach(function(n,i){var b=button(w[5+i],function(){paceTouched=true;if(itineraryPace!==n){itineraryPace=n;customDays.clear();renderPlan();}});b.setAttribute('aria-pressed',String(itineraryPace===n));modes.append(b);});section.append(modes);
  section.append(button(t[editingItinerary?1:0],function(){editingItinerary=!editingItinerary;renderPlan();}));
  if(editingItinerary)section.append(button(t[2],function(){customDays.clear();renderPlan();}));
- var day=0;cities.filter(function(item){return planSelected.has(item.country+'|'+item.city[0]);}).forEach(function(item){var key=item.country+'|'+item.city[0],places=selectedVisits(item);if(!places.length)return;
- var signature=JSON.stringify([itineraryPace,places.map(function(p){return p[0];})]),entry=customDays.get(key);
- if(!entry||entry.signature!==signature){entry={signature:signature,days:geographicDays(key,places,itineraryPace)};customDays.set(key,entry);}
+ var chosen=cities.filter(function(item){return planSelected.has(item.country+'|'+item.city[0])&&selectedVisits(item).length;}),length=tripLength(),locale=['es-ES','en-GB','it-IT'][idx];
+ function plan(item,pace){var key=item.country+'|'+item.city[0],places=selectedVisits(item),signature=JSON.stringify([pace,places.map(function(p){return p[0];})]),entry=customDays.get(key);
+  if(!entry||entry.signature!==signature){entry={signature:signature,days:geographicDays(key,places,pace)};customDays.set(key,entry);}return entry;}
+ /* With fixed dates and no pace picked by hand, the relaxed pace is used whenever it fits in the trip. */
+ if(length&&!paceTouched){var relaxed=chosen.reduce(function(n,item){return n+geographicDays(item.country+'|'+item.city[0],selectedVisits(item),150).length;},0),want=relaxed<=length?150:240;if(want!==itineraryPace){itineraryPace=want;customDays.clear();}modes.querySelectorAll('button').forEach(function(b,i){b.setAttribute('aria-pressed',String([150,240][i]===itineraryPace));});}
+ var perCity=chosen.map(function(item){return plan(item,itineraryPace).days.length;}),needed=perCity.reduce(function(a,b){return a+b;},0),count=chosen.reduce(function(n,item){return n+selectedVisits(item).length;},0);
+ var S={es:['día','días','monumento','monumentos','días libres','día libre','Tu viaje dura','días y las visitas ocupan','Quita monumentos o elige el ritmo equilibrado.','de visitas'],en:['day','days','monument','monuments','free days','free day','Your trip lasts','days and the visits take','Remove monuments or choose the balanced pace.','of sightseeing'],it:['giorno','giorni','monumento','monumenti','giorni liberi','giorno libero','Il viaggio dura','giorni e le visite ne occupano','Togli monumenti o scegli il ritmo equilibrato.','di visite']}[l];
+ function nDays(n){return n+' '+S[n===1?0:1];}
+ var sum=document.createElement('div');sum.className='itin-summary';var top=document.createElement('strong');
+ if(length){var a=tripDate(0),z=tripDate(length-1),same=a.getMonth()===z.getMonth();top.textContent=(same?a.getDate():a.toLocaleDateString(locale,{day:'numeric',month:'short'}))+'–'+z.toLocaleDateString(locale,{day:'numeric',month:'short'})+' · '+nDays(length);}
+ else top.textContent=nDays(needed)+' '+S[9];
+ var line=document.createElement('span');line.textContent=chosen.map(function(item,i){return item.city[idx]+' '+perCity[i];}).join(' · ')+' · '+count+' '+S[count===1?2:3];sum.append(top,line);
+ if(length&&needed<length){var free=document.createElement('small');free.textContent=(length-needed)+' '+S[length-needed===1?5:4];sum.append(free);}
+ if(length&&needed>length){var warn=document.createElement('p');warn.className='itin-warn';warn.setAttribute('role','status');warn.textContent=S[6]+' '+length+' '+S[7]+' '+needed+'. '+S[8];sum.append(warn);}
+ modes.before(sum);
+ var day=0;chosen.forEach(function(item){var key=item.country+'|'+item.city[0],places=selectedVisits(item),entry=plan(item,itineraryPace);
  var groups=entry.days,card=document.createElement('article');card.className='planner-calendar-city itin-city';var title=document.createElement('h4');title.textContent=item.city[idx];card.append(title);
- var V=window.ArchiSpotterItineraryView,first=day,dayList=groups.map(function(g,d){return {places:g,index:first+d,number:first+d+1};}),stopNumber=0;
+ var V=window.ArchiSpotterItineraryView,first=day,dayList=groups.map(function(g,d){return {places:g,index:first+d,number:first+d+1,date:length?tripDate(first+d).toLocaleDateString(locale,{weekday:'short',day:'numeric',month:'short'}):''};}),stopNumber=0;
  if(V&&!editingItinerary)V.cityMap(card,dayList,l);
  function clean(){entry.days=groups.filter(function(g){return g.length;});renderPlan();}
  groups.forEach(function(group,d){day++;var minutes=group.reduce(function(n,p){return n+estimatedVisit(key+'|'+p[0]);},0),points=V?V.dayHeader(card,dayList[d],minutes,l):[];var list=document.createElement('div');list.className='itin-stops';group.forEach(function(p,j){stopNumber++;var li=V?V.stopRow(list,p,stopNumber,estimatedVisit(key+'|'+p[0]),l,dayList[d].index,editingItinerary?null:function(){V.openMonument(p,item.city,item.country,l,'travel');}):document.createElement('div');if(!V){li.textContent=p[idx];list.append(li);}if(editingItinerary){var controls=document.createElement('div');controls.className='planner-modes';function control(symbol,label,disabled,fn){var b=button(symbol,fn);b.title=label;b.setAttribute('aria-label',label+' · '+p[idx]);b.disabled=disabled;controls.append(b);}control('↑',t[3],j===0,function(){group.splice(j-1,0,group.splice(j,1)[0]);renderPlan();});control('↓',t[4],j===group.length-1,function(){group.splice(j+1,0,group.splice(j,1)[0]);renderPlan();});control('←',t[5],d===0,function(){groups[d-1].push(group.splice(j,1)[0]);clean();});control('→',t[6],false,function(){if(d===groups.length-1)groups.push([]);groups[d+1].push(group.splice(j,1)[0]);clean();});li.append(controls);}});card.append(list);if(V&&!editingItinerary&&points.length)V.walkLinks(card,points,l);});section.append(card);
@@ -90,6 +117,8 @@ function renderVisits(section,l,idx){
  cities.filter(function(item){return planSelected.has(item.country+'|'+item.city[0]);}).forEach(function(item){
  var card=document.createElement('article');card.className='planner-calendar-city';var title=document.createElement('h4');title.textContent=item.city[idx];card.append(title);
  var prefix=item.country+'|'+item.city[0]+'|',keys=item.city[4].map(function(place){return prefix+place[0];});
+ /* The first time a city gets here, its best-known monuments (the content lists them first) come already picked. */
+ if(!plannedCities.has(prefix)){plannedCities.add(prefix);if(!keys.some(function(k){return plannedPlaces.has(k);}))keys.slice(0,5).forEach(function(k){plannedPlaces.set(k,estimatedVisit(k));});}
  var actions=document.createElement('div');actions.className='planner-modes';[true,false].forEach(function(on,i){var b=document.createElement('button');b.type='button';b.textContent=w[2+i];b.onclick=function(){keys.forEach(function(k){if(on){if(!plannedPlaces.has(k))plannedPlaces.set(k,estimatedVisit(k));}else plannedPlaces.delete(k);});sync();};actions.append(b);});card.append(actions);
  /* A route of Historia y patrimonio in this city adds all its stops with one tap. */
  (window.ArchiSpotterRouteData||[]).filter(function(r){return r.country===item.country&&r.city===item.city[0];}).forEach(function(r){var stopKeys=r.stops.map(function(st){return prefix+st.monument;}).filter(function(k){return keys.indexOf(k)>=0;});if(!stopKeys.length)return;var rb=document.createElement('button');rb.type='button';rb.className='plan-route-add';function label(){var all=stopKeys.every(function(k){return plannedPlaces.has(k);});rb.textContent=(all?'✓ ':'＋ ')+({es:'Ruta',en:'Route',it:'Itinerario'})[l]+' «'+r.title[idx]+'» · '+stopKeys.length+' '+({es:'paradas',en:'stops',it:'tappe'})[l];rb.setAttribute('aria-pressed',String(all));}label();rb.onclick=function(){var all=stopKeys.every(function(k){return plannedPlaces.has(k);});stopKeys.forEach(function(k){if(all)plannedPlaces.delete(k);else if(!plannedPlaces.has(k))plannedPlaces.set(k,estimatedVisit(k));});sync();};routeButtons.push(label);card.append(rb);});
@@ -131,7 +160,7 @@ function renderDates(section,l,idx){
 var cancelWords={es:['Cancelar planificación','¿Quieres cancelar la planificación? Se perderán los destinos y fechas seleccionados.'],en:['Cancel planning','Cancel planning? Your selected destinations and dates will be lost.'],it:['Annulla pianificazione','Annullare la pianificazione? Le destinazioni e le date selezionate andranno perse.']};
 function cancelPlan(){
  if(!window.confirm(cancelWords[lang()][1]))return;
- customDays.clear();editingItinerary=false;planItinerary=false;itineraryPace=240;plannedPlaces.clear();dailyHours=4;planSelected.clear();planExpanded.clear();planReview=false;planDateReview=false;planMode='countries';planDates={mode:'flex',month:'',start:'',end:''};calendarMonth=0;
+ customDays.clear();editingItinerary=false;planItinerary=false;itineraryPace=240;plannedPlaces.clear();plannedCities.clear();paceTouched=false;dailyHours=4;planSelected.clear();planExpanded.clear();planReview=false;planDateReview=false;planMode='countries';planDates={mode:'flex',month:'',start:'',end:''};calendarMonth=0;
  active='';panel.hidden=true;body.replaceChildren();window.ArchiSpotterNavigation.showTab('explore');
 }
 function addCancel(section){var b=document.createElement('button');b.type='button';b.className='planner-cancel';b.textContent=cancelWords[lang()][0];b.onclick=cancelPlan;section.append(b);}
@@ -139,6 +168,11 @@ function renderPlan(){
  var sc=document.querySelector('.app-content'),previousTop=sc?sc.scrollTop:0;
  var l=lang(),idx={es:0,en:1,it:2}[l],w=planWords[l],tabs=planTabs[l];body.replaceChildren();if(window.ArchiSpotterItineraryView)window.ArchiSpotterItineraryView.clear();
  var section=document.createElement('section');section.className='planner-start';
+ /* Steps: where you are, and a tap on a done step goes back to it. */
+ var step=!planReview?0:!planDateReview?1:!planItinerary?2:3,steps=document.createElement('ol');steps.className='planner-steps';
+ ({es:['Destinos','Fechas','Visitas','Itinerario'],en:['Places','Dates','Visits','Itinerary'],it:['Mete','Date','Visite','Itinerario']})[l].forEach(function(name,i){var li=document.createElement('li');var b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=i>=step;if(i===step)b.setAttribute('aria-current','step');if(i<step)b.className='is-done';
+  b.onclick=function(){editingItinerary=false;planItinerary=i>=3;planDateReview=i>=2;planReview=i>=1;renderPlan();reveal(panel);};li.append(b);steps.append(li);});
+ section.append(steps);
  var heading=document.createElement('h3');heading.textContent=planReview?w[4]:w[0];if(planMode==='map'&&!planReview&&window.DimmiTripMap)heading.className='visually-hidden';section.append(heading);if(planSelected.size)addCancel(section);
  var intro=document.createElement('p');intro.textContent=planReview?'':w[1];if(planMode==='map'&&!planReview&&window.DimmiTripMap)intro.hidden=true;section.append(intro);
  function countryName(code){return ((window.ArchiSpotterData.countryNames||{})[code]||planCountryNames[code]||[code,code,code])[idx];}

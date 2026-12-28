@@ -872,3 +872,21 @@ html[data-theme="dark"] .trip-map{--map-sea:#120f0c;--map-land:#2a231d;--map-cou
 .trip-bar .planner-count{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #travel-preview .trip-bar .planner-next{width:auto;min-height:42px;padding:0 18px;white-space:nowrap}
 .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Planner: full-width buttons must not add the 4px side margin of other planner buttons (it pushed the page sideways) */
+#home .app-content{overflow-x:clip}
+#travel-preview .planner-next,#travel-preview .planner-country-toggle,#travel-preview .planner-cancel{margin-left:0;margin-right:0}
+#travel-preview .planner-calendar-city dd a:not([class]){color:var(--fg-a84e30)}
+#travel-preview .planner-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 14px;padding:0;list-style:none;counter-reset:step}
+#travel-preview .planner-steps li{counter-increment:step;min-width:0}
+#travel-preview .planner-steps button{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;margin:0;padding:0 0 2px;border:0;border-radius:0;background:none;color:var(--fg-75634f);font:500 11.5px/1.2 Inter,sans-serif;opacity:1}
+#travel-preview .planner-steps button::before{content:counter(step);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ln-c8b79f);background:var(--bg-fff8ef);font:600 12px Inter,sans-serif}
+#travel-preview .planner-steps button.is-done{color:var(--fg-4e583b);cursor:pointer}
+#travel-preview .planner-steps button.is-done::before{content:'✓';background:#626c43;border-color:var(--ln-626c43);color:#fff}
+#travel-preview .planner-steps button[aria-current=step]{color:var(--fg-3d2a1e);font-weight:700}
+#travel-preview .planner-steps button[aria-current=step]::before{background:#a84e30;border-color:var(--ln-a84e30);color:#fff}
+#travel-preview .itin-summary{display:grid;gap:3px;margin:4px 0 10px;padding:12px 14px;border-radius:14px;background:var(--bg-fff8ef);border:1px solid var(--ln-e5d5c2)}
+#travel-preview .itin-summary strong{font:600 19px/1.25 Fraunces,Georgia,serif;color:var(--fg-3d2a1e)}
+#travel-preview .itin-summary span{font:500 13px/1.4 Inter,sans-serif;color:var(--fg-543b2b)}
+#travel-preview .itin-summary small{font:400 12.5px/1.4 Inter,sans-serif;color:var(--fg-4e583b)}
+#travel-preview .itin-summary .itin-warn{margin:4px 0 0;font:500 12.5px/1.4 Inter,sans-serif;color:var(--fg-a84e30)}
