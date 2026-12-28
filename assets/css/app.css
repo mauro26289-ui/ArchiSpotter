@@ -890,3 +890,14 @@ html[data-theme="dark"] .trip-map{--map-sea:#120f0c;--map-land:#2a231d;--map-cou
 #travel-preview .itin-summary span{font:500 13px/1.4 Inter,sans-serif;color:var(--fg-543b2b)}
 #travel-preview .itin-summary small{font:400 12.5px/1.4 Inter,sans-serif;color:var(--fg-4e583b)}
 #travel-preview .itin-summary .itin-warn{margin:4px 0 0;font:500 12.5px/1.4 Inter,sans-serif;color:var(--fg-a84e30)}
+
+#travel-preview .itin-edit{grid-column:1/-1;display:flex;gap:6px;align-items:center}
+#travel-preview .itin-edit-btn{flex:0 0 44px;width:44px;height:40px;margin:0;padding:0;border-radius:10px;font:600 16px Inter,sans-serif}
+#travel-preview .itin-edit-btn:disabled{opacity:.35}
+#travel-preview .itin-move{flex:1;min-width:0;height:40px;padding:0 10px;border:1px solid var(--ln-626c43);border-radius:10px;background:var(--bg-fff8ef);color:var(--fg-543b2b);font:500 13px Inter,sans-serif}
+#travel-preview .itin-transfer{display:grid;gap:4px;margin:12px 0;padding:12px 14px;border:1px dashed var(--ln-c8b79f);border-radius:14px}
+#travel-preview .itin-transfer strong{font:600 15px/1.3 Inter,sans-serif;color:var(--fg-3d2a1e)}
+#travel-preview .itin-transfer small{font:400 12.5px/1.4 Inter,sans-serif;color:var(--fg-75634f)}
+
+#travel-preview .itin-closed{display:block;margin-top:3px;font:500 11.5px/1.35 Inter,sans-serif;color:var(--fg-75634f);text-decoration:underline dotted}
+#travel-preview .itin-closed.is-clash{color:var(--fg-a84e30);font-weight:600}
