@@ -17,7 +17,7 @@
     var s = {countryNames: {}, countryIntros: {}, countryCovers: {}, countryCitySamples: {}, editorial: {}, practical: {},
       photoPairs: {}, ownPhotos: {}, meta: {}, coordinates: {}, official: {}, cityGuides: {}, cityFood: {}, cityCovers: {},
       climate: {}, foodCatalog: {}, foodPlaces: {}, splendor: {}, audioIds: {}, newAudioIds: {}, photoTitles: {},
-      captions: {}, hotelPrices: {}, provisionalSeason: {}, measuredSeason: {}, visitMinutes: {}, cardPhotos: {}, tags: {}};
+      captions: {}, hotelPrices: {}, provisionalSeason: {}, measuredSeason: {}, visitMinutes: {}, closedDays: {}, cardPhotos: {}, tags: {}};
     function put(target, k, v) { if (v !== undefined) s[target][k] = v; }
     var byId = {}, countryOf = {};
     cities.forEach(function (c) {
@@ -44,6 +44,7 @@
         put('ownPhotos', n, m.ownPhotos); put('meta', n, m.meta && [three(m.meta)]); put('coordinates', n, m.coordinates);
         put('official', n, m.official); put('splendor', n, m.splendor); put('photoTitles', n, m.photoTitle); put('tags', n, m.tags);
         put('visitMinutes', key + '|' + n, m.visitMinutes);
+        put('closedDays', key + '|' + n, m.closed);
         if (m.audio) { s.audioIds[n] = m.audio.id; if (m.audio.recent) s.newAudioIds[m.audio.id] = true; }
       });
     });
@@ -159,7 +160,7 @@
   // tables the modules read when they start (subtitles, audio, photo titles, tourism figures)
   root.ArchiSpotterContentTables = {meta: s.meta, official: s.official, audioIds: s.audioIds, newAudioIds: s.newAudioIds,
     photoTitles: s.photoTitles, captions: s.captions, hotelPrices: s.hotelPrices, provisionalSeason: s.provisionalSeason,
-    measuredSeason: s.measuredSeason, visitMinutes: s.visitMinutes};
+    measuredSeason: s.measuredSeason, visitMinutes: s.visitMinutes, closedDays: s.closedDays};
 
   /* Countries the home page does not list in its HTML get a card: its own photo (with the credit shown on the
      country page) or else the first photo of one of its monuments. */
