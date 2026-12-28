@@ -922,3 +922,14 @@ html[data-theme="dark"] .trip-map{--map-sea:#120f0c;--map-land:#2a231d;--map-cou
 #travel-preview .itin-export strong{font:600 17px/1.25 Fraunces,Georgia,serif;color:var(--fg-3d2a1e)}
 #travel-preview .itin-export-btn{min-height:44px}
 #travel-preview .itin-export-status{margin:0;font:500 12.5px/1.4 Inter,sans-serif;color:var(--fg-4e583b)}
+
+/* Month cards: short rows, sources folded */
+#travel-preview .planner-calendar-city dl{grid-template-columns:auto 1fr;row-gap:6px}
+#travel-preview .planner-sources{margin-top:2px;font:400 11.5px/1.45 Inter,sans-serif;color:var(--fg-75634f)}
+#travel-preview .planner-sources summary{cursor:pointer;font:600 12px Inter,sans-serif;color:var(--fg-4e583b);list-style-position:inside}
+#travel-preview .planner-sources p{margin:6px 0 0}
+#travel-preview .planner-sources small{font:inherit;color:inherit}
+#travel-preview .planner-sources a{color:var(--fg-4e583b)}
+/* The step's main button stays in reach at the bottom while the step scrolls */
+#travel-preview .planner-start>.planner-next{position:sticky;bottom:10px;z-index:6;box-shadow:0 6px 18px rgba(61,42,30,.28)}
+#travel-preview .planner-start>.planner-next:disabled{position:static;box-shadow:none}
