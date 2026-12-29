@@ -1,6 +1,7 @@
-/* Home page: three sections that change and show the best of the app at first sight.
+/* Home page: sections that change and show the best of the app at first sight.
    - "Monumento del día": one monument a day (same for everyone that day), with its curiosity.
    - "Viaja en el tiempo": every "Esplendor" reconstruction, with the picture of then sweeping over today's.
+   - "Cerca de ti": the monuments next to the user, with a 20-second taste of their audio guide.
    - "¿Adónde ir en <mes>?": cities with the most pleasant climate this month and their season, from the official
      season figures and the WMO climate normals the planner already uses (their sources are listed below the cards). */
 (function () {
@@ -8,15 +9,15 @@
   var anchor = document.getElementById('travel-destinations-title');
   if (!root || !anchor) return;
   var WORDS = {
-    es: {day: 'Monumento del día', see: 'Ver monumento', audio: 'Audioguía', splendor: 'Esplendor', today: 'Hoy',
+    es: {day: 'Monumento del día', see: 'Ver monumento', audio: 'Audioguía', splendor: 'Esplendor', today: 'Hoy', listen: 'Escuchar 20 s', stop: 'Detener', audioErr: 'No se pudo reproducir', near: 'Cerca de ti', nearSub: '¿Estás de viaje? Mira qué monumentos tienes al lado y escucha su audioguía.', nearBtn: 'Buscar lo que tengo cerca', nearWait: 'Buscando tu ubicación…', nearDenied: 'Sin permiso de ubicación. Puedes activarlo en los ajustes del teléfono.', nearFail: 'No se pudo obtener tu ubicación.', nearNone: 'No hay monumentos de Dimmi cerca. El más cercano es ', at: 'a ', here: 'Estás aquí',
       time: 'Viaja en el tiempo', timeSub: 'Así se veían, comparados con hoy. Toca uno para verlo entero.',
       go: '¿Adónde ir en ', goSub: 'Las ciudades con el clima más agradable este mes, y cuánta gente las visita.', low: 'Temporada baja', mid: 'Temporada media', high: 'Temporada alta',
       night: ' / noche', sources: 'Fuentes', season: 'Temporada', climate: 'Clima', hotel: 'Alojamiento', max: 'máx. '},
-    en: {day: 'Monument of the day', see: 'See monument', audio: 'Audio guide', splendor: 'Glory', today: 'Today',
+    en: {day: 'Monument of the day', see: 'See monument', audio: 'Audio guide', splendor: 'Glory', today: 'Today', listen: 'Listen 20 s', stop: 'Stop', audioErr: 'Could not play', near: 'Near you', nearSub: 'Travelling? See which monuments are next to you and hear their audio guide.', nearBtn: 'Find what is near me', nearWait: 'Finding your location…', nearDenied: 'No location permission. You can allow it in your phone settings.', nearFail: 'Unable to get your location.', nearNone: 'No Dimmi monuments nearby. The closest is ', at: '', here: 'You are here',
       time: 'Travel back in time', timeSub: 'How they looked, compared with today. Tap one to see it whole.',
       go: 'Where to go in ', goSub: 'The cities with the most pleasant weather this month, and how busy they are.', low: 'Low season', mid: 'Mid season', high: 'High season',
       night: ' / night', sources: 'Sources', season: 'Season', climate: 'Climate', hotel: 'Hotels', max: 'max '},
-    it: {day: 'Monumento del giorno', see: 'Vedi il monumento', audio: 'Audioguida', splendor: 'Splendore', today: 'Oggi',
+    it: {day: 'Monumento del giorno', see: 'Vedi il monumento', audio: 'Audioguida', splendor: 'Splendore', today: 'Oggi', listen: 'Ascolta 20 s', stop: 'Ferma', audioErr: 'Impossibile riprodurre', near: 'Vicino a te', nearSub: 'Sei in viaggio? Guarda quali monumenti hai accanto e ascolta la loro audioguida.', nearBtn: 'Cerca cosa ho vicino', nearWait: 'Ricerca della posizione…', nearDenied: 'Nessun permesso di posizione. Puoi attivarlo nelle impostazioni del telefono.', nearFail: 'Impossibile ottenere la posizione.', nearNone: 'Nessun monumento di Dimmi vicino. Il più vicino è ', at: 'a ', here: 'Sei qui',
       time: 'Viaggia nel tempo', timeSub: 'Com’erano, a confronto con oggi. Toccane uno per vederlo intero.',
       go: 'Dove andare a ', goSub: 'Le città con il clima più piacevole questo mese, e quanta gente le visita.', low: 'Bassa stagione', mid: 'Media stagione', high: 'Alta stagione',
       night: ' / notte', sources: 'Fonti', season: 'Stagione', climate: 'Clima', hotel: 'Alloggio', max: 'max '}
@@ -55,6 +56,84 @@
   function today() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); }
   function hash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
+  /* 20-second taste of a monument's audio guide, in the app's language (Spanish if that one is missing). */
+  var sample = new Audio(), sampleButton = null, sampleTimer = null;
+  sample.preload = 'none';
+  function stopSample() {
+    clearTimeout(sampleTimer); sample.pause();
+    if (sampleButton) { sampleButton.textContent = '🎧 ' + WORDS[lang()].listen; sampleButton.setAttribute('aria-pressed', 'false'); }
+    sampleButton = null;
+  }
+  function listen(button, name) {
+    var id = ((window.ArchiSpotterContentTables || {}).audioIds || {})[name], l = lang(), w = WORDS[l];
+    if (sampleButton === button) { stopSample(); return; }
+    stopSample();
+    if (!id || !window.ArchiSpotterAudioUrl) return;
+    sampleButton = button; button.textContent = '■ ' + w.stop; button.setAttribute('aria-pressed', 'true');
+    var tried = l;
+    sample.onerror = function () {
+      if (tried !== 'es') { tried = 'es'; sample.src = window.ArchiSpotterAudioUrl(id, 'es'); sample.play().catch(function () {}); return; }
+      if (sampleButton === button) { stopSample(); button.textContent = w.audioErr; }
+    };
+    sample.src = window.ArchiSpotterAudioUrl(id, l);
+    sample.currentTime = 0;
+    sample.play().then(function () { sampleTimer = setTimeout(stopSample, 20000); }, function () {});
+  }
+  function listenButton(name, parent) {
+    if (!((window.ArchiSpotterContentTables || {}).audioIds || {})[name]) return null;
+    var b = el('button', 'home-listen', '🎧 ' + WORDS[lang()].listen, parent); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+    b.onclick = function (e) { e.stopPropagation(); listen(b, name); };
+    return b;
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stopSample(); });
+  document.addEventListener('archispotter:tab', stopSample);
+
+  /* "Cerca de ti": the location is asked only when the button is tapped and is not kept. */
+  function km(a, b) {
+    var r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  function distance(d, l) {
+    var f = new Intl.NumberFormat(l, {maximumFractionDigits: d < 10 ? 1 : 0});
+    return d < 1 ? Math.round(d * 1000 / 10) * 10 + ' m' : f.format(d) + ' km';
+  }
+  function nearMe(all, l, i) {
+    var coords = window.ArchiSpotterMonumentCoordinates || {}, w = WORDS[l];
+    if (!navigator.geolocation) return null;
+    var sec = el('section', 'home-near');
+    el('h2', null, '📍 ' + w.near, sec); el('p', 'home-sub', w.nearSub, sec);
+    var go = el('button', 'home-near-go', w.nearBtn, sec); go.type = 'button';
+    var status = el('p', 'home-near-status', null, sec); status.setAttribute('aria-live', 'polite');
+    var list = el('div', 'home-near-list', null, sec);
+    go.onclick = function () {
+      status.textContent = w.nearWait; go.disabled = true;
+      navigator.geolocation.getCurrentPosition(function (p) {
+        go.disabled = false; status.textContent = '';
+        var here = [p.coords.latitude, p.coords.longitude];
+        var near = Object.keys(all).filter(function (n) { return Array.isArray(coords[n]); })
+          .map(function (n) { return {n: n, d: km(here, coords[n])}; }).sort(function (a, b) { return a.d - b.d; });
+        list.replaceChildren();
+        if (!near.length) return;
+        if (near[0].d > 50) {
+          var m0 = all[near[0].n];
+          status.textContent = w.nearNone + m0.place[i] + ' (' + m0.city[i] + '), ' + w.at + distance(near[0].d, l) + '.';
+          return;
+        }
+        near.filter(function (x) { return x.d <= 50; }).slice(0, 6).forEach(function (x) {
+          var m = all[x.n], row = el('div', 'home-near-row', null, list);
+          var open1 = el('button', 'home-near-open', null, row); open1.type = 'button';
+          var src = firstPhoto(m.place); if (src) open1.append(photo(document.createElement('img'), src));
+          var t = el('span', null, null, open1); el('b', null, m.place[i], t); el('small', null, (x.d < 0.08 ? w.here : w.at + distance(x.d, l)) + ' · ' + m.city[i], t);
+          open1.onclick = function () { stopSample(); open(m); };
+          listenButton(x.n, row);
+        });
+      }, function (e) { go.disabled = false; status.textContent = e.code === 1 ? w.nearDenied : w.nearFail; },
+      {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+    };
+    return sec;
+  }
+
   function daily(all, l, i) {
     var editorial = window.ArchiSpotterEditorial || {}, tables = window.ArchiSpotterContentTables || {};
     var names = Object.keys(all).filter(function (n) { return firstPhoto(all[n].place); })
@@ -80,11 +159,12 @@
     fill();
     if (curiosity.hidden && window.DimmiContentAdapter && window.DimmiContentAdapter.load) window.DimmiContentAdapter.load(name).then(fill);
     var chips = el('div', 'home-chips', null, text);
-    if ((tables.audioIds || {})[name]) el('span', 'home-chip', '🎧 ' + w.audio, chips);
     var hasSplendor = !!(window.ArchiSpotterSplendorData || {})[name];
     if (hasSplendor) el('span', 'home-chip is-splendor', '✦ ' + w.splendor, chips);
-    var go = el('button', 'home-day-open', w.see + ' →', text); go.type = 'button';
-    go.onclick = function () { open(m); };
+    var buttons = el('div', 'home-day-buttons', null, text);
+    var go = el('button', 'home-day-open', w.see + ' →', buttons); go.type = 'button';
+    go.onclick = function () { stopSample(); open(m); };
+    listenButton(name, buttons);
     return card;
   }
 
@@ -169,8 +249,8 @@
 
   function render() {
     var l = lang(), i = {es: 0, en: 1, it: 2}[l], all = monuments();
-    box.replaceChildren();
-    [daily(all, l, i), timeTravel(all, l, i), whereToGo(all, l, i)].forEach(function (s) { if (s) box.append(s); });
+    stopSample(); box.replaceChildren();
+    [daily(all, l, i), nearMe(all, l, i), timeTravel(all, l, i), whereToGo(all, l, i)].forEach(function (s) { if (s) box.append(s); });
   }
   function start() {
     render();
