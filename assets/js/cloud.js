@@ -23,7 +23,7 @@ window.DimmiCloud = (function () {
       leave: 'Dejar de compartir', leaveAsk: '¿Dejar de compartir este viaje? Te quedas con una copia en tu teléfono; los demás lo siguen teniendo.',
       synced: 'Al día', saving: 'Guardando…', offline: 'Sin conexión: se guardará cuando vuelva',
       inviteText: 'Súmate a mi viaje en Dimmi: abre el link y entra con tu email.', copied: 'Link copiado', joined: 'Te sumaste al viaje', badInvite: 'La invitación ya no es válida. Pide una nueva.',
-      replaceAsk: 'Te invitaron a un viaje compartido. ¿Reemplazar tu viaje actual por ese?', adoptAsk: 'Tu cuenta tiene un viaje compartido. ¿Reemplazar el viaje de este dispositivo por ese?',
+      replace: 'Reemplazar', replaceAsk: 'Te invitaron a un viaje compartido. ¿Reemplazar tu viaje actual por ese?', adoptAsk: 'Tu cuenta tiene un viaje compartido. ¿Reemplazar el viaje de este dispositivo por ese?',
       sheetTitle: 'Entra a Dimmi', sheetShare: 'Para compartir el viaje necesitas una cuenta. Es gratis y no usa contraseña.', sheetJoin: 'Te invitaron a un viaje. Entra para sumarte: es gratis y no usa contraseña.', sheetPlain: 'Te mandamos un código por email. No usa contraseña.',
       email: 'Tu email', sendCode: 'Mandarme el código', codeSent: 'Te mandamos un código a {email}. Escríbelo aquí:', code: 'Código', enter: 'Entrar', otherEmail: 'Usar otro email',
       nameTitle: '¿Cómo te llamas?', nameText: 'Así te verán las personas con las que compartas un viaje.', name: 'Tu nombre', save: 'Guardar', cancel: 'Cancelar', someone: 'alguien',
@@ -37,7 +37,7 @@ window.DimmiCloud = (function () {
       leave: 'Stop sharing', leaveAsk: 'Stop sharing this trip? You keep a copy on your phone; the others still have it.',
       synced: 'Up to date', saving: 'Saving…', offline: 'Offline: it will be saved when you are back',
       inviteText: 'Join my trip on Dimmi: open the link and sign in with your email.', copied: 'Link copied', joined: 'You joined the trip', badInvite: 'The invitation is no longer valid. Ask for a new one.',
-      replaceAsk: 'You were invited to a shared trip. Replace your current trip with it?', adoptAsk: 'Your account has a shared trip. Replace the trip on this device with it?',
+      replace: 'Replace', replaceAsk: 'You were invited to a shared trip. Replace your current trip with it?', adoptAsk: 'Your account has a shared trip. Replace the trip on this device with it?',
       sheetTitle: 'Sign in to Dimmi', sheetShare: 'To share the trip you need an account. It is free and has no password.', sheetJoin: 'You were invited to a trip. Sign in to join: it is free and has no password.', sheetPlain: 'We will email you a code. No password needed.',
       email: 'Your email', sendCode: 'Send me the code', codeSent: 'We sent a code to {email}. Type it here:', code: 'Code', enter: 'Sign in', otherEmail: 'Use another email',
       nameTitle: 'What is your name?', nameText: 'This is how the people you share a trip with will see you.', name: 'Your name', save: 'Save', cancel: 'Cancel', someone: 'someone',
@@ -51,7 +51,7 @@ window.DimmiCloud = (function () {
       leave: 'Smetti di condividere', leaveAsk: 'Smettere di condividere questo viaggio? Tieni una copia sul telefono; gli altri continuano ad averlo.',
       synced: 'Aggiornato', saving: 'Salvataggio…', offline: 'Offline: verrà salvato quando torni online',
       inviteText: 'Unisciti al mio viaggio su Dimmi: apri il link e accedi con la tua email.', copied: 'Link copiato', joined: 'Ti sei unito al viaggio', badInvite: 'L’invito non è più valido. Chiedine uno nuovo.',
-      replaceAsk: 'Ti hanno invitato a un viaggio condiviso. Sostituire il tuo viaggio attuale con quello?', adoptAsk: 'Il tuo account ha un viaggio condiviso. Sostituire il viaggio di questo dispositivo con quello?',
+      replace: 'Sostituisci', replaceAsk: 'Ti hanno invitato a un viaggio condiviso. Sostituire il tuo viaggio attuale con quello?', adoptAsk: 'Il tuo account ha un viaggio condiviso. Sostituire il viaggio di questo dispositivo con quello?',
       sheetTitle: 'Accedi a Dimmi', sheetShare: 'Per condividere il viaggio serve un account. È gratis e senza password.', sheetJoin: 'Ti hanno invitato a un viaggio. Accedi per unirti: è gratis e senza password.', sheetPlain: 'Ti mandiamo un codice via email. Nessuna password.',
       email: 'La tua email', sendCode: 'Mandami il codice', codeSent: 'Abbiamo mandato un codice a {email}. Scrivilo qui:', code: 'Codice', enter: 'Accedi', otherEmail: 'Usa un’altra email',
       nameTitle: 'Come ti chiami?', nameText: 'Così ti vedranno le persone con cui condividi un viaggio.', name: 'Il tuo nome', save: 'Salva', cancel: 'Annulla', someone: 'qualcuno',
@@ -64,10 +64,7 @@ window.DimmiCloud = (function () {
     if (parent) parent.appendChild(e); return e;
   }
   function button(text, cls, parent, onclick) { var b = el('button', cls, text, parent); b.type = 'button'; b.onclick = onclick; return b; }
-  function toast(text) {
-    var t = el('div', 'share-toast', text, document.body); t.setAttribute('role', 'status');
-    setTimeout(function () { t.remove(); }, 2600);
-  }
+  function toast(text) { window.DimmiDialog.notice(text); }
   function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (_) { return null; } }
   function keep(key, v) { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} }
   function base() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
@@ -257,7 +254,7 @@ window.DimmiCloud = (function () {
       var link = base() + '?join=' + encodeURIComponent(r.data), t = w();
       if (navigator.share) return navigator.share({title: 'Dimmi', text: t.inviteText, url: link}).catch(function () {});
       if (navigator.clipboard) return navigator.clipboard.writeText(t.inviteText + ' ' + link).then(function () { toast(t.copied); });
-      window.prompt(t.inviteText, link);
+      window.DimmiDialog.notice(link);
     }).catch(function (e) { toast(message(e)); });
   }
   function join(code) {
@@ -271,19 +268,25 @@ window.DimmiCloud = (function () {
           if (x.error) throw x.error;
           var sh = shared(), snap = S.snapshot();
           var mine = (snap.plan && snap.plan.cities && snap.plan.cities.length) || snap.trip.length;
-          if (mine && (!sh || sh.id !== id) && !window.confirm(w().replaceAsk)) return;
-          var next = {id: id, user: u.id, version: 0, base: []};
-          takeRemote(x.data, next); listen(); renderTrip(); toast(w().joined);
-          if (window.ArchiSpotterNavigation && window.ArchiSpotterNavigation.showTab) window.ArchiSpotterNavigation.showTab('trip');
+          var ask = mine && (!sh || sh.id !== id) ? window.DimmiDialog.confirm(w().replaceAsk, {ok: w().replace}) : Promise.resolve(true);
+          return ask.then(function (yes) {
+            if (!yes) return;
+            var next = {id: id, user: u.id, version: 0, base: []};
+            takeRemote(x.data, next); listen(); renderTrip(); toast(w().joined);
+            if (window.ArchiSpotterNavigation && window.ArchiSpotterNavigation.showTab) window.ArchiSpotterNavigation.showTab('trip');
+          });
         });
       });
     }).catch(function (e) { toast(message(e)); }).then(function () { joining = false; if (!shared()) adopt(); });
   }
   function leave() {
-    var sh = shared(); if (!sh || !window.confirm(w().leaveAsk)) return;
-    client.rpc('leave_trip', {trip: sh.id}).then(function (r) {
-      if (r.error) throw r.error;
-      setShared(null); stopChannel(); renderTrip();
+    var sh = shared(); if (!sh) return;
+    window.DimmiDialog.confirm(w().leaveAsk, {ok: w().leave, danger: true}).then(function (yes) {
+      if (!yes) return;
+      return client.rpc('leave_trip', {trip: sh.id}).then(function (r) {
+        if (r.error) throw r.error;
+        setShared(null); stopChannel(); renderTrip();
+      });
     }).catch(function (e) { toast(message(e)); });
   }
 
@@ -335,8 +338,12 @@ window.DimmiCloud = (function () {
         if (!x.data || shared() || joining) return;
         var snap = S.snapshot(), mine = (snap.plan && snap.plan.cities && snap.plan.cities.length) || snap.trip.length;
         var same = JSON.stringify(strings(x.data.monuments).slice().sort()) === JSON.stringify(snap.trip.slice().sort());
-        if (mine && !same && !window.confirm(w().adoptAsk)) { keep(DECLINED, m.trip_id); return; }
-        takeRemote(x.data, {id: m.trip_id, user: user.id, version: 0, base: []}); listen(); renderTrip();
+        var ask = mine && !same ? window.DimmiDialog.confirm(w().adoptAsk, {ok: w().replace}) : Promise.resolve(true);
+        return ask.then(function (yes) {
+          if (!yes) { keep(DECLINED, m.trip_id); return; }
+          if (shared()) return;
+          takeRemote(x.data, {id: m.trip_id, user: user.id, version: 0, base: []}); listen(); renderTrip();
+        });
       });
     }).catch(function () {});
   }
@@ -347,12 +354,16 @@ window.DimmiCloud = (function () {
     client.auth.signOut().then(function () { toast(w().signedOut); renderAll(); });
   }
   function deleteAccount() {
-    if (!client || !window.confirm(w().delAsk)) return;
-    client.rpc('delete_my_account').then(function (r) {
-      if (r.error) throw r.error;
-      stopChannel(); keep(SHARED, null); keep(LINKED, null);
-      return client.auth.signOut({scope: 'local'}).then(function () { toast(w().deleted); renderAll(); });
+    if (!client) return;
+    window.DimmiDialog.confirm(w().delAsk, {ok: w().del, danger: true}).then(function (yes) {
+      if (!yes) return;
+      return client.rpc('delete_my_account').then(deleted);
     }).catch(function (e) { toast(message(e)); });
+  }
+  function deleted(r) {
+    if (r.error) throw r.error;
+    stopChannel(); keep(SHARED, null); keep(LINKED, null);
+    return client.auth.signOut({scope: 'local'}).then(function () { toast(w().deleted); renderAll(); });
   }
   function download() {
     if (!user || !client) return;

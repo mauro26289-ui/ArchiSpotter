@@ -103,6 +103,8 @@
       if (!window.ArchiSpotterStorage.write('archispotter_preview_trip', saved)) return;
       document.dispatchEvent(new CustomEvent('archispotter:saved-change'));
       label();
+      var l = {es: 0, en: 1, it: 2}[document.documentElement.lang] || 0;
+      window.DimmiDialog.notice('«' + (r.title[l] || r.title[0]) + '» ' + (on ? ['quitada de Mi viaje', 'removed from My trip', 'tolto da Il mio viaggio'] : ['agregada a Mi viaje', 'added to My trip', 'aggiunto a Il mio viaggio'])[l]);
     };
     label();
     var pts = r.stops.map(function (s) { return s.at.join(','); });
