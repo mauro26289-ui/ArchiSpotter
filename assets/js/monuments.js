@@ -129,6 +129,7 @@ window.ArchiSpotterMonuments = (function () {
       }
       document.getElementById('monument-favorite').addEventListener('click',function(){toggleMonument('archispotter_preview_favorites');});
       document.getElementById('monument-trip').addEventListener('click',function(){toggleMonument('archispotter_preview_trip');});
+      document.addEventListener('archispotter:saved-change',updateMonumentActions);  // also changes made elsewhere (a sync)
       var detailsFailed=false;
       function openMonument(place,city) {
         selectedMonument=place; selectedMonumentCity=city; detailsFailed=false;

@@ -4,7 +4,7 @@
    Shown once; Ajustes > "Ver la presentación" shows it again. Not shown to automated browsers (the test scripts),
    unless the address has ?onboarding=1. */
 window.DimmiOnboarding = (function () {
-  var DONE = 'dimmi_onboarded', LIKES = 'dimmi_interests';
+  var DONE = 'dimmi_onboarded';   // the interests are kept by storage.js ('dimmi_interests')
   var THEMES = ['romans', 'greeks', 'egyptians', 'wonders', 'medieval', 'renaissance', 'islamic', 'temples', 'palaces', 'castles', 'modern'];
   var WORDS = {
     es: {skip: 'Saltar', next: 'Siguiente', start: 'Empezar a explorar', again: 'Ver la presentación',
@@ -31,7 +31,7 @@ window.DimmiOnboarding = (function () {
   }
   function get(key, fallback) { try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (_) { return fallback; } }
   function set(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} }
-  function interests() { var v = get(LIKES, []); return Array.isArray(v) ? v.filter(function (t) { return typeof t === 'string'; }) : []; }
+  function interests() { var v = window.ArchiSpotterStorage.value('interests'); return Array.isArray(v) ? v.filter(function (t) { return typeof t === 'string'; }) : []; }
 
   /* Pictures of the screens: a reconstruction, a monument, a city. */
   function pictures() {
@@ -47,7 +47,7 @@ window.DimmiOnboarding = (function () {
 
   var root = null, step = 0, chosen = [];
   function close() {
-    set(DONE, 1); set(LIKES, chosen);
+    set(DONE, 1); window.ArchiSpotterStorage.setValue('interests', chosen);
     if (root) { root.remove(); root = null; }
     document.body.classList.remove('onboarding-open');
     document.dispatchEvent(new CustomEvent('dimmi:interests'));
