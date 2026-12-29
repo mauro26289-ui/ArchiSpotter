@@ -22,8 +22,8 @@ window.DimmiCloud = (function () {
       invite: 'Invitar a alguien', inviteMore: 'Invitar a alguien más', shared: 'Viaje compartido', with: 'Con {names}', alone: 'Todavía no se sumó nadie. Mándale la invitación a quien viaja contigo.',
       leave: 'Dejar de compartir', leaveAsk: '¿Dejar de compartir este viaje? Te quedas con una copia en tu teléfono; los demás lo siguen teniendo.',
       synced: 'Al día', saving: 'Guardando…', offline: 'Sin conexión: se guardará cuando vuelva',
-      inviteText: 'Súmate a mi viaje en Dimmi', copied: 'Link copiado', joined: 'Te sumaste al viaje', badInvite: 'La invitación ya no es válida. Pide una nueva.',
-      replaceAsk: 'Te invitaron a un viaje compartido. ¿Reemplazar tu viaje actual por ese?',
+      inviteText: 'Súmate a mi viaje en Dimmi: abre el link y entra con tu email.', copied: 'Link copiado', joined: 'Te sumaste al viaje', badInvite: 'La invitación ya no es válida. Pide una nueva.',
+      replaceAsk: 'Te invitaron a un viaje compartido. ¿Reemplazar tu viaje actual por ese?', adoptAsk: 'Tu cuenta tiene un viaje compartido. ¿Reemplazar el viaje de este dispositivo por ese?',
       sheetTitle: 'Entra a Dimmi', sheetShare: 'Para compartir el viaje necesitas una cuenta. Es gratis y no usa contraseña.', sheetJoin: 'Te invitaron a un viaje. Entra para sumarte: es gratis y no usa contraseña.', sheetPlain: 'Te mandamos un código por email. No usa contraseña.',
       email: 'Tu email', sendCode: 'Mandarme el código', codeSent: 'Te mandamos un código a {email}. Escríbelo aquí:', code: 'Código', enter: 'Entrar', otherEmail: 'Usar otro email',
       nameTitle: '¿Cómo te llamas?', nameText: 'Así te verán las personas con las que compartas un viaje.', name: 'Tu nombre', save: 'Guardar', cancel: 'Cancelar', someone: 'alguien',
@@ -36,8 +36,8 @@ window.DimmiCloud = (function () {
       invite: 'Invite someone', inviteMore: 'Invite someone else', shared: 'Shared trip', with: 'With {names}', alone: 'Nobody has joined yet. Send the invitation to whoever travels with you.',
       leave: 'Stop sharing', leaveAsk: 'Stop sharing this trip? You keep a copy on your phone; the others still have it.',
       synced: 'Up to date', saving: 'Saving…', offline: 'Offline: it will be saved when you are back',
-      inviteText: 'Join my trip on Dimmi', copied: 'Link copied', joined: 'You joined the trip', badInvite: 'The invitation is no longer valid. Ask for a new one.',
-      replaceAsk: 'You were invited to a shared trip. Replace your current trip with it?',
+      inviteText: 'Join my trip on Dimmi: open the link and sign in with your email.', copied: 'Link copied', joined: 'You joined the trip', badInvite: 'The invitation is no longer valid. Ask for a new one.',
+      replaceAsk: 'You were invited to a shared trip. Replace your current trip with it?', adoptAsk: 'Your account has a shared trip. Replace the trip on this device with it?',
       sheetTitle: 'Sign in to Dimmi', sheetShare: 'To share the trip you need an account. It is free and has no password.', sheetJoin: 'You were invited to a trip. Sign in to join: it is free and has no password.', sheetPlain: 'We will email you a code. No password needed.',
       email: 'Your email', sendCode: 'Send me the code', codeSent: 'We sent a code to {email}. Type it here:', code: 'Code', enter: 'Sign in', otherEmail: 'Use another email',
       nameTitle: 'What is your name?', nameText: 'This is how the people you share a trip with will see you.', name: 'Your name', save: 'Save', cancel: 'Cancel', someone: 'someone',
@@ -50,8 +50,8 @@ window.DimmiCloud = (function () {
       invite: 'Invita qualcuno', inviteMore: 'Invita un’altra persona', shared: 'Viaggio condiviso', with: 'Con {names}', alone: 'Non si è ancora unito nessuno. Manda l’invito a chi viaggia con te.',
       leave: 'Smetti di condividere', leaveAsk: 'Smettere di condividere questo viaggio? Tieni una copia sul telefono; gli altri continuano ad averlo.',
       synced: 'Aggiornato', saving: 'Salvataggio…', offline: 'Offline: verrà salvato quando torni online',
-      inviteText: 'Unisciti al mio viaggio su Dimmi', copied: 'Link copiato', joined: 'Ti sei unito al viaggio', badInvite: 'L’invito non è più valido. Chiedine uno nuovo.',
-      replaceAsk: 'Ti hanno invitato a un viaggio condiviso. Sostituire il tuo viaggio attuale con quello?',
+      inviteText: 'Unisciti al mio viaggio su Dimmi: apri il link e accedi con la tua email.', copied: 'Link copiato', joined: 'Ti sei unito al viaggio', badInvite: 'L’invito non è più valido. Chiedine uno nuovo.',
+      replaceAsk: 'Ti hanno invitato a un viaggio condiviso. Sostituire il tuo viaggio attuale con quello?', adoptAsk: 'Il tuo account ha un viaggio condiviso. Sostituire il viaggio di questo dispositivo con quello?',
       sheetTitle: 'Accedi a Dimmi', sheetShare: 'Per condividere il viaggio serve un account. È gratis e senza password.', sheetJoin: 'Ti hanno invitato a un viaggio. Accedi per unirti: è gratis e senza password.', sheetPlain: 'Ti mandiamo un codice via email. Nessuna password.',
       email: 'La tua email', sendCode: 'Mandami il codice', codeSent: 'Abbiamo mandato un codice a {email}. Scrivilo qui:', code: 'Codice', enter: 'Accedi', otherEmail: 'Usa un’altra email',
       nameTitle: 'Come ti chiami?', nameText: 'Così ti vedranno le persone con cui condividi un viaggio.', name: 'Il tuo nome', save: 'Salva', cancel: 'Annulla', someone: 'qualcuno',
@@ -261,6 +261,7 @@ window.DimmiCloud = (function () {
     }).catch(function (e) { toast(message(e)); });
   }
   function join(code) {
+    joining = true;
     signIn('join').then(function (u) {
       if (!u) return;
       return client.rpc('accept_invite', {invite: code}).then(function (r) {
@@ -276,7 +277,7 @@ window.DimmiCloud = (function () {
           if (window.ArchiSpotterNavigation && window.ArchiSpotterNavigation.showTab) window.ArchiSpotterNavigation.showTab('trip');
         });
       });
-    }).catch(function (e) { toast(message(e)); });
+    }).catch(function (e) { toast(message(e)); }).then(function () { joining = false; if (!shared()) adopt(); });
   }
   function leave() {
     var sh = shared(); if (!sh || !window.confirm(w().leaveAsk)) return;
@@ -319,7 +320,25 @@ window.DimmiCloud = (function () {
     startedFor = user.id;
     syncUser();
     if (shared()) { listen(); pull().then(function () { if (pending) push(); }); }
+    else adopt();
     renderAll();
+  }
+  /* Signed in on a phone (or in the installed app) that does not know the shared trip yet: the account is already
+     in one (it joined from the link in the browser, or on another device), so bring it here. */
+  var joining = false, DECLINED = 'dimmi_trip_declined';
+  function adopt() {
+    if (!user || !client || joining) return;
+    client.from('trip_members').select('trip_id, joined_at').eq('user_id', user.id).order('joined_at', {ascending: false}).limit(1).then(function (r) {
+      var m = r.data && r.data[0];
+      if (!m || shared() || joining || read(DECLINED) === m.trip_id) return;
+      return client.from('trips').select('plan, monuments, version').eq('id', m.trip_id).maybeSingle().then(function (x) {
+        if (!x.data || shared() || joining) return;
+        var snap = S.snapshot(), mine = (snap.plan && snap.plan.cities && snap.plan.cities.length) || snap.trip.length;
+        var same = JSON.stringify(strings(x.data.monuments).slice().sort()) === JSON.stringify(snap.trip.slice().sort());
+        if (mine && !same && !window.confirm(w().adoptAsk)) { keep(DECLINED, m.trip_id); return; }
+        takeRemote(x.data, {id: m.trip_id, user: user.id, version: 0, base: []}); listen(); renderTrip();
+      });
+    }).catch(function () {});
   }
   function stop() { startedFor = null; stopChannel(); renderAll(); }
   function signOut() {
