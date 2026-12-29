@@ -32,7 +32,51 @@ window.DimmiPassport = (function () {
     if (parent) parent.appendChild(e); return e;
   }
   function plural(n, pair) { return n + ' ' + pair[n === 1 ? 0 : 1]; }
-  function flag(code) { return code.length === 2 && /^[a-z]{2}$/.test(code) && code !== 'wo' ? String.fromCodePoint.apply(null, code.toUpperCase().split('').map(function (c) { return 127397 + c.charCodeAt(0); })) : '✦'; }
+  /* A passport stamp: a ring with the country's name and the date of the first visit, and the outline of the
+     country inside (assets/data/passport-shapes.js, loaded the first time the passport shows a stamp), in one ink. */
+  var SVG = 'http://www.w3.org/2000/svg', shapesLoading = false, uid = 0;
+  var WONDER = 'M14,80L50,22L86,80ZM50,22L58,80M30,54L70,54M22,67L78,67';   // a pyramid, for the 7 wonders
+  function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
+  function svg(tag, attrs, parent) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  function shapes() {
+    if (window.DimmiPassportShapes) return window.DimmiPassportShapes;
+    if (!shapesLoading) {
+      shapesLoading = true;
+      var sc = document.createElement('script'); sc.src = './assets/data/passport-shapes.js?v=1'; sc.async = true;
+      sc.onload = function () { renderPassport(); }; sc.onerror = function () { shapesLoading = false; };
+      document.head.appendChild(sc);
+    }
+    return null;
+  }
+  function stampDate(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    return isNaN(d) ? '' : new Intl.DateTimeFormat(lang(), {month: 'short', year: 'numeric'}).format(d).replace('.', '').toUpperCase();
+  }
+  function stamp(code, label, date) {
+    var id = 'pp' + (++uid), h = hash(code);
+    var s = svg('svg', {viewBox: '0 0 120 120', 'class': 'passport-seal ink-' + (h % 4), role: 'img', 'aria-label': label + (date ? ' · ' + date : '')});
+    s.style.transform = 'rotate(' + ((h % 17) - 8) + 'deg)';
+    var g = svg('g', {fill: 'none', stroke: 'currentColor'}, s);
+    svg('circle', {cx: 60, cy: 60, r: 56, 'stroke-width': 2.6}, g);
+    svg('circle', {cx: 60, cy: 60, r: 40, 'stroke-width': 1.2}, g);
+    var defs = svg('defs', {}, s);
+    svg('path', {id: id + 't', d: 'M15,60A45,45 0 0 1 105,60'}, defs);
+    svg('path', {id: id + 'b', d: 'M8,60A52,52 0 0 0 112,60'}, defs);
+    var top = svg('text', {'class': 'passport-seal-name', 'text-anchor': 'middle'}, s);
+    var tp = svg('textPath', {href: '#' + id + 't', startOffset: '50%'}, top);
+    var name = label.toUpperCase(); tp.textContent = name;
+    top.style.fontSize = Math.min(10, 122 / (name.length * 0.84)).toFixed(1) + 'px';   // long names get smaller letters to fit the arc
+    if (date) {
+      var bottom = svg('text', {'class': 'passport-seal-date', 'text-anchor': 'middle'}, s);
+      var bp = svg('textPath', {href: '#' + id + 'b', startOffset: '50%'}, bottom); bp.textContent = date;
+    }
+    svg('text', {x: 12, y: 63, 'class': 'passport-seal-star', 'text-anchor': 'middle'}, s).textContent = '★';
+    svg('text', {x: 108, y: 63, 'class': 'passport-seal-star', 'text-anchor': 'middle'}, s).textContent = '★';
+    var d = code === 'wo' ? WONDER : (shapes() || {})[code];
+    if (d) svg('path', {d: d, transform: 'translate(35 35) scale(.5)', fill: 'currentColor', 'fill-opacity': .14, stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linejoin': 'round'}, s);
+    else svg('text', {x: 60, y: 67, 'class': 'passport-seal-code', 'text-anchor': 'middle'}, s).textContent = code.toUpperCase();
+    return s;
+  }
   function name(obj) { var n = obj.names || {}; return n[lang()] || n.es; }
   function countryName(code) { var n = ((window.ArchiSpotterData || {}).countryNames || {})[code]; return n ? n[idx()] : code; }
 
@@ -81,8 +125,9 @@ window.DimmiPassport = (function () {
     var stamps = el('div', 'passport-stamps', null, box);
     Object.keys(countries).sort(function (a, b) { return countries[b].length - countries[a].length; }).forEach(function (code) {
       var s = el('div', 'passport-stamp', null, stamps);
-      el('span', 'passport-flag', flag(code), s);
-      el('b', null, countryName(code), s);
+      var first = countries[code].map(function (id) { return v[id]; }).sort()[0];
+      var label = code === 'wo' && window.DimmiThemes ? window.DimmiThemes.name('wonders', idx()) : countryName(code);
+      s.append(stamp(code, label, stampDate(first)));
       el('small', null, countries[code].map(function (id) { return name(byId[id].monument); }).join(' · '), s);
     });
     /* Collections: every theme with up to 40 places; the ones started first, the complete ones on top. */
@@ -105,6 +150,13 @@ window.DimmiPassport = (function () {
   }
 
   function init() {
+    /* Slightly uneven ink for the seals. */
+    var ink = svg('svg', {width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false'});
+    ink.style.position = 'absolute';
+    var f = svg('filter', {id: 'dimmi-ink', x: '-5%', y: '-5%', width: '110%', height: '110%'}, svg('defs', {}, ink));
+    svg('feTurbulence', {type: 'fractalNoise', baseFrequency: '0.9', numOctaves: 2, seed: 3, result: 'n'}, f);
+    svg('feDisplacementMap', {'in': 'SourceGraphic', in2: 'n', scale: 1.6, xChannelSelector: 'R', yChannelSelector: 'G'}, f);
+    document.body.appendChild(ink);
     var actions = document.querySelector('#monument-detail .monument-actions');
     if (actions) {
       button = document.createElement('button'); button.type = 'button'; button.id = 'monument-visited'; button.className = 'monument-visited';
