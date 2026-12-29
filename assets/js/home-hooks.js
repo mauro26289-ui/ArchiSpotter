@@ -134,11 +134,19 @@
     return sec;
   }
 
+  /* Themes the traveller chose on the first opening (onboarding.js): their monuments come first. */
+  function liked(n) {
+    var likes = window.DimmiOnboarding ? window.DimmiOnboarding.interests() : [];
+    if (!likes.length || !window.DimmiThemes) return false;
+    return window.DimmiThemes.of(n).some(function (t) { return likes.indexOf(t) >= 0; });
+  }
+
   function daily(all, l, i) {
     var editorial = window.ArchiSpotterEditorial || {}, tables = window.ArchiSpotterContentTables || {};
     var names = Object.keys(all).filter(function (n) { return firstPhoto(all[n].place); })
       .sort(function (a, b) { return hash(a) - hash(b) || (a < b ? -1 : 1); });
     if (!names.length) return null;
+    var mine = names.filter(liked); if (mine.length >= 5) names = mine;   // enough of what they like: only those
     var name = names[today() % names.length], m = all[name], w = WORDS[l];
     var card = el('article', 'home-day');
     var pic = el('button', 'home-day-photo', null, card); pic.type = 'button';
@@ -174,6 +182,7 @@
     if (!names.length) return null;
     var start = today() % names.length;   // a different reconstruction first each day
     names = names.slice(start).concat(names.slice(0, start));
+    names = names.filter(liked).concat(names.filter(function (n) { return !liked(n); }));
     var sec = el('section', 'home-time');
     el('h2', null, w.time, sec); el('p', 'home-sub', w.timeSub, sec);
     var row = el('div', 'home-time-row', null, sec);
@@ -255,6 +264,7 @@
   function start() {
     render();
     new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+    document.addEventListener('dimmi:interests', render);
     /* A new day while the app stays open (a phone left on the home page overnight). */
     var day = today();
     document.addEventListener('visibilitychange', function () { if (!document.hidden && today() !== day) { day = today(); render(); } });
