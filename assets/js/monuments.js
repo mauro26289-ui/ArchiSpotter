@@ -123,8 +123,12 @@ window.ArchiSpotterMonuments = (function () {
         var id=monumentKey(selectedMonument,selectedMonumentCity);
         var items=storedMonumentSet(key);
         items=items.includes(id)?items.filter(function(x){return x!==id;}):items.concat(id);
+        var added=!storedMonumentSet(key).includes(id);
         if(!window.ArchiSpotterStorage.write(key,items))return;
         updateMonumentActions();
+        var fav=key==='archispotter_preview_favorites',lg=({es:0,en:1,it:2})[document.documentElement.lang]||0;
+        var name=selectedMonument[lg]||selectedMonument[0];
+        window.DimmiDialog.notice(name+' '+(fav?(added?['guardado en Favoritos','saved to Favorites','salvato nei Preferiti']:['quitado de Favoritos','removed from Favorites','tolto dai Preferiti']):(added?['agregado a Mi viaje','added to My trip','aggiunto a Il mio viaggio']:['quitado de Mi viaje','removed from My trip','tolto da Il mio viaggio']))[lg]);
         document.dispatchEvent(new CustomEvent('archispotter:saved-change'));
       }
       document.getElementById('monument-favorite').addEventListener('click',function(){toggleMonument('archispotter_preview_favorites');});

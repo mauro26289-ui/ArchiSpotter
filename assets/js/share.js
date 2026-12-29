@@ -11,10 +11,7 @@ window.ArchiSpotterShare = (function () {
   function idx() { return {es: 0, en: 1, it: 2}[lang()] || 0; }
   function country() { return document.getElementById('country-detail').getAttribute('data-selected') || ''; }
   function base() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
-  function toast(text) {
-    var t = document.createElement('div'); t.className = 'share-toast'; t.setAttribute('role', 'status'); t.textContent = text;
-    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2200);
-  }
+  function toast(text) { window.DimmiDialog.notice(text); }
   function send(title, text, url) {
     if (navigator.share) {
       navigator.share({title: title, text: text, url: url}).catch(function (e) { if (e && e.name !== 'AbortError') toast(T[lang()].failed); });
