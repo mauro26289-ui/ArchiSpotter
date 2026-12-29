@@ -1054,3 +1054,23 @@ body.onboarding-open{overflow:hidden}
 .onboarding-dots span.is-on{width:22px;border-radius:4px;background:var(--fg-a84e30)}
 .onboarding-next{margin:0;padding:14px 22px;border:0;border-radius:14px;background:var(--fg-a84e30);color:var(--bg-fff8ef);font:600 16px Inter,sans-serif}
 .onboarding:focus{outline:none}
+/* Accounts and shared trips (cloud.js) */
+.trip-share{margin:14px 0 18px;padding:16px;border:1px solid var(--ln-e5d5c2);border-radius:18px;background:var(--bg-fff8ef);color:var(--fg-543b2b)}
+.trip-share h3{margin:0 0 6px;font:600 19px Fraunces,serif;color:var(--fg-543b2b)}
+.trip-share p{margin:0 0 10px;font-size:15px;line-height:1.45;color:var(--fg-543b2b)}
+.trip-share .trip-share-state{font-size:13px;color:var(--fg-6b5646)}
+.trip-share-buttons,.cloud-account-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.trip-share-main,.cloud-primary{margin:0;padding:11px 16px;border:0;border-radius:12px;background:var(--fg-a84e30);color:var(--bg-fff8ef);font:600 15px Inter,sans-serif}
+.trip-share-leave,.cloud-secondary{margin:0;padding:10px 14px;border:1px solid var(--ln-c6b7a4);border-radius:12px;background:transparent;color:var(--fg-543b2b);font:600 14px Inter,sans-serif}
+.cloud-danger{margin:0;padding:10px 14px;border:1px solid var(--fg-a84e30);border-radius:12px;background:transparent;color:var(--fg-a84e30);font:600 14px Inter,sans-serif}
+.cloud-account p{margin:0 0 12px;color:var(--fg-543b2b);line-height:1.45}
+body.cloud-open{overflow:hidden}
+.cloud-sheet{position:fixed;inset:0;z-index:2100;display:flex;align-items:flex-end;justify-content:center;background:rgba(var(--shadow-rgb),.45)}
+.cloud-card{width:100%;max-width:520px;max-height:92vh;overflow-y:auto;padding:22px 20px calc(env(safe-area-inset-bottom,0px) + 20px);border-radius:22px 22px 0 0;background:var(--bg-fff8ef);color:var(--fg-543b2b)}
+.cloud-card h2{margin:0 0 8px;font:600 24px Fraunces,serif;color:var(--fg-543b2b)}
+.cloud-card p{margin:0 0 14px;font-size:15px;line-height:1.45;color:var(--fg-543b2b)}
+.cloud-card label{display:block;font:600 14px Inter,sans-serif;color:var(--fg-543b2b)}
+.cloud-card input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1.5px solid var(--ln-c6b7a4);border-radius:12px;background:var(--bg-f5ebdd);color:var(--fg-543b2b);font:16px Inter,sans-serif}
+.cloud-card .cloud-error{min-height:1.2em;margin:8px 0;color:var(--fg-a84e30);font-size:14px}
+.cloud-buttons{display:flex;justify-content:flex-end;gap:8px}
+.cloud-link{margin:14px 0 0;padding:0;border:0;background:none;color:var(--fg-a84e30);font:600 14px Inter,sans-serif;text-decoration:underline}
