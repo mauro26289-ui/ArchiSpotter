@@ -978,3 +978,52 @@ html[data-theme="dark"] .trip-map{--map-sea:#120f0c;--map-land:#2a231d;--map-cou
 .home-sources a{color:var(--fg-4e583b);word-break:break-word}
 .home-go-facts .is-high{background:#8a2f22}
 .home-time-now{right:auto;left:8px}
+.home-chips:empty{display:none}
+.home-day-buttons{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#travel-preview .home-listen,.home-listen{margin:0!important;border:1px solid var(--ln-c6b7a4);border-radius:12px;padding:10px 14px;background:transparent;color:var(--fg-543b2b);font:600 14px Inter,sans-serif}
+.home-listen[aria-pressed="true"]{background:var(--bg-f5ebdd);border-color:var(--fg-a84e30);color:var(--fg-a84e30)}
+.home-near{margin-top:18px;padding:14px 16px 12px;border-radius:18px;background:var(--bg-fff8ef);border:1px solid var(--ln-e5d5c2)}
+.home-near h2{margin-top:0}
+#travel-preview .home-near-go,.home-near-go{width:100%;margin:2px 0 0!important;border:0;border-radius:12px;padding:12px;background:var(--fg-626c43);color:var(--bg-fff8ef);font:600 15px Inter,sans-serif}
+.home-near-go:disabled{opacity:.7}
+.home-near-status{margin:8px 0 0;font-size:14px;color:var(--fg-543b2b)}
+.home-near-status:empty{display:none}
+.home-near-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.home-near-list:empty{display:none}
+.home-near-row{display:flex;align-items:center;gap:8px}
+.home-near-open{flex:1;display:flex;align-items:center;gap:10px;min-width:0;margin:0!important;padding:0;border:0;background:transparent;color:var(--fg-543b2b);text-align:left}
+.home-near-open img{width:54px;height:54px;flex:none;border-radius:10px;object-fit:cover}
+.home-near-open span{display:flex;flex-direction:column;min-width:0}
+.home-near-open b{font:600 15px/1.25 Inter,sans-serif}
+.home-near-open small{font-size:13px;color:var(--fg-6b5646)}
+.home-near-row .home-listen{flex:none;padding:8px 10px;font-size:13px}
+/* "Estuve aquí" and the passport (passport.js) */
+.monument-visited{display:flex;align-items:center;gap:12px;width:100%;margin:-4px 0 18px;padding:11px 14px;border:1.5px dashed var(--ln-c6b7a4);border-radius:14px;background:transparent;color:var(--fg-543b2b);text-align:left}
+.monument-visited>span:last-child{display:flex;flex-direction:column}
+.monument-visited b{font:600 15px Inter,sans-serif}
+.monument-visited small{font-size:12px;color:var(--fg-6b5646)}
+.monument-visited-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;border:2px solid var(--ln-c6b7a4);font-weight:700;color:transparent}
+.monument-visited[aria-pressed="true"]{border-style:solid;border-color:var(--fg-626c43);background:var(--bg-f5ebdd)}
+.monument-visited[aria-pressed="true"] .monument-visited-icon{border-color:var(--fg-626c43);background:var(--fg-626c43);color:var(--bg-fff8ef)}
+.monument-visited.is-stamping .monument-visited-icon{animation:passport-stamp .45s ease-out}
+@keyframes passport-stamp{0%{transform:scale(2.2) rotate(-25deg);opacity:0}60%{transform:scale(.9) rotate(4deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.monument-visited.is-stamping .monument-visited-icon{animation:none}}
+.passport{margin:10px 0 18px;padding:16px;border-radius:18px;background:var(--bg-fff8ef);border:1px solid var(--ln-e5d5c2);color:var(--fg-543b2b)}
+.passport h3{margin:0 0 10px;font-size:20px;color:var(--fg-543b2b)}
+.passport h4{margin:16px 0 8px;font:600 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-a84e30)}
+.passport-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.passport-stats div{padding:8px 4px;border-radius:12px;background:var(--bg-f5ebdd)}
+.passport-stats b{display:block;font:600 24px Fraunces,serif;color:var(--fg-543b2b)}
+.passport-stats small{font-size:12px;color:var(--fg-543b2b)}
+.passport-empty{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--fg-543b2b)}
+.passport-stamps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.passport-stamp{padding:10px;border:1.5px dashed var(--ln-c6b7a4);border-radius:12px;transform:rotate(-1deg)}
+.passport-stamp:nth-child(2n){transform:rotate(1deg)}
+.passport-flag{display:block;font-size:24px;line-height:1}
+.passport-stamp b{display:block;margin-top:4px;font-size:14px;color:var(--fg-543b2b)}
+.passport-stamp small{display:block;font-size:12px;line-height:1.35;color:var(--fg-543b2b)}
+.passport-collection{margin:8px 0}
+.passport-collection>div{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--fg-543b2b)}
+.passport-bar{display:block;height:6px;margin-top:4px;border-radius:3px;background:var(--bg-f5ebdd);overflow:hidden}
+.passport-bar i{display:block;height:100%;background:var(--fg-626c43);border-radius:3px}
+.passport-collection.is-done .passport-bar i{background:var(--fg-a84e30)}
