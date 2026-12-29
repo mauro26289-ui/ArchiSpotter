@@ -42,7 +42,8 @@
         var n = m.names.es;
         put('editorial', n, m.editorial); put('practical', n, m.practical); put('photoPairs', n, m.photos);
         put('ownPhotos', n, m.ownPhotos); put('meta', n, m.meta && [three(m.meta)]); put('coordinates', n, m.coordinates);
-        put('official', n, m.official); put('splendor', n, m.splendor); put('photoTitles', n, m.photoTitle); put('tags', n, m.tags);
+        put('official', n, m.official); put('splendor', n, m.splendor); put('photoTitles', n, m.photoTitle);
+        put('tags', n, m.splendor ? (m.tags || []).concat(['splendor']) : m.tags);   // "Esplendor" is a theme of every reconstruction
         put('visitMinutes', key + '|' + n, m.visitMinutes);
         put('closedDays', key + '|' + n, m.closed);
         if (m.audio) { s.audioIds[n] = m.audio.id; if (m.audio.recent) s.newAudioIds[m.audio.id] = true; }

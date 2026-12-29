@@ -48,6 +48,7 @@
   --fg-543b2b: #543b2b;
   --fg-5f4e3e: #5f4e3e;
   --fg-626c43: #626c43;
+  --fg-6b5646: #6b5646;
   --fg-6b5a48: #6b5a48;
   --fg-6b5a4c: #6b5a4c;
   --fg-6f5c4a: #6f5c4a;
@@ -133,6 +134,7 @@ html[data-theme="dark"] {
   --fg-543b2b: #f1e6d8;
   --fg-5f4e3e: #cabbae;
   --fg-626c43: #bcc78f;
+  --fg-6b5646: #c7b5a8;
   --fg-6b5a48: #c3b5a6;
   --fg-6b5a4c: #c3b4a9;
   --fg-6f5c4a: #c3b3a4;
