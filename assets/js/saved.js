@@ -30,7 +30,7 @@ window.ArchiSpotterSaved=(function(){
       segments.forEach(function(segment,i){var actions=document.createElement('div');actions.className='trip-map-actions';var b=document.createElement('button');b.type='button';b.textContent=segments.length===1?words[0]:words[1]+' '+(i+1)+'/'+segments.length;b.onclick=function(){var p=segment.map(function(x){return x.join(',');}),url='https://www.google.com/maps/dir/?api=1&travelmode=walking';if(p.length===1)url+='&destination='+encodeURIComponent(p[0]);else{url+='&origin='+encodeURIComponent(p[0])+'&destination='+encodeURIComponent(p[p.length-1]);if(p.length>2)url+='&waypoints='+encodeURIComponent(p.slice(1,-1).join('|'));}window.location.assign(url);};actions.append(b);section.append(actions);});
     });});
     meters.forEach(function(update){update();});
-    var remove=document.createElement('button');remove.type='button';remove.className='planner-country-toggle';remove.textContent=t[2];remove.onclick=function(){if(!window.confirm(t[3]))return;try{localStorage.removeItem('archispotter_preview_itinerary');editingSaved=false;}catch(e){return;}render('trip');};section.append(remove);root.append(section);
+    var remove=document.createElement('button');remove.type='button';remove.className='planner-country-toggle';remove.textContent=t[2];remove.onclick=function(){if(!window.confirm(t[3]))return;try{storage.removePlan();editingSaved=false;}catch(e){return;}render('trip');};section.append(remove);root.append(section);
   }
   function render(type){
     var root=document.getElementById('saved-'+type);if(!root)return;
@@ -96,6 +96,7 @@ window.ArchiSpotterSaved=(function(){
   function renderAll(){render('trip');render('favorites');}
   document.addEventListener('archispotter:tab',function(e){if(e.detail==='trip'||e.detail==='favorites')render(e.detail);});
   document.addEventListener('archispotter:saved-change',renderAll);
+  document.addEventListener('dimmi:data',function(e){if(e.detail.remote&&e.detail.kind!=='passport'&&e.detail.kind!=='interests')document.dispatchEvent(new CustomEvent('archispotter:saved-change'));});  // changes from a sync
   document.querySelectorAll('[data-lang]').forEach(function(button){button.addEventListener('click',renderAll);});
   renderAll();return {render:renderAll};
 })();

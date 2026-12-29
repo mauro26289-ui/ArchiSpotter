@@ -25,8 +25,9 @@ window.DimmiPassport = (function () {
   });
   function lang() { var l = document.documentElement.lang; return l === 'en' || l === 'it' ? l : 'es'; }
   function idx() { return {es: 0, en: 1, it: 2}[lang()]; }
-  function read() { try { var v = JSON.parse(localStorage.getItem(KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (_) { return {}; } }
-  function write(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch (_) { return false; } }
+  // Kept by storage.js (key 'dimmi_passport'), so that a sync can carry it.
+  function read() { return window.ArchiSpotterStorage.value('passport'); }
+  function write(v) { return window.ArchiSpotterStorage.setValue('passport', v); }
   function el(tag, cls, text, parent) {
     var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text;
     if (parent) parent.appendChild(e); return e;
@@ -172,6 +173,7 @@ window.DimmiPassport = (function () {
     if (trip) { box = document.createElement('section'); box.className = 'passport'; box.id = 'passport'; var list = document.getElementById('saved-trip'); trip.insertBefore(box, list); }
     new MutationObserver(function () { updateButton(); renderPassport(); }).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
     document.addEventListener('archispotter:tab', function () { updateButton(); renderPassport(); });
+    document.addEventListener('dimmi:data', function (e) { if (e.detail.remote && e.detail.kind === 'passport') { updateButton(); renderPassport(); } });
     updateButton(); renderPassport();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);

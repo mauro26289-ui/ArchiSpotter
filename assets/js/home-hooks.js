@@ -265,6 +265,7 @@
     render();
     new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
     document.addEventListener('dimmi:interests', render);
+    document.addEventListener('dimmi:data', function (e) { if (e.detail.remote && e.detail.kind === 'interests') render(); });
     /* A new day while the app stays open (a phone left on the home page overnight). */
     var day = today();
     document.addEventListener('visibilitychange', function () { if (!document.hidden && today() !== day) { day = today(); render(); } });
