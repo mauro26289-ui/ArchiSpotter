@@ -41,7 +41,8 @@ window.ArchiSpotterInfo = (function () {
     ['Leaflet.markercluster 1.5.3', 'Dave Leaver', 'MIT', 'https://github.com/Leaflet/Leaflet.markercluster/blob/master/MIT-LICENCE.txt'],
     ['model-viewer 4.4', 'Google LLC', 'Apache License 2.0', 'https://github.com/google/model-viewer/blob/master/LICENSE'],
     ['three.js', 'three.js authors', 'MIT', 'https://github.com/mrdoob/three.js/blob/dev/LICENSE'],
-    ['Lit', 'Google LLC', 'BSD 3-Clause', 'https://github.com/lit/lit/blob/main/LICENSE']
+    ['Lit', 'Google LLC', 'BSD 3-Clause', 'https://github.com/lit/lit/blob/main/LICENSE'],
+    ['supabase-js 2.121', 'Supabase', 'MIT', 'https://github.com/supabase/supabase-js/blob/master/LICENSE']
   ];
   function lang() { return T[document.documentElement.lang] ? document.documentElement.lang : 'es'; }
   function el(tag, text, cls, parent) { var e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; if (parent) parent.append(e); return e; }
