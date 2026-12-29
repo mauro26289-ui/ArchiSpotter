@@ -933,3 +933,48 @@ html[data-theme="dark"] .trip-map{--map-sea:#120f0c;--map-land:#2a231d;--map-cou
 /* The step's main button stays in reach at the bottom while the step scrolls */
 #travel-preview .planner-start>.planner-next{position:sticky;bottom:10px;z-index:6;box-shadow:0 6px 18px rgba(61,42,30,.28)}
 #travel-preview .planner-start>.planner-next:disabled{position:static;box-shadow:none}
+/* Home: monument of the day, "Viaja en el tiempo", where to go this month (home-hooks.js) */
+#country-overview.is-searching .home-hooks{display:none}
+.home-hooks h2{color:var(--fg-543b2b);font-size:21px;margin:22px 0 4px}
+.home-hooks .home-sub{margin:0 0 10px;color:var(--fg-6b5646);font-size:14px}
+.home-kicker{display:block;font:600 12px/1.2 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-a84e30)}
+.home-day{margin:20px 0 6px;border-radius:18px;overflow:hidden;background:var(--bg-fff8ef);border:1px solid var(--ln-e5d5c2);box-shadow:0 2px 8px rgba(var(--shadow-rgb),.10)}
+.home-day-photo{display:block;width:100%;height:190px;padding:0;margin:0!important;border:0;background:var(--bg-e5d5c2);border-radius:0}
+.home-day-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.home-day-text{padding:14px 16px 16px}
+.home-day-text h2{margin:6px 0 2px;font-size:23px}
+.home-day-place{color:var(--fg-6b5646);font-size:14px}
+.home-day-text p{margin:10px 0 12px;font-size:15px;line-height:1.5;color:var(--fg-543b2b)}
+.home-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.home-chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg-f5ebdd);color:var(--fg-543b2b);border:1px solid var(--ln-e5d5c2)}
+.home-chip.is-splendor{color:var(--fg-a84e30)}
+#travel-preview .home-day-open,.home-day-open{margin:0!important;border:0;border-radius:12px;padding:11px 16px;background:var(--fg-a84e30);color:var(--bg-fff8ef);font:600 15px Inter,sans-serif}
+.home-time-row,.home-go-row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;scrollbar-width:none}
+.home-time-card,.home-go-card{flex:0 0 72%;scroll-snap-align:start;text-align:left;padding:0;margin:0!important;border:1px solid var(--ln-e5d5c2);border-radius:16px;overflow:hidden;background:var(--bg-fff8ef);color:var(--fg-543b2b);box-shadow:0 2px 5px rgba(var(--shadow-rgb),.10)}
+.home-time-card>b,.home-time-card>small{display:block;padding:0 12px}
+.home-time-card>b{padding-top:9px;font:600 16px/1.25 Inter,sans-serif}
+.home-time-card>small{padding-bottom:11px;color:var(--fg-6b5646);font-size:13px}
+.home-time-frame{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:var(--bg-e5d5c2)}
+.home-time-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.home-time-then{clip-path:inset(0 0 0 50%);animation:home-wipe 6s ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+.home-time-line{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:var(--bg-fff);box-shadow:0 0 6px rgba(0,0,0,.45);animation:home-line 6s ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+@keyframes home-wipe{0%,12%{clip-path:inset(0 0 0 82%)}88%,100%{clip-path:inset(0 0 0 18%)}}
+@keyframes home-line{0%,12%{left:82%}88%,100%{left:18%}}
+@media (prefers-reduced-motion:reduce){.home-time-then,.home-time-line{animation:none}}
+.home-time-year,.home-time-now{position:absolute;right:8px;top:8px;padding:3px 9px;border-radius:999px;background:rgba(30,20,12,.72);color:#fff;font:600 12px Inter,sans-serif}
+.home-go-card{flex-basis:58%;position:relative;height:200px;border:0;background:#626c43;color:#fff}
+.home-go-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.home-go-text{position:absolute;inset:auto 0 0 0;padding:34px 12px 11px;background:linear-gradient(transparent,rgba(20,14,8,.86));display:flex;flex-direction:column;gap:1px}
+.home-go-text b{font:600 18px/1.2 Fraunces,serif}
+.home-go-text small{font-size:13px;opacity:.9}
+.home-go-facts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.home-go-facts span{font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2)}
+.home-go-facts .is-low{background:#3f6b3a}
+.home-go-facts .is-mid{background:#8a5a1c}
+.home-sources{margin:4px 0 0;font-size:13px;color:var(--fg-6b5646)}
+.home-sources summary{cursor:pointer;color:var(--fg-6b5646)}
+.home-sources p,.home-sources b{color:var(--fg-543b2b)}
+.home-sources p{margin:6px 0 0;line-height:1.45}
+.home-sources a{color:var(--fg-4e583b);word-break:break-word}
+.home-go-facts .is-high{background:#8a2f22}
+.home-time-now{right:auto;left:8px}
