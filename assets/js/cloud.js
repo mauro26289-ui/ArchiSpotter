@@ -1,6 +1,6 @@
 /* Cuentas y viajes compartidos (Supabase; esquema en supabase/schema.sql).
    Optional: the app keeps working without an account. An account is asked for only to share the trip or to keep
-   favorites, passport and interests on several devices; signing in is a 6-digit code sent by email.
+   favorites, passport and interests on several devices; signing in is a code sent by email (its length is set in Supabase: 6 to 10 digits).
    - Shared trip: "Mi viaje" (itinerary + saved monuments) is a row of `trips`. Local changes are sent a moment later
      (only over the version they were made on: if someone changed it meanwhile, both are merged); changes of the
      others arrive live and when the app comes back to the screen. Offline changes wait and go when back online.
@@ -25,7 +25,7 @@ window.DimmiCloud = (function () {
       inviteText: 'Súmate a mi viaje en Dimmi', copied: 'Link copiado', joined: 'Te sumaste al viaje', badInvite: 'La invitación ya no es válida. Pide una nueva.',
       replaceAsk: 'Te invitaron a un viaje compartido. ¿Reemplazar tu viaje actual por ese?',
       sheetTitle: 'Entra a Dimmi', sheetShare: 'Para compartir el viaje necesitas una cuenta. Es gratis y no usa contraseña.', sheetJoin: 'Te invitaron a un viaje. Entra para sumarte: es gratis y no usa contraseña.', sheetPlain: 'Te mandamos un código por email. No usa contraseña.',
-      email: 'Tu email', sendCode: 'Mandarme el código', codeSent: 'Te mandamos un código a {email}. Escríbelo aquí:', code: 'Código de 6 números', enter: 'Entrar', otherEmail: 'Usar otro email',
+      email: 'Tu email', sendCode: 'Mandarme el código', codeSent: 'Te mandamos un código a {email}. Escríbelo aquí:', code: 'Código', enter: 'Entrar', otherEmail: 'Usar otro email',
       nameTitle: '¿Cómo te llamas?', nameText: 'Así te verán las personas con las que compartas un viaje.', name: 'Tu nombre', save: 'Guardar', cancel: 'Cancelar', someone: 'alguien',
       errEmail: 'Revisa el email.', errCode: 'El código no es correcto o ya venció.', errWait: 'Espera un momento antes de pedir otro código.', errNet: 'No hay conexión. Prueba de nuevo.', err: 'Algo salió mal. Prueba de nuevo.'},
     en: {account: 'Account', signedAs: 'Signed in as {email}', noAccount: 'You don’t need an account to use Dimmi. With one you can share your trip and have your favorites and passport on all your devices.',
@@ -39,7 +39,7 @@ window.DimmiCloud = (function () {
       inviteText: 'Join my trip on Dimmi', copied: 'Link copied', joined: 'You joined the trip', badInvite: 'The invitation is no longer valid. Ask for a new one.',
       replaceAsk: 'You were invited to a shared trip. Replace your current trip with it?',
       sheetTitle: 'Sign in to Dimmi', sheetShare: 'To share the trip you need an account. It is free and has no password.', sheetJoin: 'You were invited to a trip. Sign in to join: it is free and has no password.', sheetPlain: 'We will email you a code. No password needed.',
-      email: 'Your email', sendCode: 'Send me the code', codeSent: 'We sent a code to {email}. Type it here:', code: '6-digit code', enter: 'Sign in', otherEmail: 'Use another email',
+      email: 'Your email', sendCode: 'Send me the code', codeSent: 'We sent a code to {email}. Type it here:', code: 'Code', enter: 'Sign in', otherEmail: 'Use another email',
       nameTitle: 'What is your name?', nameText: 'This is how the people you share a trip with will see you.', name: 'Your name', save: 'Save', cancel: 'Cancel', someone: 'someone',
       errEmail: 'Check the email.', errCode: 'The code is wrong or has expired.', errWait: 'Wait a moment before asking for another code.', errNet: 'No connection. Try again.', err: 'Something went wrong. Try again.'},
     it: {account: 'Account', signedAs: 'Accesso come {email}', noAccount: 'Non serve un account per usare Dimmi. Con un account puoi condividere il viaggio e avere preferiti e passaporto su tutti i tuoi dispositivi.',
@@ -53,7 +53,7 @@ window.DimmiCloud = (function () {
       inviteText: 'Unisciti al mio viaggio su Dimmi', copied: 'Link copiato', joined: 'Ti sei unito al viaggio', badInvite: 'L’invito non è più valido. Chiedine uno nuovo.',
       replaceAsk: 'Ti hanno invitato a un viaggio condiviso. Sostituire il tuo viaggio attuale con quello?',
       sheetTitle: 'Accedi a Dimmi', sheetShare: 'Per condividere il viaggio serve un account. È gratis e senza password.', sheetJoin: 'Ti hanno invitato a un viaggio. Accedi per unirti: è gratis e senza password.', sheetPlain: 'Ti mandiamo un codice via email. Nessuna password.',
-      email: 'La tua email', sendCode: 'Mandami il codice', codeSent: 'Abbiamo mandato un codice a {email}. Scrivilo qui:', code: 'Codice di 6 cifre', enter: 'Accedi', otherEmail: 'Usa un’altra email',
+      email: 'La tua email', sendCode: 'Mandami il codice', codeSent: 'Abbiamo mandato un codice a {email}. Scrivilo qui:', code: 'Codice', enter: 'Accedi', otherEmail: 'Usa un’altra email',
       nameTitle: 'Come ti chiami?', nameText: 'Così ti vedranno le persone con cui condividi un viaggio.', name: 'Il tuo nome', save: 'Salva', cancel: 'Annulla', someone: 'qualcuno',
       errEmail: 'Controlla l’email.', errCode: 'Il codice non è corretto o è scaduto.', errWait: 'Aspetta un momento prima di chiedere un altro codice.', errNet: 'Nessuna connessione. Riprova.', err: 'Qualcosa è andato storto. Riprova.'}
   };
@@ -101,7 +101,7 @@ window.DimmiCloud = (function () {
     return t.err;
   }
 
-  /* Sign in: email → 6-digit code → name. Resolves with the user, or null if closed. */
+  /* Sign in: email → code → name. Resolves with the user, or null if closed. */
   function signIn(reason) {
     return session().then(function (u) { return u || sheet(reason); });
   }
@@ -121,7 +121,7 @@ window.DimmiCloud = (function () {
         var lab = el('label', null, label, f);
         var input = el('input', null, null, lab); input.type = type; input.value = value || '';
         if (type === 'email') { input.autocomplete = 'email'; input.inputMode = 'email'; }
-        if (type === 'text' && label === t.code) { input.autocomplete = 'one-time-code'; input.inputMode = 'numeric'; input.maxLength = 6; input.pattern = '[0-9]*'; }
+        if (type === 'text' && label === t.code) { input.autocomplete = 'one-time-code'; input.inputMode = 'numeric'; input.maxLength = 10; input.pattern = '[0-9]*'; }
         var err = el('p', 'cloud-error', null, f); err.setAttribute('role', 'alert');
         var row = el('div', 'cloud-buttons', null, f);
         button(t.cancel, 'cloud-secondary', row, function () { close(null); });
