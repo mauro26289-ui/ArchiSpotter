@@ -14,21 +14,21 @@ window.ArchiSpotterInfo = (function () {
   var T = {
     es: {settings: '← Volver a Ajustes', about: 'Acerca de ' + APP, credits: 'Créditos y licencias', privacy: 'Privacidad',
       intro: 'Dimmi usa fotografías, mapas, tipografías y programas de otras personas. Gracias a todas ellas. Toca una sección para ver el detalle.',
-      monuments: 'Fotografías de monumentos', splash: 'Fotos de inicio', cities: 'Portadas de ciudades', countries: 'Portadas de países',
+      monuments: 'Fotografías de monumentos', artworks: 'Obras de los museos (Imperdibles)', splash: 'Fotos de inicio', cities: 'Portadas de ciudades', countries: 'Portadas de países',
       food: 'Gastronomía', maps: 'Mapas', software: 'Tipografías y programas', texts: 'Textos y audio', own: 'Foto propia de Dimmi',
       original: 'original', unsplash: 'Las demás portadas de ciudades y países son de Unsplash (Licencia de Unsplash).',
       textsBody: ['Textos de Dimmi.', 'Audioguías con la voz del dispositivo; algunas grabaciones se generaron con ElevenLabs.'],
       mapsBody: 'Mapa base de CARTO (Voyager). Datos del mapa y días de cierre de algunos monumentos © colaboradores de OpenStreetMap, con licencia ODbL. Mapa del mundo de Planear mi viaje: Natural Earth, de dominio público.'},
     en: {settings: '← Back to Settings', about: 'About ' + APP, credits: 'Credits and licenses', privacy: 'Privacy',
       intro: 'Dimmi uses photographs, maps, fonts and software by other people. Thanks to all of them. Tap a section to see the details.',
-      monuments: 'Monument photographs', splash: 'Opening photos', cities: 'City covers', countries: 'Country covers',
+      monuments: 'Monument photographs', artworks: 'Museum works (Must-sees)', splash: 'Opening photos', cities: 'City covers', countries: 'Country covers',
       food: 'Food', maps: 'Maps', software: 'Fonts and software', texts: 'Texts and audio', own: 'Dimmi’s own photo',
       original: 'original', unsplash: 'The other city and country covers are from Unsplash (Unsplash License).',
       textsBody: ['Texts by Dimmi.', 'Audio guides use the device’s voice; some recordings were generated with ElevenLabs.'],
       mapsBody: 'Base map by CARTO (Voyager). Map data and the closing days of some monuments © OpenStreetMap contributors, under the ODbL license. World map in Plan my trip: Natural Earth, in the public domain.'},
     it: {settings: '← Torna alle Impostazioni', about: 'Informazioni su ' + APP, credits: 'Crediti e licenze', privacy: 'Privacy',
       intro: 'Dimmi usa fotografie, mappe, caratteri e programmi di altre persone. Grazie a tutte. Tocca una sezione per vedere i dettagli.',
-      monuments: 'Fotografie dei monumenti', splash: 'Foto iniziali', cities: 'Copertine delle città', countries: 'Copertine dei paesi',
+      monuments: 'Fotografie dei monumenti', artworks: 'Opere dei musei (Da non perdere)', splash: 'Foto iniziali', cities: 'Copertine delle città', countries: 'Copertine dei paesi',
       food: 'Gastronomia', maps: 'Mappe', software: 'Caratteri e programmi', texts: 'Testi e audio', own: 'Foto originale di Dimmi',
       original: 'originale', unsplash: 'Le altre copertine di città e paesi sono di Unsplash (Licenza Unsplash).',
       textsBody: ['Testi di Dimmi.', 'Le audioguide usano la voce del dispositivo; alcune registrazioni sono state generate con ElevenLabs.'],
@@ -81,6 +81,16 @@ window.ArchiSpotterInfo = (function () {
       var list = el('ul', '', 'info-list', mon);
       pairs[name].forEach(function (photo) { line(list, '', photo, t); });
     });
+    var museums = [];
+    ((window.DimmiContent || {}).cities || []).forEach(function (c) { (c.monuments || []).forEach(function (m) { if ((m.highlightPhotos || []).length) museums.push(m); }); });
+    if (museums.length) {
+      var art = section(host, t.artworks, museums.reduce(function (n, m) { return n + m.highlightPhotos.length; }, 0));
+      museums.forEach(function (m) {
+        el('h4', m.names[lang()] || m.names.es, '', art);
+        var list = el('ul', '', 'info-list', art);
+        m.highlightPhotos.forEach(function (p) { line(list, p.name[lang()] || p.name.es, p, t); });
+      });
+    }
     var splash = window.ArchiSpotterSplash || [];
     var sp = section(host, t.splash, splash.length), spList = el('ul', '', 'info-list', sp);
     splash.forEach(function (p) { line(spList, (p.label || [])[idx] || '', p.artist === 'Dimmi' && !p.source ? {own: true} : p, t); });

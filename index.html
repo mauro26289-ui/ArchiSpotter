@@ -19,7 +19,7 @@
   (function(){var c;try{c=localStorage.getItem('archispotter_theme');}catch(e){}var d=c==='dark'||(c!=='light'&&!!window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light');})();
   </script>
   <link rel="stylesheet" href="./assets/css/theme.css?v=wonders-2" />
-  <link rel="stylesheet" href="./assets/css/app.css?v=check2" />
+  <link rel="stylesheet" href="./assets/css/app.css?v=hl-itin" />
   <link rel="stylesheet" href="./assets/vendor/leaflet/leaflet.css?v=1.9.4" />
   <link rel="stylesheet" href="./assets/vendor/markercluster/MarkerCluster.css?v=1.5.3" />
   <link rel="stylesheet" href="./assets/css/map.css?v=wonders-1-t-u" />
@@ -199,6 +199,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
           <button type="button" id="monument-splendor" class="monument-splendor" hidden><span class="monument-splendor-icon" aria-hidden="true">✦</span><span class="monument-splendor-text"><span class="monument-splendor-badge">Premium · vista previa</span><span class="monument-splendor-title">Verlo en su esplendor</span><span class="monument-splendor-year"></span></span><span class="monument-splendor-go" aria-hidden="true">›</span></button>
           <a id="monument-official-site" class="monument-official-link" href="#" hidden><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M7 17 17 7M9 7h8v8"/></svg><span id="monument-official-label">Sitio oficial / información institucional</span></a>
           <section id="monument-practical" class="monument-practical" hidden></section>
+          <section id="monument-highlights" class="monument-highlights" hidden></section>
           <div class="monument-story">
             <h3 id="monument-story-heading" data-i18n="monumentStoryTitle">Una historia por descubrir</h3>
             <p id="monument-story-text"></p>
@@ -253,16 +254,17 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/vendor/leaflet/leaflet.js?v=1.9.4" defer></script>
   <script src="./assets/vendor/markercluster/leaflet.markercluster.js?v=1.5.3" defer></script>
   <script src="./assets/data/translations.js?v=mod2" defer></script>
-  <script src="./assets/data/content.js?v=99040d47b2" defer></script>
-  <script src="./assets/js/thumbs.js?v=2" defer></script>
-  <script src="./assets/js/content.js?v=home1" defer></script>
+  <script src="./assets/data/content.js?v=4ee7b1d182" defer></script>
+  <script src="./assets/js/thumbs.js?v=3" defer></script>
+  <script src="./assets/js/content.js?v=hl1" defer></script>
   <script src="./assets/js/photos.js?v=gallery-variable-count-20261123" defer></script>
   <script src="./assets/js/storage.js?v=sync-1" defer></script>
   <script src="./assets/js/dialog.js?v=2" defer></script>
-  <script src="./assets/js/offline.js?v=audio-1-t" defer></script>
+  <script src="./assets/js/offline.js?v=hl1" defer></script>
   <script src="./assets/js/navigation.js?v=swipe-fix-1-u" defer></script>
   <script src="./assets/js/practical.js?v=look-1" defer></script>
-  <script src="./assets/js/monuments.js?v=dlg-2" defer></script>
+  <script src="./assets/js/highlights.js?v=2" defer></script>
+  <script src="./assets/js/monuments.js?v=hl1" defer></script>
   <script src="./assets/js/own-photos.js?v=2" defer></script>
   <script src="./assets/js/city-covers.js?v=2-t" defer></script>
   <script src="./assets/js/explore.js?v=look-1-t" defer></script>
@@ -270,14 +272,14 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
   <script src="./assets/js/map.js?v=wonders-1-u2" defer></script>
   <script src="./assets/js/app.js?v=share-1-u" defer></script>
   <script src="./assets/js/gallery.js?v=nav-1-t" defer></script>
-  <script src="./assets/js/itinerary-view.js?v=plan1-t" defer></script>
-  <script src="./assets/js/saved.js?v=dlg-1" defer></script>
+  <script src="./assets/js/itinerary-view.js?v=itin1" defer></script>
+  <script src="./assets/js/saved.js?v=itin1" defer></script>
 <script src="./assets/js/food-guide.js?v=wonders" defer></script>
 <script src="./assets/js/routes.js?v=dlg-2" defer></script>
-<script src="./assets/js/search.js?v=wonders" defer></script>
+<script src="./assets/js/search.js?v=hl1" defer></script>
 <script src="./assets/data/world-map.js?v=1" defer></script>
   <script src="./assets/js/trip-map.js?v=3-t" defer></script>
-  <script src="./assets/js/travel-welcome.js?v=dlg-1" defer></script>
+  <script src="./assets/js/travel-welcome.js?v=itin1" defer></script>
 
 <script src="./assets/data/privacy.js?v=7" defer></script>
 <script src="./assets/js/splendor.js?v=6" defer></script>
@@ -285,7 +287,7 @@ html.archi-viewport-test .screen,html.archi-viewport-test #backdrop{bottom:auto;
 <script src="./assets/js/passport.js?v=3" defer></script>
 <script src="./assets/js/onboarding.js?v=2" defer></script>
 <script src="./assets/js/cloud.js?v=4" defer></script>
-<script src="./assets/js/info-pages.js?v=8" defer></script>
+<script src="./assets/js/info-pages.js?v=9" defer></script>
 <script src="./assets/js/feedback.js?v=3" defer></script>
 <script src="./assets/js/theme.js?v=1" defer></script>
 <script src="./assets/js/share.js?v=2" defer></script>

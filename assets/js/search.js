@@ -4,15 +4,15 @@
 (function () {
   'use strict';
   var W = {
-    es: {places: 'Países y ciudades', monuments: 'Monumentos', dishes: 'Platos', history: 'Rutas y temas',
+    es: {places: 'Países y ciudades', monuments: 'Monumentos', artworks: 'Obras de museos', dishes: 'Platos', history: 'Rutas y temas',
       country: 'País', city: 'Ciudad', dish: 'Plato típico', route: 'Ruta', stops: 'paradas', theme: 'Tema · {n} lugares en el mapa',
-      more: 'Ver más', none: 'No encontramos nada con “{q}”.', hint: 'Prueba con una ciudad, un monumento, un plato o un tema (romanos, UNESCO, castillos…).'},
-    en: {places: 'Countries and cities', monuments: 'Monuments', dishes: 'Dishes', history: 'Routes and themes',
+      more: 'Ver más', none: 'No encontramos nada con “{q}”.', hint: 'Prueba con una ciudad, un monumento, una obra, un plato o un tema (romanos, UNESCO, castillos…).'},
+    en: {places: 'Countries and cities', monuments: 'Monuments', artworks: 'Museum works', dishes: 'Dishes', history: 'Routes and themes',
       country: 'Country', city: 'City', dish: 'Traditional dish', route: 'Route', stops: 'stops', theme: 'Theme · {n} places on the map',
-      more: 'Show more', none: 'Nothing found for “{q}”.', hint: 'Try a city, a monument, a dish or a theme (Romans, UNESCO, castles…).'},
-    it: {places: 'Paesi e città', monuments: 'Monumenti', dishes: 'Piatti', history: 'Itinerari e temi',
+      more: 'Show more', none: 'Nothing found for “{q}”.', hint: 'Try a city, a monument, a work of art, a dish or a theme (Romans, UNESCO, castles…).'},
+    it: {places: 'Paesi e città', monuments: 'Monumenti', artworks: 'Opere dei musei', dishes: 'Piatti', history: 'Itinerari e temi',
       country: 'Paese', city: 'Città', dish: 'Piatto tipico', route: 'Itinerario', stops: 'tappe', theme: 'Tema · {n} luoghi sulla mappa',
-      more: 'Mostra altri', none: 'Nessun risultato per “{q}”.', hint: 'Prova con una città, un monumento, un piatto o un tema (romani, UNESCO, castelli…).'}
+      more: 'Mostra altri', none: 'Nessun risultato per “{q}”.', hint: 'Prova con una città, un monumento, un\'opera, un piatto o un tema (romani, UNESCO, castelli…).'}
   };
   /* Themes (UNESCO, Romanos…) and the words that lead to them, in the three languages: content/themes.json. */
   var THEMES = {};
@@ -101,6 +101,19 @@
         text: [].concat(r.summary, city ? city.slice(0, 3) : [r.city], r.stops.map(function (s) { return s.monument; }),
           themeWords(r.themes)).map(norm).join(' ')});
     });
+    // the key works of the museums (Imperdibles): «Gioconda», «Rembrandt»… lead to the work on its museum's page
+    ((window.DimmiContent || {}).cities || []).forEach(function (c) {
+      (c.monuments || []).forEach(function (m) {
+        if (!(m.highlightPhotos || []).length) return;
+        var mon = list.find(function (x) { return x.type === 'monument' && x.place[0] === m.names.es; });
+        if (!mon) return;
+        m.highlightPhotos.forEach(function (w) {
+          var label = [w.name.es, w.name.en, w.name.it], by = [w.by.es, w.by.en, w.by.it];
+          list.push({kind: 'artworks', type: 'artwork', work: w.id, museum: mon, photo: w.url, label: label, by: by,
+            names: label.map(norm), text: [].concat(by, mon.label, mon.city.slice(0, 3)).map(norm).join(' ')});
+        });
+      });
+    });
     Object.keys(THEMES).forEach(function (key) {
       if (!themeCount(key)) return;
       list.push({kind: 'history', type: 'theme', theme: key, label: THEMES[key].names,
@@ -111,7 +124,7 @@
 
   function search(query) {
     if (!index) index = build();
-    var q = norm(query), words = q.split(' ').filter(Boolean), groups = {places: [], monuments: [], dishes: [], history: [], order: []};
+    var q = norm(query), words = q.split(' ').filter(Boolean), groups = {places: [], monuments: [], artworks: [], dishes: [], history: [], order: []};
     if (!q) return groups;
     index.forEach(function (item) {
       var s = score(q, words, item);
@@ -125,7 +138,7 @@
       groups[k] = groups[k].map(function (x) { return x.item; });
     });
     // The group with the closest match comes first; on a tie, places, monuments, dishes, history.
-    var base = ['places', 'monuments', 'dishes', 'history'];
+    var base = ['places', 'monuments', 'artworks', 'dishes', 'history'];
     groups.order = base.slice().sort(function (a, b) { return top[b] - top[a] || base.indexOf(a) - base.indexOf(b); });
     return groups;
   }
@@ -134,7 +147,7 @@
     if (item.type === 'country') { var card = document.querySelector('.countries-grid [data-country="' + item.country + '"] img'); return card ? card.src : ''; }
     if (item.type === 'city') return window.ArchiSpotterCityCover ? window.ArchiSpotterCityCover(item.city, 300).url : '';
     if (item.type === 'monument') { var list = window.ArchiSpotterPhotos && window.ArchiSpotterPhotos.getImages(item.place); return list && list.length ? list[0] : ''; }
-    if (item.type === 'dish') return item.photo || '';
+    if (item.type === 'dish' || item.type === 'artwork') return item.photo || '';
     if (item.type === 'theme') {
       var samples0 = window.ArchiSpotterData.countryCitySamples || {}, hit = null;
       Object.keys(samples0).some(function (cc) { return samples0[cc].some(function (c) { return (c[4] || []).some(function (p) { if (window.DimmiThemes.of(p[0]).indexOf(item.theme) >= 0) { hit = p; return true; } return false; }); }); });
@@ -154,6 +167,7 @@
     if (item.type === 'country') return w.country;
     if (item.type === 'city') return w.city + ' · ' + item.sub[i];
     if (item.type === 'monument') return item.city[i] + (item.meta && item.meta[i] ? ' · ' + item.meta[i] : '');
+    if (item.type === 'artwork') return item.by[i] + ' · ' + item.museum.label[i];
     if (item.type === 'dish') return w.dish + ' · ' + item.sub[i] + (item.desc && item.desc[i] ? ' — ' + item.desc[i] : '');
     if (item.type === 'route') return w.route + ' · ' + item.route.stops.length + ' ' + w.stops + ' · ' + item.route.summary[i];
     if (item.type === 'theme') return w.theme.replace('{n}', themeCount(item.theme));
@@ -174,6 +188,12 @@
       return;
     }
     if (item.type === 'monument') { if (window.ArchiSpotterMap && window.ArchiSpotterMap.openMonument) window.ArchiSpotterMap.openMonument(item.place, item.city, item.country); return; }
+    if (item.type === 'artwork') {
+      var mu = item.museum;
+      if (window.ArchiSpotterMap && window.ArchiSpotterMap.openMonument) window.ArchiSpotterMap.openMonument(mu.place, mu.city, mu.country);
+      if (window.DimmiHighlights) window.DimmiHighlights.openWork(mu.place[0], item.work);
+      return;
+    }
     if (item.type === 'theme') {
       if (window.ArchiSpotterNavigation) window.ArchiSpotterNavigation.showTab('map');
       if (window.ArchiSpotterMap && window.ArchiSpotterMap.showTheme) window.ArchiSpotterMap.showTheme(item.theme);

@@ -71,6 +71,7 @@ window.ArchiSpotterOffline = (function () {
     if (c.cover) add(c.cover.url);
     (c.monuments || []).forEach(function (m) {
       (m.photos || []).concat(m.ownPhotos || []).forEach(function (p) { add(p && p.url); });
+      (m.highlights || []).forEach(function (w) { add(w.photo && w.photo.url); });
     });
     audioUrls(id, language).forEach(add);
     return Object.keys(found);

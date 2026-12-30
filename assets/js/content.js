@@ -92,6 +92,7 @@
       if (!x) return;
       if (x.editorial !== undefined) { m.editorial = x.editorial; if (root.ArchiSpotterEditorial) root.ArchiSpotterEditorial[m.names.es] = x.editorial; }
       if (x.practical !== undefined) { m.practical = x.practical; if (root.ArchiSpotterPractical) root.ArchiSpotterPractical[m.names.es] = x.practical; }
+      if (x.highlights !== undefined) { m.highlights = x.highlights; (root.ArchiSpotterHighlights = root.ArchiSpotterHighlights || {})[m.names.es] = x.highlights; }
     });
     loaded[c.id] = c.details;
   }
