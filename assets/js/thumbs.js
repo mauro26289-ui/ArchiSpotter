@@ -3,7 +3,7 @@
    copy and keep the full photo in data-full: if the copy is missing the full photo is loaded instead, and the photo
    viewer and the country page take the full photo from data-full. */
 window.DimmiThumbs = (function () {
-  var local = /^((?:\.\/|\/)?assets\/)((?:images\/(?:countries|cities|monuments|food|splendor)|photos\/pexels)\/[^?#]+)\.(?:webp|jpe?g|png)(\?[^#]*)?$/i;
+  var local = /^((?:\.\/|\/)?assets\/)((?:images\/(?:countries|cities|monuments|food|splendor|highlights)|photos\/pexels)\/[^?#]+)\.(?:webp|jpe?g|png)(\?[^#]*)?$/i;
   function url(src) { var m = local.exec(src || ''); return m ? m[1] + 'thumbs/' + m[2] + '.webp' + (m[3] || '') : src; }
   function set(img, src) {
     var small = url(src);

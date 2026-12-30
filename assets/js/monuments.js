@@ -325,6 +325,7 @@ window.ArchiSpotterMonuments = (function () {
           document.getElementById('monument-official-label').textContent=({es:'Sitio oficial / información institucional',en:'Official site / institutional information',it:'Sito ufficiale / informazioni istituzionali'})[language];}
         if(window.ArchiSpotterSplendor)window.ArchiSpotterSplendor.update(place[0]);
         if(window.ArchiSpotterPracticalView)window.ArchiSpotterPracticalView.update(place[0]);
+        if(window.DimmiHighlights)window.DimmiHighlights.update(place[0]);
         updateMonumentActions();
         if(!ready&&!detailsFailed)A.load(city[0]).then(function(ok){
           if(!ok)detailsFailed=true;

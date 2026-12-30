@@ -148,10 +148,70 @@
     document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', forget); });
   });
 
+  /* The day's timeline, shared by Planear mi viaje and Mi viaje: it starts at 9:30; between stops, the walk at 4.5 km/h
+     on streets about 30% longer than the straight line (at least 5 minutes); lunch, an hour, before the first stop
+     that would start after 12:45 (or after the last one), near the stop before it, at a place of the city's food guide.
+     key = 'it|Roma', places = the day's monuments ([es, en, it, …]). */
+  function visitOf(key, place) { return ((window.ArchiSpotterContentTables || {}).visitMinutes || {})[key + '|' + place[0]] || 60; }
+  function legKm(a, b) { var x = coord(a[0]), y = coord(b[0]); return x && y ? km([x, y]) : 0; }
+  function schedule(key, places) {
+    var clock = 570, lunch = null, stops = [];
+    places.forEach(function (p, j) {
+      var walk = null, dist = 0;
+      if (j) { dist = legKm(places[j - 1], p); walk = Math.max(5, Math.round(dist / 4.5 * 60 / 5) * 5); clock += walk; }
+      if (!lunch && j && clock >= 765) { lunch = {before: j, at: clock, near: places[j - 1]}; clock = Math.max(clock, 780) + 60; }
+      var minutes = visitOf(key, p);
+      stops.push({place: p, start: clock, walk: walk, km: dist, minutes: minutes});
+      clock += Math.round(minutes / 5) * 5;
+    });
+    if (!lunch && places.length && clock >= 720) { lunch = {before: places.length, at: Math.max(clock + 10, 780), near: places[places.length - 1]}; clock = lunch.at + 60; }
+    return {stops: stops, lunch: lunch, end: clock};
+  }
+  function hhmm(t) { return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
+  var TW = {
+    es: {lunch: 'Almuerzo', near: 'Comer cerca', at: 'a', maps: 'Ver en Google Maps', walk: 'a pie', long: 'Día largo: terminas cerca de las {t}. Puedes pasar alguna visita a otro día.'},
+    en: {lunch: 'Lunch', near: 'Eat nearby', at: 'at', maps: 'See on Google Maps', walk: 'on foot', long: 'Long day: you finish around {t}. You could move a visit to another day.'},
+    it: {lunch: 'Pranzo', near: 'Mangiare vicino', at: 'a', maps: 'Vedi su Google Maps', walk: 'a piedi', long: 'Giornata lunga: finisci verso le {t}. Puoi spostare una visita a un altro giorno.'}
+  };
+  function distance(d, l) { return d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', l === 'en' ? '.' : ',') + ' km'; }
+  /* "🚶 12 min a pie · 900 m" between two stops. */
+  function walkRow(stop, l, tag) {
+    var row = add(tag || 'div', '', null, 'itin-leg');
+    row.textContent = '🚶 ' + stop.walk + ' ' + words(l).min + ' ' + TW[l in TW ? l : 'es'].walk + (stop.km ? ' · ' + distance(stop.km, l) : '');
+    return row;
+  }
+  /* Lunch near a stop: the closest place of the city's food guide within 1.5 km that this trip has not used yet. */
+  function lunchRow(key, lunch, l, used, tag) {
+    var tw = TW[l in TW ? l : 'es'], cat = (window.ArchiSpotterFoodCatalog || {})[key], spots = (window.ArchiSpotterFoodPlaces || {})[key] || {};
+    var c = lunch.near && coord(lunch.near[0]), best = null;
+    if (cat && cat.venues && c) cat.venues.forEach(function (v) {
+      var q = spots[v[1]]; if (!q || (used && used[v[0]])) return;
+      var d = km([c, q]) / 1.3;
+      if (!best || d < best.d) best = {v: v, d: d};
+    });
+    var box = add(tag || 'div', '', null, 'itin-lunch');
+    add('span', hhmm(lunch.at), box, 'itin-time');
+    var txt = add('span', '', box, 'itin-lunch-text');
+    add('b', '🍽 ' + tw.lunch, txt);
+    if (best && best.d < 1.5) {
+      if (used) used[best.v[0]] = 1;
+      add('small', best.v[0] + ' · ' + best.v[1] + (best.v[5] ? ' · ' + best.v[5].split(' · ').slice(0, 2).join(' · ') : '') + ' · ' + tw.at + ' ' + distance(best.d, l), txt);
+      var a = add('a', tw.maps + ' ↗', txt);
+      a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(best.v[0] + ', ' + best.v[1]); a.target = '_blank'; a.rel = 'noopener noreferrer';
+    } else add('small', tw.near, txt);
+    return box;
+  }
+  /* A note under the day when it ends after 19:00. */
+  function longDay(end, l) {
+    if (end <= 1140) return null;
+    return add('p', TW[l in TW ? l : 'es'].long.replace('{t}', hhmm(Math.round(end / 15) * 15)), null, 'itin-long');
+  }
+
   window.ArchiSpotterItineraryView = {
     /* Remove the maps that are no longer on screen (the planner redraws on every change). */
     clear: function () { maps = maps.filter(function (m) { if (m.getContainer().isConnected) return true; try { m.remove(); } catch (_) {} return false; }); },
     cityMap: cityMap, dayHeader: dayHeader, stopRow: stopRow, walkLinks: walkLinks, openMonument: openMonument,
-    coord: coord, color: color, photo: photo, meta: meta, returning: function () { return !!returning; }
+    coord: coord, color: color, photo: photo, meta: meta, returning: function () { return !!returning; },
+    schedule: schedule, hhmm: hhmm, walkRow: walkRow, lunchRow: lunchRow, longDay: longDay
   };
 })();
