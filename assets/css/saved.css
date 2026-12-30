@@ -27,7 +27,7 @@ html.is-in-app:has(#view-trip:not([hidden])),html.is-in-app:has(#view-trip:not([
 #view-trip>h2{font:600 30px/1.2 Fraunces,Georgia,serif;color:var(--fg-543b2b);margin:10px 0 16px;}
 #view-trip .saved-empty{background:var(--bg-fff8ef);border:1px solid var(--ln-e5d5c2);border-radius:16px;padding:24px 18px;text-align:center;}
 #view-trip .saved-count{color:var(--fg-75634f);}
-#view-trip .trip-map-actions button{background:#a84e30;color:#fff;border-color:var(--ln-a84e30);min-height:44px;}
+#view-trip .trip-map-actions button{background:transparent;color:var(--fg-a84e30);border:1.5px solid var(--ln-a84e30);min-height:44px;font-size:14px}
 #view-trip .saved-card{background:var(--bg-fff8ef);border-color:var(--ln-e5d5c2);border-radius:16px;box-shadow:0 2px 6px rgba(var(--shadow-rgb),.06);gap:9px;}
 #view-trip .saved-card-body strong{color:var(--fg-543b2b);}
 #view-trip .saved-card-body>span{color:var(--fg-75634f);}

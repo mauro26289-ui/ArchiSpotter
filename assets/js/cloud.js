@@ -1,11 +1,11 @@
 /* Cuentas y viajes compartidos (Supabase; esquema en supabase/schema.sql).
    Optional: the app keeps working without an account. An account is asked for only to share the trip or to keep
-   favorites, passport and interests on several devices; signing in is a code sent by email (its length is set in Supabase: 6 to 10 digits).
+   favorites, passport, interests and travel journal on several devices; signing in is a code sent by email (its length is set in Supabase: 6 to 10 digits).
    - Shared trip: "Mi viaje" (itinerary + saved monuments) is a row of `trips`. Local changes are sent a moment later
      (only over the version they were made on: if someone changed it meanwhile, both are merged); changes of the
      others arrive live and when the app comes back to the screen. Offline changes wait and go when back online.
    - Invitations: a link with ?join=<code> (valid 7 days); opening it asks to sign in and joins the trip.
-   - Personal data (favorites, passport, interests): one row of `user_data`, the newest of each kind wins.
+   - Personal data (favorites, passport, interests, journal): one row of `user_data`, the newest of each kind wins.
    The Supabase library (assets/vendor/supabase) is loaded only when there is a session or an account is asked for.
    Not on the official site yet: the official app gets it when it has its own Supabase project. */
 window.DimmiCloud = (function () {
@@ -14,7 +14,7 @@ window.DimmiCloud = (function () {
   var AUTH = 'dimmi_auth', SHARED = 'dimmi_shared_trip', LINKED = 'dimmi_user_linked';
   var S = window.ArchiSpotterStorage;
   var WORDS = {
-    es: {account: 'Cuenta', signedAs: 'Conectado como {email}', noAccount: 'No necesitas una cuenta para usar Dimmi. Con una puedes compartir tu viaje y tener tus favoritos y tu pasaporte en todos tus dispositivos.',
+    es: {account: 'Cuenta', signedAs: 'Conectado como {email}', noAccount: 'No necesitas una cuenta para usar Dimmi. Con una puedes compartir tu viaje y tener tus favoritos, tu pasaporte y tu bitácora en todos tus dispositivos.',
       signIn: 'Iniciar sesión', signOut: 'Cerrar sesión', del: 'Borrar mi cuenta', download: 'Descargar mis datos',
       delAsk: '¿Borrar tu cuenta? Se borran tu nombre y tus datos guardados en la nube. Los viajes que compartiste quedan para los demás. Lo que tienes en este teléfono no se borra.',
       deleted: 'Cuenta borrada', signedOut: 'Sesión cerrada',
@@ -28,7 +28,7 @@ window.DimmiCloud = (function () {
       email: 'Tu email', sendCode: 'Mandarme el código', codeSent: 'Te mandamos un código a {email}. Escríbelo aquí:', code: 'Código', enter: 'Entrar', otherEmail: 'Usar otro email',
       nameTitle: '¿Cómo te llamas?', nameText: 'Así te verán las personas con las que compartas un viaje.', name: 'Tu nombre', save: 'Guardar', cancel: 'Cancelar', someone: 'alguien',
       errEmail: 'Revisa el email.', errCode: 'El código no es correcto o ya venció.', errWait: 'Espera un momento antes de pedir otro código.', errNet: 'No hay conexión. Prueba de nuevo.', err: 'Algo salió mal. Prueba de nuevo.'},
-    en: {account: 'Account', signedAs: 'Signed in as {email}', noAccount: 'You don’t need an account to use Dimmi. With one you can share your trip and have your favorites and passport on all your devices.',
+    en: {account: 'Account', signedAs: 'Signed in as {email}', noAccount: 'You don’t need an account to use Dimmi. With one you can share your trip and have your favorites, passport and travel journal on all your devices.',
       signIn: 'Sign in', signOut: 'Sign out', del: 'Delete my account', download: 'Download my data',
       delAsk: 'Delete your account? Your name and your data saved in the cloud are deleted. Trips you shared stay with the others. What is on this phone is not deleted.',
       deleted: 'Account deleted', signedOut: 'Signed out',
@@ -42,7 +42,7 @@ window.DimmiCloud = (function () {
       email: 'Your email', sendCode: 'Send me the code', codeSent: 'We sent a code to {email}. Type it here:', code: 'Code', enter: 'Sign in', otherEmail: 'Use another email',
       nameTitle: 'What is your name?', nameText: 'This is how the people you share a trip with will see you.', name: 'Your name', save: 'Save', cancel: 'Cancel', someone: 'someone',
       errEmail: 'Check the email.', errCode: 'The code is wrong or has expired.', errWait: 'Wait a moment before asking for another code.', errNet: 'No connection. Try again.', err: 'Something went wrong. Try again.'},
-    it: {account: 'Account', signedAs: 'Accesso come {email}', noAccount: 'Non serve un account per usare Dimmi. Con un account puoi condividere il viaggio e avere preferiti e passaporto su tutti i tuoi dispositivi.',
+    it: {account: 'Account', signedAs: 'Accesso come {email}', noAccount: 'Non serve un account per usare Dimmi. Con un account puoi condividere il viaggio e avere preferiti, passaporto e diario di viaggio su tutti i tuoi dispositivi.',
       signIn: 'Accedi', signOut: 'Esci', del: 'Elimina il mio account', download: 'Scarica i miei dati',
       delAsk: 'Eliminare l’account? Vengono cancellati il tuo nome e i dati salvati nel cloud. I viaggi condivisi restano agli altri. Ciò che hai su questo telefono non viene cancellato.',
       deleted: 'Account eliminato', signedOut: 'Disconnesso',
@@ -290,9 +290,9 @@ window.DimmiCloud = (function () {
     }).catch(function (e) { toast(message(e)); });
   }
 
-  /* Personal data: favorites, passport, interests (the newest of each kind wins; the first time, both are joined). */
+  /* Personal data: favorites, passport, interests, journal (the newest of each kind wins; the first time, both are joined). */
   var userTimer = null;
-  var KINDS = ['favorites', 'passport', 'interests'];
+  var KINDS = ['favorites', 'passport', 'interests', 'journal'];
   function personal(snap) { var d = {changed: {}}; KINDS.forEach(function (k) { d[k] = snap[k]; d.changed[k] = (snap.changed || {})[k] || null; }); return d; }
   function syncUser() {
     if (!user || !client) return;
@@ -304,6 +304,7 @@ window.DimmiCloud = (function () {
         if (!linked) {   // first time on this phone with this account: join both
           if (k === 'favorites') take[k] = snap[k].concat(strings(rv).filter(function (x) { return snap[k].indexOf(x) < 0; }));
           else if (k === 'passport') { var p = Object.assign({}, rv); Object.keys(snap[k]).forEach(function (id) { if (!p[id] || snap[k][id] < p[id]) p[id] = snap[k][id]; }); take[k] = p; }
+          else if (k === 'journal') take[k] = joinJournal(snap[k], rv);
           else if (!snap[k].length) take[k] = rv;
         } else if ((remote.changed || {})[k] && (remote.changed[k] > ((snap.changed || {})[k] || ''))) take[k] = rv;
       });
@@ -311,6 +312,22 @@ window.DimmiCloud = (function () {
       keep(LINKED, user.id);
       return pushUser();
     }).catch(function () {});
+  }
+  /* The journal of this phone and the one of the account, joined: every walk once, and every day's note
+     (when both have a different note for the same day, both are kept, this phone's first). */
+  function joinJournal(mine, theirs) {
+    mine = mine || {}; theirs = theirs || {};
+    var notes = Object.assign({}, theirs.notes || {}), walks = [], seen = {};
+    Object.keys(mine.notes || {}).forEach(function (d) {
+      var a = mine.notes[d], b = notes[d];
+      notes[d] = b && b !== a && a.indexOf(b) < 0 ? (a + '\n\n' + b).slice(0, 4000) : a;
+    });
+    (Array.isArray(mine.walks) ? mine.walks : []).concat(Array.isArray(theirs.walks) ? theirs.walks : []).forEach(function (w) {
+      var k = w && [w.date, w.title, w.stops, w.meters].join('|');
+      if (w && !seen[k]) { seen[k] = 1; walks.push(w); }
+    });
+    walks.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    return {notes: notes, walks: walks.slice(-500)};
   }
   function pushUser() {
     if (!user || !client) return Promise.resolve();

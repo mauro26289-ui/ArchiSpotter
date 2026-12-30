@@ -43,7 +43,7 @@
     if (points.length <= 5) segments.push(points); else for (var i = 0; i < points.length - 1; i += 4) segments.push(points.slice(i, i + 5));
     var box = add('div', '', parent, 'itin-walk');
     segments.forEach(function (seg, n) {
-      var p = seg.map(function (x) { return x.join(','); }), url = 'https://www.google.com/maps/dir/?api=1&travelmode=walking';
+      var p = seg.map(function (x) { return x.join(','); }), url = mapsDir(seg);
       if (p.length === 1) url += '&destination=' + encodeURIComponent(p[0]);
       else { url += '&origin=' + encodeURIComponent(p[0]) + '&destination=' + encodeURIComponent(p[p.length - 1]); if (p.length > 2) url += '&waypoints=' + encodeURIComponent(p.slice(1, -1).join('|')); }
       var a = add('a', segments.length === 1 ? w.walk : w.part + ' ' + (n + 1) + '/' + segments.length + ' · Google Maps', box, 'itin-gmaps');
@@ -97,7 +97,7 @@
     h.style.setProperty('--day', color(d.index));
     add('strong', w.day + ' ' + d.number + (d.date ? ' · ' + d.date : ''), h);
     var hours = minutes >= 60 ? Math.floor(minutes / 60) + ' h' + (minutes % 60 ? ' ' + minutes % 60 + ' ' + w.min : '') : minutes + ' ' + w.min;
-    var dist = km(pts);
+    var dist = footKm(pts);
     add('small', hours + ' ' + w.visit + (pts.length > 1 ? ' · ' + (Math.round(dist * 10) / 10).toLocaleString(['es', 'en', 'it'][idx(l)]) + ' ' + w.km : ''), h);
     return pts;
   }
@@ -149,19 +149,26 @@
   });
 
   /* The day's timeline, shared by Planear mi viaje and Mi viaje: it starts at 9:30; between stops, the walk at 4.5 km/h
-     on streets about 30% longer than the straight line (at least 5 minutes); lunch, an hour, before the first stop
+     on streets about 30% longer than the straight line (at least 5 minutes), or a ride for legs over RIDE_KM; lunch, an hour, before the first stop
      that would start after 12:45 (or after the last one), near the stop before it, at a place of the city's food guide.
      key = 'it|Roma', places = the day's monuments ([es, en, it, …]). */
   function visitOf(key, place) { return ((window.ArchiSpotterContentTables || {}).visitMinutes || {})[key + '|' + place[0]] || 60; }
+  /* Legs longer than this go by taxi or public transport: about 20 km/h door to door in a city, plus 10 minutes
+     to find the ride (Giza to Saqqara, 18 km: about an hour, not four on foot). */
+  var RIDE_KM = 3;
+  function rideMinutes(d) { return Math.max(15, Math.round((d / 20 * 60 + 10) / 5) * 5); }
+  /* Google Maps directions for a list of [lat, lon]: on foot, unless a leg is long enough for a ride (then Maps picks). */
+  function mapsDir(pts) { var far = false; for (var n = 1; n < pts.length; n++) if (km([pts[n - 1], pts[n]]) > RIDE_KM) far = true; return 'https://www.google.com/maps/dir/?api=1' + (far ? '' : '&travelmode=walking'); }
+  function footKm(pts) { var t = 0; for (var n = 1; n < pts.length; n++) { var d = km([pts[n - 1], pts[n]]); if (d <= RIDE_KM) t += d; } return t; }
   function legKm(a, b) { var x = coord(a[0]), y = coord(b[0]); return x && y ? km([x, y]) : 0; }
   function schedule(key, places) {
     var clock = 570, lunch = null, stops = [];
     places.forEach(function (p, j) {
-      var walk = null, dist = 0;
-      if (j) { dist = legKm(places[j - 1], p); walk = Math.max(5, Math.round(dist / 4.5 * 60 / 5) * 5); clock += walk; }
+      var walk = null, dist = 0, ride = false;
+      if (j) { dist = legKm(places[j - 1], p); ride = dist > RIDE_KM; walk = ride ? rideMinutes(dist) : Math.max(5, Math.round(dist / 4.5 * 60 / 5) * 5); clock += walk; }
       if (!lunch && j && clock >= 765) { lunch = {before: j, at: clock, near: places[j - 1]}; clock = Math.max(clock, 780) + 60; }
       var minutes = visitOf(key, p);
-      stops.push({place: p, start: clock, walk: walk, km: dist, minutes: minutes});
+      stops.push({place: p, start: clock, walk: walk, ride: ride, km: dist, minutes: minutes});
       clock += Math.round(minutes / 5) * 5;
     });
     if (!lunch && places.length && clock >= 720) { lunch = {before: places.length, at: Math.max(clock + 10, 780), near: places[places.length - 1]}; clock = lunch.at + 60; }
@@ -169,15 +176,17 @@
   }
   function hhmm(t) { return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   var TW = {
-    es: {lunch: 'Almuerzo', near: 'Comer cerca', at: 'a', maps: 'Ver en Google Maps', walk: 'a pie', long: 'Día largo: terminas cerca de las {t}. Puedes pasar alguna visita a otro día.'},
-    en: {lunch: 'Lunch', near: 'Eat nearby', at: 'at', maps: 'See on Google Maps', walk: 'on foot', long: 'Long day: you finish around {t}. You could move a visit to another day.'},
-    it: {lunch: 'Pranzo', near: 'Mangiare vicino', at: 'a', maps: 'Vedi su Google Maps', walk: 'a piedi', long: 'Giornata lunga: finisci verso le {t}. Puoi spostare una visita a un altro giorno.'}
+    es: {lunch: 'Almuerzo', near: 'Comer cerca', at: 'a', maps: 'Ver en Google Maps', walk: 'a pie', ride: 'en taxi o transporte', long: 'Día largo: terminas cerca de las {t}. Puedes pasar alguna visita a otro día.'},
+    en: {lunch: 'Lunch', near: 'Eat nearby', at: 'at', maps: 'See on Google Maps', walk: 'on foot', ride: 'by taxi or public transport', long: 'Long day: you finish around {t}. You could move a visit to another day.'},
+    it: {lunch: 'Pranzo', near: 'Mangiare vicino', at: 'a', maps: 'Vedi su Google Maps', walk: 'a piedi', ride: 'in taxi o coi mezzi', long: 'Giornata lunga: finisci verso le {t}. Puoi spostare una visita a un altro giorno.'}
   };
   function distance(d, l) { return d < 1 ? Math.round(d * 100) * 10 + ' m' : d.toFixed(1).replace('.', l === 'en' ? '.' : ',') + ' km'; }
-  /* "🚶 12 min a pie · 900 m" between two stops. */
+  /* "🚶 12 min a pie · 900 m" between two stops, or "🚕 ≈ 60 min en taxi o transporte · 18,0 km" for a long leg. */
   function walkRow(stop, l, tag) {
     var row = add(tag || 'div', '', null, 'itin-leg');
-    row.textContent = '🚶 ' + stop.walk + ' ' + words(l).min + ' ' + TW[l in TW ? l : 'es'].walk + (stop.km ? ' · ' + distance(stop.km, l) : '');
+    var tw = TW[l in TW ? l : 'es'];
+    if (stop.ride) row.classList.add('is-ride');
+    row.textContent = (stop.ride ? '🚕 ≈ ' : '🚶 ') + stop.walk + ' ' + words(l).min + ' ' + (stop.ride ? tw.ride : tw.walk) + (stop.km ? ' · ' + distance(stop.km, l) : '');
     return row;
   }
   /* Lunch near a stop: the closest place of the city's food guide within 1.5 km that this trip has not used yet. */
@@ -212,6 +221,6 @@
     clear: function () { maps = maps.filter(function (m) { if (m.getContainer().isConnected) return true; try { m.remove(); } catch (_) {} return false; }); },
     cityMap: cityMap, dayHeader: dayHeader, stopRow: stopRow, walkLinks: walkLinks, openMonument: openMonument,
     coord: coord, color: color, photo: photo, meta: meta, returning: function () { return !!returning; },
-    schedule: schedule, hhmm: hhmm, walkRow: walkRow, lunchRow: lunchRow, longDay: longDay
+    schedule: schedule, mapsDir: mapsDir, hhmm: hhmm, walkRow: walkRow, lunchRow: lunchRow, longDay: longDay
   };
 })();

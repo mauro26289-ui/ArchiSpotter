@@ -11,15 +11,15 @@
   var W = {
     es: {intro: 'Recorridos a pie por época y cultura. Cada parada abre la ficha completa del lugar.', all: 'Todas',
       stops: 'paradas', none: 'Estamos preparando rutas de este tema.', stopsTitle: 'Las paradas', tipTitle: 'Antes de salir',
-      trip: '＋ Agregar a Mi viaje', inTrip: '✓ En Mi viaje', maps: 'Abrir el recorrido en Google Maps',
+      walk: '▶︎ Empezar paseo guiado', trip: '＋ Agregar a Mi viaje', inTrip: '✓ En Mi viaje', maps: 'Abrir el recorrido en Google Maps',
       mapNote: 'Línea recta entre paradas: sigue el camino que indica cada parada.', open: 'Ver ficha ›', km: 'km a pie', mapOff: 'Mapa no disponible'},
     en: {intro: 'Walking routes by era and culture. Each stop opens the place’s full page.', all: 'All',
       stops: 'stops', none: 'Routes on this theme are on their way.', stopsTitle: 'The stops', tipTitle: 'Before you go',
-      trip: '＋ Add to My trip', inTrip: '✓ In My trip', maps: 'Open the route in Google Maps',
+      walk: '▶︎ Start guided walk', trip: '＋ Add to My trip', inTrip: '✓ In My trip', maps: 'Open the route in Google Maps',
       mapNote: 'Straight lines between stops: follow the directions given at each stop.', open: 'View page ›', km: 'km on foot', mapOff: 'Map unavailable'},
     it: {intro: 'Itinerari a piedi per epoca e cultura. Ogni tappa apre la scheda completa del luogo.', all: 'Tutti',
       stops: 'tappe', none: 'Stiamo preparando itinerari su questo tema.', stopsTitle: 'Le tappe', tipTitle: 'Prima di partire',
-      trip: '＋ Aggiungi al mio viaggio', inTrip: '✓ Nel mio viaggio', maps: 'Apri il percorso in Google Maps',
+      walk: '▶︎ Inizia la passeggiata guidata', trip: '＋ Aggiungi al mio viaggio', inTrip: '✓ Nel mio viaggio', maps: 'Apri il percorso in Google Maps',
       mapNote: 'Linee rette tra le tappe: segui le indicazioni di ogni tappa.', open: 'Vedi scheda ›', km: 'km a piedi', mapOff: 'Mappa non disponibile'}
   };
   var theme = 'all', current = null, map = null, host = null, language = 'es', reveal = null, returning = null;
@@ -92,6 +92,15 @@
     add('p', r.stops.length + ' ' + w.stops + ' · ' + km(r).toLocaleString(['es', 'en', 'it'][i]) + ' ' + w.km + ' · ' + r.time[i], root, 'route-meta');
     add('p', r.intro[i], root, 'route-intro');
     var actions = add('div', '', root, 'route-actions');
+    if (window.DimmiWalk) {
+      var walk = add('button', w.walk, actions, 'route-walk'); walk.type = 'button';
+      walk.onclick = function () {
+        window.DimmiWalk.start({title: r.title, stops: r.stops.map(function (s) {
+          var p = place(r, s);
+          return {names: p ? p.slice(0, 3) : [s.monument, s.monument, s.monument], at: s.at, place: p || null, city: c, country: r.country, walk: s.walk};
+        })});
+      };
+    }
     var trip = add('button', '', actions, 'route-trip');
     trip.type = 'button';
     var keys = r.stops.map(function (s) { var p = place(r, s); return p ? r.city + '|' + p[0] : null; }).filter(Boolean);

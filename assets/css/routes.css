@@ -40,3 +40,5 @@
 .routes-guide .route-stop-text b{font:600 17px/1.25 Fraunces,Georgia,serif}
 .routes-guide .route-stop-text small{font-size:12px;color:var(--fg-75634f)}
 .routes-guide .route-stop-open{font-size:12px;font-weight:600;color:var(--fg-a84e30)}
+#travel-preview .routes-guide button.route-walk,.saved-walk{margin:0;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--fg-a84e30);color:var(--bg-fff8ef);font:600 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.saved-walk{margin:12px 0 10px}
