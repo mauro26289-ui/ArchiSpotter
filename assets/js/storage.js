@@ -7,11 +7,11 @@
    Every change goes through here and is announced with the event "dimmi:data" ({kind, remote}), and the time of the
    last change of each kind is kept, so that a later sync (shared trips, accounts) can send what changed and bring in
    what others changed: snapshot() gives everything the phone keeps, in ids; apply() takes it in and the screens
-   that listen redraw. Kinds: favorites, trip, plan, passport, interests. */
+   that listen redraw. Kinds: favorites, trip, plan, passport, interests, journal. */
 window.ArchiSpotterStorage=(function(){
   var keys=Object.freeze({favorites:'archispotter_preview_favorites',trip:'archispotter_preview_trip'});
   var PLAN='archispotter_preview_itinerary';
-  var VALUES={passport:{key:'dimmi_passport',empty:{}},interests:{key:'dimmi_interests',empty:[]}};
+  var VALUES={passport:{key:'dimmi_passport',empty:{}},interests:{key:'dimmi_interests',empty:[]},journal:{key:'dimmi_journal',empty:{}}};
   var CHANGED='dimmi_changed';
   var KIND={};KIND[keys.favorites]='favorites';KIND[keys.trip]='trip';
   function changedAt(){try{var v=JSON.parse(localStorage.getItem(CHANGED)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(_){return {};}}
@@ -95,7 +95,7 @@ window.ArchiSpotterStorage=(function(){
   /* Everything the phone keeps, in ids, with the time of the last change of each kind. */
   function snapshot(){
     var plan=null;try{plan=JSON.parse(localStorage.getItem(PLAN)||'null');}catch(_){}
-    return {favorites:raw(keys.favorites),trip:raw(keys.trip),plan:plan,passport:value('passport'),interests:value('interests'),changed:changedAt()};
+    return {favorites:raw(keys.favorites),trip:raw(keys.trip),plan:plan,passport:value('passport'),interests:value('interests'),journal:value('journal'),changed:changedAt()};
   }
   /* Take in data from elsewhere (same shape as snapshot(); kinds left out stay as they are). */
   function apply(data,remote){
@@ -105,7 +105,7 @@ window.ArchiSpotterStorage=(function(){
       if(Array.isArray(data.favorites)){localStorage.setItem(keys.favorites,JSON.stringify(strings(data.favorites)));notify('favorites',remote);}
       if(Array.isArray(data.trip)){localStorage.setItem(keys.trip,JSON.stringify(strings(data.trip)));notify('trip',remote);}
       if('plan' in data){if(data.plan&&Array.isArray(data.plan.cities))localStorage.setItem(PLAN,JSON.stringify(data.plan));else localStorage.removeItem(PLAN);notify('plan',remote);}
-      ['passport','interests'].forEach(function(kind){
+      ['passport','interests','journal'].forEach(function(kind){
         var v=data[kind];if(v!=null&&typeof v==='object'&&Array.isArray(v)===Array.isArray(VALUES[kind].empty)){localStorage.setItem(VALUES[kind].key,JSON.stringify(v));notify(kind,remote);}
       });
     }catch(_){}

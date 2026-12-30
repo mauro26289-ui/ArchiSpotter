@@ -69,6 +69,7 @@ window.ArchiSpotterExplore = (function () {
           utterance.onend=function(){audio.textContent=labels[1];};
           speechSynthesis.speak(utterance);audio.textContent=labels[2];
         };
+        if(window.DimmiSecrets)window.DimmiSecrets.render(city,idx);
         if(!ready&&!guideFailed[city[0]])A.load(city[0]).then(function(ok){
           if(!ok)guideFailed[city[0]]=true;
           if(currentCity===city&&!document.getElementById('city-detail').hidden)renderGuide(city,{es:0,en:1,it:2}[currentLang()]||0);

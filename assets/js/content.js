@@ -87,6 +87,7 @@
     var c = d && cityById[d.id];
     if (!c) return;
     if (d.guide !== undefined) { c.guide = d.guide; if (root.ArchiSpotterCityGuides) root.ArchiSpotterCityGuides[c.names.es] = d.guide; }
+    if (d.secrets !== undefined) { c.secrets = d.secrets; (root.ArchiSpotterCitySecrets = root.ArchiSpotterCitySecrets || {})[c.names.es] = d.secrets; }
     (c.monuments || []).forEach(function (m) {
       var x = d.monuments && d.monuments[m.id];
       if (!x) return;
