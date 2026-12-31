@@ -295,7 +295,14 @@ window.ArchiSpotterMonuments = (function () {
         document.getElementById('monument-name').textContent=place[idx];
         document.getElementById('monument-photo').alt=place[idx];
         document.getElementById('monument-photo-trigger').setAttribute('aria-label',strings[currentLang()].zoomPhoto+' '+place[idx]);
-        document.getElementById('monument-location').textContent=city[idx]+' · '+document.getElementById('country-detail-name').textContent;
+        document.getElementById('monument-location').textContent=(function(){
+          /* a modern wonder opened from its collection says where it really is: "Roma · Italia" */
+          var home=null,dc=window.DimmiContent;
+          if(dc&&dc.cities)dc.cities.forEach(function(c){(c.monuments||[]).forEach(function(m){if(m.ref&&m.names.es===place[0]&&c.names.es===city[0])home=m.ref.split('/').slice(0,2).join('/');});});
+          if(home){var hc=dc.cities.filter(function(c){return c.id===home;})[0],co=(dc.countries.countries||[]).filter(function(c){return c.code===home.split('/')[0];})[0],k=['es','en','it'][idx]||'es';
+            if(hc&&co)return hc.names[k]+' · '+co.names[k];}
+          return city[idx]+' · '+document.getElementById('country-detail-name').textContent;
+        })();
         var entry=window.ArchiSpotterEditorial&&window.ArchiSpotterEditorial[place[0]];
         // the texts come with the city's details file: "Loading…" until it is there, a note when offline
         var A=window.DimmiContentAdapter,ready=!A||!A.load||A.isLoaded(city[0]);

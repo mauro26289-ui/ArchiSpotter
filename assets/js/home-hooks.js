@@ -33,13 +33,14 @@
   }
   function photo(img, src) { img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; if (window.DimmiThumbs) window.DimmiThumbs.set(img, src); else img.src = src; return img; }
 
-  /* Every monument of the app with its city and country, by its Spanish name. */
+  /* Every monument of the app with its city and country, by its Spanish name: a modern wonder by its own city, not its collection. */
+  var COLLECTED = ((window.DimmiContent && window.DimmiContent.countries.countries) || []).filter(function (c) { return c.collection; }).map(function (c) { return c.code; });
   function monuments() {
     var data = window.ArchiSpotterData || {}, samples = data.countryCitySamples || {}, out = {};
     Object.keys(samples).forEach(function (code) {
       if (!document.querySelector('.countries-grid [data-country="' + code + '"]')) return;
       samples[code].forEach(function (city) {
-        (city[4] || []).forEach(function (place) { out[place[0]] = {place: place, city: city, country: code}; });
+        (city[4] || []).forEach(function (place) { if (!out[place[0]] || COLLECTED.indexOf(out[place[0]].country) >= 0) out[place[0]] = {place: place, city: city, country: code}; });
       });
     });
     return out;
