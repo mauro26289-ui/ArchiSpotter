@@ -79,7 +79,7 @@
   var cityById = {}, cityIdByName = {}, cityIdByMonument = {};
   content.cities.forEach(function (c) {
     cityById[c.id] = c; cityIdByName[c.names.es] = c.id;
-    (c.monuments || []).forEach(function (m) { cityIdByMonument[m.names.es] = c.id; });
+    (c.monuments || []).forEach(function (m) { if (!m.ref) cityIdByMonument[m.names.es] = c.id; });   // a collection's copy (ref) belongs to its own city
   });
   /* A details file arrived: its texts join the city (and, once the screens' structures exist, those too). */
   var loaded = {};
@@ -124,6 +124,12 @@
     });
     return pending[id];
   }
+  /* Details loaded on the very first visit, before the service worker took over the page, are fetched once more
+     through it, so a city opened then is kept for offline use like any other. */
+  if (typeof navigator !== 'undefined' && navigator.serviceWorker && !navigator.serviceWorker.controller && navigator.serviceWorker.addEventListener)
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      Object.keys(loaded).forEach(function (id) { var u = detailsUrl(id); if (u && typeof fetch === 'function') fetch(u).catch(function () {}); });
+    });
   adapter.cityId = cityId;
   adapter.city = function (id) { return cityById[id] || null; };
   adapter.detailsUrl = detailsUrl;
@@ -188,8 +194,8 @@
   });
   /* Countries grouped by continent, each group in the order of its list. A country missing here goes to a last
      group, so a new one always shows. The headings span the grid's full width. */
-  var REGIONS = [[['Colecciones','Collections','Collezioni'], ['wo']], [['Europa','Europe','Europa'], ['it','es','fr','gr','gb','de','pt','ch','nl','cz','hu','at','tr']],
-    [['Asia','Asia','Asia'], ['jp','cn','kr','tw','th','sg','my','in','ae']], [['América, África y Oceanía','Americas, Africa and Oceania','America, Africa e Oceania'], ['us','ar','mx','pe','br','ca','eg','ma','za','au','nz']]];
+  var REGIONS = [[['Colecciones','Collections','Collezioni'], ['wo','wm']], [['Europa','Europe','Europa'], ['it','es','fr','gr','gb','de','pt','ch','nl','cz','hu','at','tr']],
+    [['Asia','Asia','Asia'], ['jp','cn','kr','tw','th','sg','my','in','ae','jo']], [['América, África y Oceanía','Americas, Africa and Oceania','America, Africa e Oceania'], ['us','ar','mx','gt','pe','br','ca','eg','ma','za','au','nz']]];
   (function groupByRegion() {
     if (!grid.querySelectorAll) return;   // the studio tests run this file with a minimal grid
     var cards = [].slice.call(grid.querySelectorAll('.country-card')), placed = {};

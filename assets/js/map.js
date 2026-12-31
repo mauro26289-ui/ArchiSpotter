@@ -39,9 +39,12 @@ window.ArchiSpotterMap = (function () {
       iconCreateFunction:function(cluster){var n=cluster.getChildCount();return L.divIcon({html:'<span>'+n+'</span>',className:'archi-cluster'+(n>=20?' is-big':''),iconSize:n>=20?[46,46]:[38,38]});}}) : L.layerGroup()).addTo(map);
     wonders=L.layerGroup().addTo(map);
     var catalog=window.ArchiSpotterData.countryCitySamples,count=0;
+    /* A modern wonder is also in its own city: one gold pin for both. */
+    var inCollection={};collections.forEach(function(code){(catalog[code]||[]).forEach(function(city){city[4].forEach(function(place){inCollection[place[0]]=1;});});});
     Object.keys(catalog).forEach(function(country){catalog[country].forEach(function(city){
       city[4].forEach(function(place){
         var pos=monumentCoordinates[place[0]];if(!pos)return;
+        if(collections.indexOf(country)<0&&inCollection[place[0]])return;
         count++;
         var wonder=collections.indexOf(country)>=0;
         var marker=wonder?L.marker(pos,{icon:L.divIcon({className:'wonder-pin',html:'<span>★</span>',iconSize:[30,30],iconAnchor:[15,15],popupAnchor:[0,-14]}),title:place[{es:0,en:1,it:2}[document.documentElement.lang]||0],zIndexOffset:500}):L.marker(pos);

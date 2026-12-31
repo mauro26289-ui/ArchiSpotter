@@ -19,9 +19,14 @@ window.DimmiPassport = (function () {
   var byKey = {}, byId = {};   // "Ciudad|Monumento" (Spanish names) <-> content id
   content.cities.forEach(function (c) {
     (c.monuments || []).forEach(function (m) {
+      if (m.ref) return;
       var id = c.id + '/' + m.id, info = {id: id, country: c.country, city: c, monument: m};
       byKey[c.names.es + '|' + m.names.es] = info; byId[id] = info;
     });
+  });
+  // a place of the modern wonders is also in its own city (ref): one stamp for both
+  content.cities.forEach(function (c) {
+    (c.monuments || []).forEach(function (m) { if (m.ref && byId[m.ref]) byKey[c.names.es + '|' + m.names.es] = byId[m.ref]; });
   });
   function lang() { var l = document.documentElement.lang; return l === 'en' || l === 'it' ? l : 'es'; }
   function idx() { return {es: 0, en: 1, it: 2}[lang()]; }
@@ -36,7 +41,9 @@ window.DimmiPassport = (function () {
   /* A passport stamp: a ring with the country's name and the date of the first visit, and the outline of the
      country inside (assets/data/passport-shapes.js, loaded the first time the passport shows a stamp), in one ink. */
   var SVG = 'http://www.w3.org/2000/svg', shapesLoading = false, uid = 0;
-  var WONDER = 'M14,80L50,22L86,80ZM50,22L58,80M30,54L70,54M22,67L78,67';   // a pyramid, for the 7 wonders
+  var WONDER = {wo: 'M14,80L50,22L86,80ZM50,22L58,80M30,54L70,54M22,67L78,67',   // a pyramid, for the 7 ancient wonders
+    wm: 'M16,82L16,46A34,34 0 0 1 84,46L84,82ZM32,82L32,52A18,18 0 0 1 68,52L68,82M16,62L32,62M68,62L84,62'};   // an arch, for the modern ones
+  var COLLECTIONS = {wo: 'wonders', wm: 'modernwonders'};   // collection country -> its theme, whose name labels the stamp
   function hash(t) { var h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return Math.abs(h); }
   function svg(tag, attrs, parent) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
   function shapes() {
@@ -73,7 +80,7 @@ window.DimmiPassport = (function () {
     }
     svg('text', {x: 12, y: 63, 'class': 'passport-seal-star', 'text-anchor': 'middle'}, s).textContent = '★';
     svg('text', {x: 108, y: 63, 'class': 'passport-seal-star', 'text-anchor': 'middle'}, s).textContent = '★';
-    var d = code === 'wo' ? WONDER : (shapes() || {})[code];
+    var d = WONDER[code] || (shapes() || {})[code];
     if (d) svg('path', {d: d, transform: 'translate(35 35) scale(.5)', fill: 'currentColor', 'fill-opacity': .14, stroke: 'currentColor', 'stroke-width': 2.4, 'stroke-linejoin': 'round'}, s);
     else svg('text', {x: 60, y: 67, 'class': 'passport-seal-code', 'text-anchor': 'middle'}, s).textContent = code.toUpperCase();
     return s;
@@ -117,8 +124,8 @@ window.DimmiPassport = (function () {
     el('h3', null, w.title, box);
     var cities = {}, countries = {};
     ids.forEach(function (id) { cities[byId[id].city.id] = 1; (countries[byId[id].country] = countries[byId[id].country] || []).push(id); });
-    var stats = el('div', 'passport-stats', null, box);   // the 7 wonders are a collection, not a country or a city
-    [[ids.length, w.monuments], [Object.keys(cities).filter(function (c) { return c.indexOf('wo/') !== 0; }).length, w.cities], [Object.keys(countries).filter(function (c) { return c !== 'wo'; }).length, w.countries]].forEach(function (s) {
+    var stats = el('div', 'passport-stats', null, box);   // the 7 wonders are collections, not countries or cities
+    [[ids.length, w.monuments], [Object.keys(cities).filter(function (c) { return !COLLECTIONS[c.split('/')[0]]; }).length, w.cities], [Object.keys(countries).filter(function (c) { return !COLLECTIONS[c]; }).length, w.countries]].forEach(function (s) {
       var d = el('div', null, null, stats); el('b', null, String(s[0]), d); el('small', null, s[1][s[0] === 1 ? 0 : 1], d);
     });
     if (!ids.length) { el('p', 'passport-empty', w.empty, box); return; }
@@ -127,7 +134,7 @@ window.DimmiPassport = (function () {
     Object.keys(countries).sort(function (a, b) { return countries[b].length - countries[a].length; }).forEach(function (code) {
       var s = el('div', 'passport-stamp', null, stamps);
       var first = countries[code].map(function (id) { return v[id]; }).sort()[0];
-      var label = code === 'wo' && window.DimmiThemes ? window.DimmiThemes.name('wonders', idx()) : countryName(code);
+      var label = COLLECTIONS[code] && window.DimmiThemes ? window.DimmiThemes.name(COLLECTIONS[code], idx()) : countryName(code);
       s.append(stamp(code, label, stampDate(first)));
       el('small', null, countries[code].map(function (id) { return name(byId[id].monument); }).join(' · '), s);
     });
