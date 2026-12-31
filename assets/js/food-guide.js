@@ -49,13 +49,14 @@ function render(host,lang,reveal){
   var list=add('div','',root,'food-choices food-cards');
   Object.keys(data).filter(function(c){return data[c].length;}).forEach(function(c){
    var keys=data[c].map(function(x){return c+'|'+x[0];}).filter(function(k){return foodCatalog[k];});
+   if(!keys.length)return;
    var dishes=[].concat.apply([],keys.map(dishesOf));
    photoCard(list,countryName(c),keys.length?plural(keys.length,W.city[0],W.city[1])+' · '+plural(dishes.length,W.dish[0],W.dish[1]):w[9],cover(dishes,ICONIC[c]),function(){selectedCountry=c;selectedCity='';refresh();});
   });
   return;
  }
 
- if(!selectedCity){add('h4',countryName(selectedCountry)+' · '+w[1]);var grid=add('div','',root,'food-choices food-cards');(data[selectedCountry]||[]).forEach(function(c){var dl=dishesOf(selectedCountry+'|'+c[0]);photoCard(grid,c[i],dl.length?plural(dl.length,W.dish[0],W.dish[1]):w[9],cover(dl,''),function(){selectedCity=c[0];refresh();});});return;}
+ if(!selectedCity){add('h4',countryName(selectedCountry)+' · '+w[1]);var grid=add('div','',root,'food-choices food-cards');(data[selectedCountry]||[]).filter(function(c){return foodCatalog[selectedCountry+'|'+c[0]];}).forEach(function(c){var dl=dishesOf(selectedCountry+'|'+c[0]);photoCard(grid,c[i],dl.length?plural(dl.length,W.dish[0],W.dish[1]):w[9],cover(dl,''),function(){selectedCity=c[0];refresh();});});return;}
 
  var city=(data[selectedCountry]||[]).find(function(c){return c[0]===selectedCity;});
  if(!city){selectedCity='';refresh();return;}
