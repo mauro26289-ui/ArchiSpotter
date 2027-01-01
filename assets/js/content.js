@@ -205,10 +205,17 @@
       return {names: r[0], codes: r[1], cards: cards.filter(function (c) { var code = c.getAttribute('data-country'); return r[1].indexOf(code) >= 0 && (placed[code] = true); })};
     });
     groups.push({names: ['Más destinos', 'More destinations', 'Altre destinazioni'], cards: cards.filter(function (c) { return !placed[c.getAttribute('data-country')]; })});
-    groups.forEach(function (g) {
+    /* The collections (the seven wonders) come first, under their own heading, outside "Países": that heading moves
+       into the grid after them. */
+    var countriesTitle = grid.parentNode && grid.parentNode.querySelector('.countries-heading');
+    groups.forEach(function (g, i) {
       if (!g.cards.length) return;
-      var h = document.createElement('h3'); h.className = 'countries-region'; h.setAttribute('data-names', JSON.stringify(g.names));
-      h.textContent = g.names[li]; grid.appendChild(h);
+      var collections = i === 0;
+      var h = document.createElement(collections ? 'h2' : 'h3'); h.className = collections ? 'countries-heading countries-collections' : 'countries-region';
+      h.setAttribute('data-names', JSON.stringify(g.names));
+      h.textContent = g.names[li];
+      if (i === 1 && countriesTitle && groups[0].cards.length) grid.appendChild(countriesTitle);
+      grid.appendChild(h);
       g.cards.sort(function (a, b) { var list = g.codes || order, x = list.indexOf(a.getAttribute('data-country')), y = list.indexOf(b.getAttribute('data-country')); return (x < 0 ? 999 : x) - (y < 0 ? 999 : y); }).forEach(function (c) { grid.appendChild(c); });
     });
   })();

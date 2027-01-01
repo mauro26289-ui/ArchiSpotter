@@ -148,7 +148,7 @@ window.ArchiSpotterExplore = (function () {
       });
       var countryNames = window.ArchiSpotterData.countryNames;
       function updateCountryNames() {
-        document.querySelectorAll('.countries-region').forEach(function (h) { h.textContent = JSON.parse(h.getAttribute('data-names'))[{es:0,en:1,it:2}[currentLang()] || 0]; });
+        document.querySelectorAll('.countries-region, .countries-collections').forEach(function (h) { h.textContent = JSON.parse(h.getAttribute('data-names'))[{es:0,en:1,it:2}[currentLang()] || 0]; });
         var idx = {es:0,en:1,it:2}[currentLang()] || 0;
         document.querySelectorAll('[data-country-label]').forEach(function (el) {
           el.textContent = countryNames[el.getAttribute('data-country-label')][idx];
