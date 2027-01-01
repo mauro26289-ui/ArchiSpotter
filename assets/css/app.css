@@ -802,6 +802,8 @@ html.is-in-app:has(#view-travel:not([hidden])),html.is-in-app:has(#view-travel:n
 #country-overview .countries-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #country-overview .countries-region{grid-column:1/-1;margin:14px 0 0;font:600 12px/1.4 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-626c43)}
 #country-overview .countries-region:first-child{margin-top:0}
+#country-overview .countries-grid>.countries-heading{grid-column:1/-1;margin:14px 0 0}
+#country-overview .countries-grid>.countries-heading:first-child{margin-top:0}
 #country-overview .country-card{aspect-ratio:.86;border-radius:14px}
 #country-overview .country-card span{left:10px;right:8px;bottom:10px;font:600 16px/1.12 Fraunces,Georgia,serif;overflow-wrap:anywhere;hyphens:auto}
 @media (min-width:700px){#country-overview .countries-grid{grid-template-columns:repeat(4,minmax(0,1fr))}#country-overview .country-card span{font-size:19px}}
